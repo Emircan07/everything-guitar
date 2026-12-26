@@ -549,6 +549,7 @@ function openRecorder(tabFile, again, test) {
     } else toFirstNote();
     newNeck();
   });
+  player.midiLoad.on(midi => fixPitch(midi, score, alphaTab));
   // Çok kanalın birlikte çaldığı yerde ses sınırı aşıp cızırdıyor; hoparlörden önce tepeleri sınırlanır.
   // shortcut: kütüphane araya düğüm koydurmuyor, bu yüzden bağlamın çıkışı değiştirilir. alphaTab güncellenince yeniden dene.
   const limitPeaks = () => {
@@ -634,6 +635,11 @@ function openRecorder(tabFile, again, test) {
 
   function start() {
     player.stop(); // dinleme sürüyorsa
+    // Döngü yalnızca dinlemek içindir; kayıt bölüm sonunda kesilmez, "Bitir"e kadar sürer.
+    if (loop.checked) {
+      loop.checked = false;
+      setEnd();
+    }
     applyRange();
     if (!staffOf().bars.slice(first.value - 1, last.value).some(plays)) {
       say(t`Bu kanal ${first.value}-${last.value}. ölçülerde çalmıyor. Başka ölçü ya da kanal seç.`, true);
@@ -674,7 +680,7 @@ function openRecorder(tabFile, again, test) {
     say('Kaydediliyor. Sayım bitince çizgi ilk vuruşa gelir, çalmaya o anda başla.');
     stage.scrollIntoView({ block: 'center' });
     recorder.start();
-    player.isLooping = false; // karşılaştırma tek geçişle yapılır, döngüde kayıt bölüm sonunda biter
+    player.isLooping = false;
     player.play();
   }
 
