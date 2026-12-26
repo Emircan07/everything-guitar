@@ -304,7 +304,7 @@ function openRecorder(tabFile, again, test) {
   const follow = () => {
     if (closed) return;
     const cursor = $('.at-cursor-beat', paper);
-    if (playing && !counting && cursor) {
+    if (playing && !paper.classList.contains('counting') && cursor) {
       const ahead = cursor.getBoundingClientRect().left - paper.getBoundingClientRect().left - paper.clientWidth / 4;
       if (Math.abs(ahead) > 1) scrollTab(paper.scrollLeft + ahead);
     }
@@ -327,7 +327,7 @@ function openRecorder(tabFile, again, test) {
     const target = player.boundsLookup?.findBeat(staffOf().bars[bar.index].voices[0].beats[0])?.onNotesX ?? 0;
     scrollTab(Math.max(0, target - paper.clientWidth / 4));
     const from = paper.scrollLeft;
-    const mine = counting = {};
+    const mine = counting = { target };
     paper.append(countLine);
     paper.classList.add('counting');
     counter.hidden = false;
@@ -346,13 +346,27 @@ function openRecorder(tabFile, again, test) {
   player.midiEventsPlayed.on(({ events }) => {
     if (counting) Object.assign(counting, { click: Math.max(...events.map(e => e.metronomeNumerator)), at: performance.now() });
   });
-  const endCount = () => {
-    const early = counting?.beat;
-    counting = undefined;
+  const hideCount = () => {
     countLine.remove();
     paper.classList.remove('counting');
+  };
+  const endCount = started => {
+    const { beat, target } = counting ?? {};
+    counting = undefined;
     counter.hidden = true;
-    return early;
+    if (!started) hideCount();
+    else if (target !== undefined) {
+      // Kütüphane kendi çizgisini ilk vuruşa üç karede geri getirir; o zamana kadar bizimki yerinde bekler.
+      countLine.style.left = `${target}px`;
+      let frames = 3;
+      const wait = () => {
+        if (counting) return; // bu arada durdurulup yeniden başlatıldı
+        if (frames--) requestAnimationFrame(wait);
+        else hideCount();
+      };
+      wait();
+    }
+    return beat;
   };
 
   /* ----- Başlanacak yeri seçme ----- */
@@ -541,7 +555,7 @@ function openRecorder(tabFile, again, test) {
     // "Çalıyor" iki kez bildirilir: sayım başlarken ve sayım bitip tab başlarken.
     if (on && !playing) countIn();
     else {
-      const early = endCount();
+      const early = endCount(on);
       if (on && early) showBeat(early);
     }
     playing = on;
