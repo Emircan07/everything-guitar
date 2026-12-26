@@ -1,0 +1,19 @@
+__pycache__/
+.pytest_cache/
+node_modules/
+.venv/
+venv/
+
+# Ayar ve kayıtlar proje klasörünün dışında durur (guitarApp-data); yanlışlıkla buraya kopyalanırsa yüklenmesin.
+guitarApp-data/
+ai.json
+.env
+*.gp
+*.gp3
+*.gp4
+*.gp5
+*.gpx
+*.mp4
+*.mov
+*.webm
+*.wav

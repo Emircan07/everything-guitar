@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiffCoach: Müzik teorisi</title>
+<style>
+:root {
+  color-scheme: light dark;
+  /* app.css ile aynı renkler */
+  --bg: light-dark(#f2f3f5, #15171b);
+  --panel: light-dark(#ffffff, #1e2126);
+  --ink: light-dark(#16181d, #eceef1);
+  --muted: light-dark(#565c66, #a2a8b3);
+  --line: light-dark(#d5d8de, #343942);
+  --accent: light-dark(#16181d, #f5c542);
+  --on-accent: light-dark(#ffffff, #16181d);
+  --good: light-dark(#1c6b34, #7fd495);
+  --bad: light-dark(#b3261e, #ff8f85);
+  /* Diyagramlar iki temada da gül ağacı zemininde durur. */
+  --wood: #2b201b; --wood-2: #3a2c25; --wood-ink: #efe6dc; --wood-muted: #b9a99b; --wire: #8d8177;
+  --d1: #d18f23; --d3: #2bb3a3; --d5: #5468dc; --d7: #c2456f; --dx: #d9d0c3;
+  --head: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.6 "Segoe UI", system-ui, sans-serif;
+  display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); min-height: 100vh }
+h1, h2, nav, button, select, label, .strip { font-family: var(--head) }
+h1 { font-size: 2.1rem; line-height: 1.15; margin: 0 0 .5rem; text-wrap: balance }
+h2 { font-size: 1.3rem; margin: 0 0 .6rem }
+p { margin: 0 0 .9rem; max-width: 68ch }
+aside { border-right: 1px solid var(--line); padding: 1.5rem 1rem; position: sticky; top: 0; height: 100vh; overflow: auto }
+aside h2 { padding: 0 .6rem }
+nav ol { list-style: none; margin: 0 0 1.5rem; padding: 0 }
+nav a { display: grid; grid-template-columns: 1.6rem 1fr auto; padding: .5rem .6rem; border-radius: 6px; color: inherit; text-decoration: none; line-height: 1.3 }
+nav a:hover { background: var(--panel) }
+nav a[aria-current] { background: var(--accent); color: var(--on-accent) }
+nav .count { font-size: .85rem; font-variant-numeric: tabular-nums; opacity: .85 }
+main { padding: 2rem clamp(1rem, 3vw, 3rem) 4rem; max-width: 72rem; width: 100% }
+main > section { margin-top: 2.2rem }
+main:focus { outline: none }
+.next a { color: var(--accent) }
+.lead { font-size: 1.15rem }
+h4 { font: 600 1rem var(--head); margin: 0 0 .4rem }
+.step > h2 { font-size: 1.5rem; display: flex; gap: .7rem; align-items: baseline; text-wrap: balance }
+.step > h2 span { color: var(--accent); font-variant-numeric: tabular-nums }
+.step ul, .step ol, .goals ul, .columns ul, .columns ol { max-width: 66ch; padding-left: 1.3rem; margin: 0 0 1rem }
+li { margin-bottom: .35rem }
+dfn { font-style: normal; font-weight: 700; color: var(--accent) }
+.example { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.2rem .3rem; margin: 0 0 1.1rem; max-width: 72ch }
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1.2rem; margin: 0 0 1.1rem; max-width: 72ch }
+summary { cursor: pointer; font-weight: 600 }
+details p { margin: .7rem 0 .2rem }
+.scroll { overflow-x: auto; max-width: 72ch; margin: 0 0 1.1rem }
+table { border-collapse: collapse; width: 100% }
+th, td { text-align: left; padding: .45rem .8rem .45rem 0; border-bottom: 1px solid var(--line) }
+th { font-family: var(--head); color: var(--muted); font-weight: 600 }
+.listens { display: flex; flex-wrap: wrap; gap: .6rem }
+.listen { color: var(--accent); min-height: 2.3rem; padding: .3rem .8rem }
+.chain { font: 600 1.2rem var(--head) }
+ol.toc { columns: 2 20rem; gap: 2rem; max-width: 72ch }
+.toc button { all: unset; cursor: pointer; color: var(--accent); line-height: 1.4 }
+.toc button:hover { text-decoration: underline }
+.toc button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.step > h2 { scroll-margin-top: 1rem }
+.step > h2:focus { outline: none }
+.riff { margin: 0 0 1.3rem }
+.riff p { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; margin: 0 0 .4rem; font-weight: 600 }
+.riff .listen { font-weight: 400 }
+.riff pre { margin: 0 }
+pre { font: 1rem/1.35 Consolas, monospace; background: var(--wood); color: var(--wood-ink); border-radius: 8px; padding: 1rem 1.2rem; width: fit-content; max-width: 100%; overflow-x: auto; margin: 0 0 1.1rem }
+button, select { font-size: 1rem; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: .45rem .8rem; min-height: 2.5rem }
+button { cursor: pointer }
+button:hover { border-color: var(--accent) }
+button.play { background: var(--accent); color: var(--on-accent); border-color: transparent; min-width: 8rem }
+button:disabled { cursor: default }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.bar { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: end; margin: 0 0 1rem }
+.bar label, aside label { display: grid; gap: .2rem; font-size: .9rem; color: var(--muted) }
+.bar label > *, aside label > * { color: var(--ink) }
+.bar input[type=range] { width: 11rem; height: 2.5rem; accent-color: var(--accent) }
+.fig { background: var(--wood); color: var(--wood-ink); border-radius: 8px; padding: 1rem; margin: 0 0 1rem; overflow-x: auto }
+.fig :focus-visible { outline-color: #fff }
+.fig svg { display: block; width: 100%; height: auto; margin: 0 auto }
+.fig figcaption { margin-top: .7rem; color: var(--wood-ink); font-size: .98rem }
+.pair { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 1rem; align-items: stretch }
+.pair .fig { display: grid; align-content: center }
+svg text { font-family: var(--head); fill: var(--wood-ink); text-anchor: middle; dominant-baseline: central }
+svg .small { font-size: 13px; fill: var(--wood-muted) }
+svg [data-midi], svg [data-key], svg [data-chord] { cursor: pointer }
+.d1 { --f: var(--d1); --t: #1a120c } .d3 { --f: var(--d3); --t: #0c1715 } .d5 { --f: var(--d5); --t: #fff }
+.d7 { --f: var(--d7); --t: #fff } .dx { --f: var(--dx); --t: #1f1814 }
+.dot circle { fill: var(--f) } .dot text { fill: var(--t); font-size: 14px; font-weight: 600 }
+.dot.dim { opacity: .28 }
+.dot.out circle { stroke: #fff; stroke-width: 2; stroke-dasharray: 4 3 }
+.dot.now circle { stroke: #fff; stroke-width: 4 }
+.hit { fill: transparent } g:hover > .hit { fill: rgb(255 255 255 / .12) }
+.wrap { min-width: 38rem }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .92rem; margin: .8rem 0 0; padding: 0; list-style: none }
+.legend i { display: inline-block; width: .85rem; height: .85rem; border-radius: 50%; background: var(--f); margin-right: .4rem; vertical-align: -1px }
+.strip { display: grid; gap: 4px; min-width: 40rem }
+.strip > * { display: grid; grid-template-columns: 11rem repeat(12, 1fr); gap: 3px; align-items: center; text-align: left; padding: 3px; background: none; color: var(--wood-ink); border: 1px solid transparent; min-height: 0 }
+.strip > button[aria-pressed=true] { border-color: var(--wood-ink); background: var(--wood-2) }
+.strip b { height: 2.1rem; display: grid; place-items: center; border-radius: 4px; font-weight: 600; background: var(--wood-2) }
+.strip b[class] { background: var(--f); color: var(--t) }
+.strip b.diff { outline: 2px dashed var(--t); outline-offset: -4px }
+.strip .head b { background: none; height: auto; color: var(--wood-muted); font-weight: 400; font-size: .85rem }
+.chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr)); gap: .5rem; margin: 0 0 1rem }
+.chips > * { text-align: center; border: 1px solid var(--line); border-top: 5px solid var(--f, var(--line)); border-radius: 6px; padding: .5rem; background: var(--panel); line-height: 1.35 }
+.chips strong { display: block; font: 600 1.35rem var(--head) }
+.chips small { color: var(--muted); display: block }
+.chips .now, .chips [aria-pressed=true] { outline: 3px solid var(--accent) }
+.beats { display: grid; gap: 6px; min-width: 40rem }
+.beats > button { display: grid; grid-template-columns: 9.5rem 1fr; align-items: center; background: none; color: var(--wood-ink); border-color: transparent; text-align: left; padding: 3px }
+.beats > button[aria-pressed=true] { border-color: var(--wood-ink); background: var(--wood-2) }
+.beats span span { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px }
+.beats b { background: var(--dx); color: #1f1814; border-radius: 3px; height: 2.1rem; display: grid; place-items: center start; padding-left: .4rem; font-weight: 600; font-size: .9rem }
+.beats b.beat { background: var(--d1) }
+.beats b.now, .strum .now { outline: 3px solid #fff }
+.strum { display: grid; grid-template-columns: repeat(8, minmax(3rem, 1fr)); gap: 5px }
+.strum button { height: 4.2rem; font-size: 1.4rem; background: var(--wood-2); color: var(--wood-muted); border-color: transparent; padding: 0; line-height: 1.2 }
+.strum button[aria-pressed=true] { background: var(--dx); color: #1f1814 }
+.strum small { display: block; font-size: .85rem }
+.boxes { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center }
+.boxes svg { width: 11rem }
+.boxes div { text-align: center }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem 3rem }
+.quiz { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1.3rem }
+.quiz .q { font-size: 1.15rem; font-weight: 600 }
+.options { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem }
+.options button.right { border: 2px solid var(--good); color: var(--good) }
+.options button.wrong { border: 2px solid var(--bad); color: var(--bad) }
+.answer { min-height: 1.7em }
+.good { color: var(--good) } .bad { color: var(--bad) }
+.next { display: flex; justify-content: space-between; margin-top: 2rem }
+@media (max-width: 1000px) {
+  body { display: block }
+  aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line) }
+  nav ol { display: flex; overflow-x: auto; gap: .3rem }
+  nav a { grid-template-columns: auto auto auto; gap: .4rem; white-space: nowrap }
+  .pair { grid-template-columns: minmax(0, 1fr) }
+}
+</style>
+</head>
+<body>
+<aside>
+  <h2>Müzik teorisi</h2>
+  <nav aria-label="Dersler"><ol id="nav"></ol></nav>
+  <label>Nota adları
+    <select id="naming"><option value="letters">C D E F G A B</option><option value="solfege">Do Re Mi Fa Sol La Si</option></select>
+  </label>
+</aside>
+<main id="main" tabindex="-1"></main>
+<script src="theory.js"></script>
+<script src="visuals.js"></script>
+<script src="texts.js"></script>
+<script src="lessons.js"></script>
+</body>
+</html>

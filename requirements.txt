@@ -1,0 +1,16 @@
+# Denenmiş sürümler. basic-pitch ayrıca kurulur (bin/riffcoach.mjs): --no-deps ile, TensorFlow gelmesin diye.
+librosa==0.11.0
+imageio-ffmpeg==0.8.2
+onnxruntime==1.32.0
+pretty_midi==0.2.11.post0
+mir_eval==0.8.2
+resampy==0.4.3
+numpy==2.4.6
+scipy==1.17.1
+fastapi==0.168.4
+uvicorn==0.58.0
+python-multipart==0.0.37
+httpx==0.29.0
+jsonschema==4.26.0
+pytest==9.2.0
+setuptools<81  # resampy ve basic-pitch pkg_resources ister

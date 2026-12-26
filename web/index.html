@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiffCoach</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/app.css">
+<script src="/alphatab/alphaTab.min.js" defer></script>
+<script src="/web/ui.js" defer></script>
+<script src="/web/plan-tab.js" defer></script>
+<script src="/web/explain.js" defer></script>
+<script src="/web/strip.js" defer></script>
+<script src="/web/neck.js" defer></script>
+<script src="/web/app.js" defer></script>
+<script src="/web/record.js" defer></script>
+<script src="/web/level.js" defer></script>
+<script src="/web/settings.js" defer></script>
+</head>
+<body>
+<nav class="rail" aria-label="Bölümler">
+  <a href="#calisim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C8 17 4 11 4 7c0-3 4-4 8-4s8 1 8 4c0 4-4 10-8 14z"/></svg>Çal</a>
+  <a href="#program"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l2 2 3-4M4 13l2 2 3-4M4 20l2 2 3-4M13 6h7M13 13h7M13 20h7"/></svg>Program</a>
+  <a href="#ton"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 13l4-5M3 20l1-1M21 20l-1-1M12 2v1"/></svg>Ton</a>
+  <a href="#teori"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 10h18M3 15h18M3 20h18M9 3v19M16 3v19"/></svg>Teori</a>
+  <a href="#ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>Ayarlar</a>
+</nav>
+
+<main id="calisim" hidden>
+  <div id="home">
+    <h1>Ne çalışıyorsun?</h1>
+    <form id="analysis-form">
+      <label class="drop">
+        <input type="file" name="tab" accept=".gp,.gp3,.gp4,.gp5,.gpx,.alphatex">
+        <strong id="tab-name">Şarkının tabını seç</strong>
+        <span id="tab-info">Guitar Pro dosyası. Tıkla ya da buraya sürükle.</span>
+      </label>
+      <div id="ways" hidden>
+        <div class="ways">
+          <button type="button" class="primary big" id="record-open">Şimdi çal<small>Tab akar, amfinin sesi kaydedilir</small></button>
+          <label class="big button">Hazır video yükle<small>Yalnızca gitar duyulsun, en fazla 8 dakika</small>
+            <input type="file" name="video" accept="video/*,.mkv"></label>
+        </div>
+        <details>
+          <summary>Videoda çaldığım yeri kendim seçeyim</summary>
+          <div class="fields">
+            <label>Gitar kanalı <select name="track"></select></label>
+            <div class="pair" id="tab-bars" hidden>
+              <label>İlk ölçü <input type="number" name="first" min="1" value="1" required></label>
+              <label>Son ölçü <input type="number" name="last" min="1" value="1" required></label>
+            </div>
+          </div>
+        </details>
+      </div>
+      <p class="status" role="status"></p>
+    </form>
+    <h2>Kayıtların</h2>
+    <ul id="analysis-list" class="rows"></ul>
+  </div>
+  <div id="analysis" hidden></div>
+</main>
+
+<main id="program" hidden>
+  <div id="plan-home">
+    <header class="head">
+      <h1>Program</h1>
+      <select id="plan-list" aria-label="Hazırlanan programlar" hidden></select>
+      <button type="button" data-open>Yeni program</button>
+    </header>
+    <p class="status" role="status"></p>
+    <div id="plan"></div>
+  </div>
+  <form id="plan-form" hidden>
+    <a class="back" href="#program">← Program</a>
+    <h1>Yeni program</h1>
+    <section>
+      <h2>1. Hedefin ne?</h2>
+      <div class="goals" role="radiogroup" aria-label="Hedefin ne?">
+        <label class="goal"><input type="radio" name="goal" value="şarkı" checked><span><strong>Bir şarkı çalmak</strong>Yol o şarkıdan geriye kurulur</span></label>
+        <label class="goal"><input type="radio" name="goal" value="teknik"><span><strong>Teknik geliştirmek</strong>Seçtiğin tekniklere odaklanır</span></label>
+        <label class="goal"><input type="radio" name="goal" value="genel"><span><strong>Genel ilerlemek</strong>Eksiklerini sırayla kapatır</span></label>
+      </div>
+      <fieldset data-goal="şarkı">
+        <div class="pair">
+          <label>Şarkı <input name="song" required maxlength="120" placeholder="Tornado of Souls" autocomplete="off"></label>
+          <label>Sanatçı <input name="artist" maxlength="120" placeholder="Megadeth" autocomplete="off"></label>
+        </div>
+        <label>Neresini çalmak istiyorsun? <select name="part">
+          <option value="tamamı">Tamamını</option><option value="solo">Solosunu</option><option value="ritim">Ritim bölümünü</option>
+        </select></label>
+      </fieldset>
+      <fieldset data-goal="teknik" hidden disabled>
+        <div class="chips" role="group" aria-label="Teknikler">
+          <label><input type="checkbox" name="techniques" value="akor geçişi">Akor geçişi</label>
+          <label><input type="checkbox" name="techniques" value="ritim ve zamanlama">Ritim ve zamanlama</label>
+          <label><input type="checkbox" name="techniques" value="palm mute">Palm mute</label>
+          <label><input type="checkbox" name="techniques" value="bend ve vibrato">Bend ve vibrato</label>
+          <label><input type="checkbox" name="techniques" value="hızlı pena">Hızlı pena</label>
+          <label><input type="checkbox" name="techniques" value="tel atlama">Tel atlama</label>
+          <label><input type="checkbox" name="techniques" value="legato">Legato</label>
+          <label><input type="checkbox" name="techniques" value="sweep">Sweep</label>
+        </div>
+      </fieldset>
+    </section>
+    <section>
+      <h2>2. Seviyeni ölçelim</h2>
+      <p>Her parça yavaş başlar ve üç kez hızlanır. Yetişemediğin yerde Bitir'e bas, o da bir sonuçtur. Hepsi yaklaşık 5 dakika.</p>
+      <p id="level-sum" class="lead"></p>
+      <ul id="level-list" class="pieces"></ul>
+      <p class="status" role="status" id="level-status"></p>
+      <div class="pair">
+        <label><span id="level-label">Seviye</span> <select name="level">
+          <option value="başlangıç">Başlangıç</option><option value="orta">Orta</option><option value="ileri">İleri</option>
+        </select></label>
+        <label>Bend'lerin doğru sese ulaşıyor mu? <select name="bend">
+          <option value="">Bilmiyorum</option><option value="yapamıyorum">Bend yapamıyorum</option>
+          <option value="bazen tutuyor">Bazen</option><option value="tutuyor">Evet</option>
+        </select></label>
+      </div>
+    </section>
+    <section>
+      <h2>3. Ne kadar vaktin var?</h2>
+      <div class="pair">
+        <label>Günde dakika <input type="number" name="minutes" min="10" max="180" value="30" required></label>
+        <label>Haftada gün <input type="number" name="days" min="1" max="7" value="5" required></label>
+      </div>
+      <label>Sevdiğin tür ve gruplar <input name="genres" maxlength="200" placeholder="Rock, Metallica" autocomplete="off"></label>
+      <label>Eklemek istediğin (isteğe bağlı) <textarea name="goals" rows="2" maxlength="400" placeholder="Bileğim çabuk yoruluyor"></textarea></label>
+    </section>
+    <div class="actions"><button class="primary big">Programı hazırla<small>Birkaç dakika sürer</small></button></div>
+  </form>
+</main>
+
+<main id="ton" hidden>
+  <header class="head">
+    <h1>Ton</h1>
+    <select id="tone-list" aria-label="Kayıtlı ayarlar" hidden></select>
+    <button type="button" data-open>Yeni ayar</button>
+  </header>
+  <p class="status" role="status"></p>
+  <div id="tone"></div>
+  <dialog id="tone-dialog" aria-labelledby="tone-title">
+    <form id="tone-form">
+      <h2 id="tone-title">Yeni ton ayarı</h2>
+      <div class="pair">
+        <label>Şarkı <input name="song" required maxlength="120" autocomplete="off"></label>
+        <label>Sanatçı <input name="artist" required maxlength="120" autocomplete="off"></label>
+      </div>
+      <label>Bölüm (isteğe bağlı) <input name="part" maxlength="120" placeholder="Solo, nakarat, temiz giriş" autocomplete="off"></label>
+      <label>Gitarın <input name="guitar" required maxlength="120" placeholder="Squier Stratocaster, SSS"></label>
+      <label>Amfin <input name="amp" required maxlength="120" placeholder="Boss Katana 50 MkII"></label>
+      <label>Pedalların (isteğe bağlı) <input name="pedals" maxlength="400"></label>
+      <div class="actions"><button class="primary">Hazırla</button><button type="button" data-close>Vazgeç</button></div>
+    </form>
+  </dialog>
+</main>
+
+<main id="teori" hidden>
+  <h1 class="visually-hidden">Teori</h1>
+  <iframe title="Müzik teorisi dersleri"></iframe>
+</main>
+
+<main id="ayarlar" hidden>
+  <form id="ai-form">
+    <h1>Ayarlar</h1>
+    <section>
+      <h2>Yapay zekân</h2>
+      <p>Yorumları, programı ve ton ayarını senin bağladığın yapay zekâ yazar. Notaların ölçümü onsuz da çalışır.</p>
+      <div class="goals" role="radiogroup" aria-label="Yapay zekân">
+        <label class="goal"><input type="radio" name="provider" value="claude" required><span><strong>Claude Code</strong>Claude aboneliğinle<small data-found="claude"></small></span></label>
+        <label class="goal"><input type="radio" name="provider" value="codex"><span><strong>Codex</strong>ChatGPT aboneliğinle<small data-found="codex"></small></span></label>
+        <label class="goal"><input type="radio" name="provider" value="api"><span><strong>API ya da yerel model</strong>OpenAI, Gemini, Ollama ve benzerleri</span></label>
+      </div>
+      <fieldset data-provider="api" hidden disabled>
+        <label>Hazır adresler <select id="ai-preset">
+          <option value="">Kendim yazacağım</option>
+          <option value="https://api.openai.com/v1">OpenAI</option>
+          <option value="https://generativelanguage.googleapis.com/v1beta/openai">Google Gemini</option>
+          <option value="https://api.anthropic.com/v1">Anthropic</option>
+          <option value="https://openrouter.ai/api/v1">OpenRouter</option>
+          <option value="http://localhost:11434/v1">Ollama (bu bilgisayarda)</option>
+          <option value="http://localhost:1234/v1">LM Studio (bu bilgisayarda)</option>
+        </select></label>
+        <label>API adresi <input name="url" type="url" required maxlength="300" pattern="https://.+|http://(localhost|127\.0\.0\.1)(:\d+)?(/.*)?" title="https:// ile başlamalı; http yalnızca bu bilgisayardaki model için olur" autocomplete="off"></label>
+        <label>API anahtarı <input name="key" type="password" maxlength="400" autocomplete="off"></label>
+        <p class="muted">Anahtar yalnızca bu bilgisayarda, şifrelenmeden saklanır ve yalnızca yukarıdaki adrese gönderilir. Bu yolda web araması yapılmaz; ton ayarı bu yüzden daha az güvenilir olur.</p>
+      </fieldset>
+      <label>Model <input name="model" maxlength="120" pattern="[\w.@:\/][\w.@:\/\-]*" title="Boşluk içermemeli" autocomplete="off"></label>
+      <p class="muted">Yapay zekâya ölçüm sonuçların, yazdıkların ve kamerayla kaydettiysen videodan kareler gider. Ses ve video dosyası gitmez.</p>
+      <div class="actions"><button class="primary">Kaydet ve dene</button></div>
+      <p class="status" role="status"></p>
+    </section>
+  </form>
+</main>
+</body>
+</html>

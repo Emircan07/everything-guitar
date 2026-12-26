@@ -1,0 +1,13 @@
+{
+  "name": "riffcoach",
+  "version": "1.0.0",
+  "description": "Çaldığını tab ile karşılaştıran, kendi yapay zekânla çalışan yerel gitar koçu",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "repository": "github:Emircan07/riffcoach",
+  "bin": { "riffcoach": "bin/riffcoach.mjs" },
+  "files": ["bin", "coach/*.py", "docs", "tools", "web", "requirements.txt"],
+  "engines": { "node": ">=20" },
+  "dependencies": { "@coderline/alphatab": "1.9.0" }
+}

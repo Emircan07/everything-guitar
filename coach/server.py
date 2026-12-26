@@ -1,0 +1,281 @@
+"""Yerel uygulama: python -m coach.server"""
+import json
+import tempfile
+import threading
+import webbrowser
+from datetime import datetime
+from pathlib import Path
+from typing import Annotated, Literal
+
+from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import Path as UrlPath
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, model_validator
+
+from coach import ai
+from coach.analysis import DATA, analyze, read_tab, save
+from coach.comment import comment_on
+from coach.compare import AlignmentError
+from coach.level import PIECES, level_of
+from coach.plan import make_plan
+from coach.tone import suggest_tone
+
+WEB = Path(__file__).parent.parent / "web"
+PORT = 8321
+HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
+
+app = FastAPI()
+RecordId = Annotated[str, UrlPath(pattern=r"^\d{8}-\d{6}-\d{6}$")]
+Piece = Literal[tuple(PIECES)]
+Name = Annotated[str, Field(min_length=1, max_length=120)]
+
+
+@app.middleware("http")
+async def only_this_app(request: Request, call_next):
+    """Açık başka bir site, tarayıcı üzerinden bu sunucuya istek atamasın."""
+    origin = request.headers.get("origin")
+    if request.headers.get("host") not in HOSTS or (origin and origin.removeprefix("http://") not in HOSTS):
+        return JSONResponse({"detail": "Bu adresten erişilemez."}, 403)
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+@app.exception_handler(ValueError)
+@app.exception_handler(AlignmentError)
+async def explain(_: Request, error: Exception):
+    return JSONResponse({"detail": str(error)}, 422)
+
+
+@app.exception_handler(Exception)
+async def unexpected(_: Request, error: Exception):
+    """Çoğunlukla uygulama açıkken kod güncellendiğinde olur: çalışan sunucu eski kodda kalır."""
+    return JSONResponse({"detail": "Uygulamada beklenmeyen bir hata oldu, girdiğin alanlarla ilgisi yok. Kaydını indirip "
+                                   "uygulamanın penceresini kapat, yeniden aç ve tekrar dene. "
+                                   f"({type(error).__name__}: {str(error)[:200]})"}, 500)
+
+
+def store(upload: UploadFile, folder: str, name: str) -> Path:
+    path = Path(folder) / (name + Path(upload.filename or "").suffix.lower())
+    with path.open("wb") as file:
+        while chunk := upload.file.read(1 << 20):
+            file.write(chunk)
+    return path
+
+
+def load(path: Path) -> dict:
+    if not path.is_file():
+        raise HTTPException(404, "Kayıt bulunamadı.")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@app.post("/api/tab")
+def tab_info(tab: Annotated[UploadFile, File()]):
+    with tempfile.TemporaryDirectory() as folder:
+        return read_tab(store(tab, folder, "tab"))
+
+
+@app.post("/api/analyses")
+def create_analysis(video: Annotated[UploadFile, File()], tab: Annotated[UploadFile, File()],
+                    track: Annotated[int | None, Form()] = None, first: Annotated[int | None, Form()] = None,
+                    last: Annotated[int | None, Form()] = None,
+                    speed: Annotated[int | None, Form(ge=10, le=200)] = None,
+                    test: Annotated[Piece | None, Form()] = None):
+    if track is not None and (first is None or last is None):
+        raise ValueError("İlk ve son ölçüyü yaz.")
+    with tempfile.TemporaryDirectory() as folder:
+        record = analyze(store(video, folder, "video"), store(tab, folder, "tab"), track, first, last,
+                         title=Path(tab.filename or "Kayıt").stem, data=DATA,
+                         tempo=speed and speed / 100, test=test)
+    return get_analysis(record)
+
+
+@app.get("/api/analyses")
+def list_analyses():
+    records = load_all("trials/*/results.json")
+    heard = lambda r, *skip: sum(x["status"] not in skip for x in r["results"])
+    return [{k: r[k] for k in ("id", "title", "created", "first", "last")}
+            | {"right": heard(r, "wrong", "missing", "unsure"), "judged": heard(r, "unsure")} for r in records]
+
+
+@app.get("/api/analyses/{record}")
+def get_analysis(record: RecordId):
+    return load(DATA / "trials" / record / "results.json")
+
+
+@app.get("/api/analyses/{record}/video")
+def get_video(record: RecordId):
+    get_analysis(record)
+    return FileResponse(DATA / "trials" / record / "review.mp4")
+
+
+@app.put("/api/analyses/{record}/votes")
+def put_votes(record: RecordId, votes: dict[int, bool]):
+    analysis = get_analysis(record)
+    analysis["votes"] = votes
+    save(DATA / "trials" / record / "results.json", analysis)
+    return votes
+
+
+def store_new(kind: str, content: dict) -> dict:
+    now = datetime.now()
+    record = {"id": now.strftime("%Y%m%d-%H%M%S-%f"), "created": now.isoformat(timespec="seconds"), **content}
+    (DATA / kind).mkdir(parents=True, exist_ok=True)
+    save(DATA / kind / f"{record['id']}.json", record)
+    return record
+
+
+def load_all(pattern: str) -> list[dict]:
+    """En yeni kayıt başta."""
+    return [load(p) for p in sorted(DATA.glob(pattern), reverse=True)]
+
+
+@app.post("/api/analyses/{record}/comment")
+def create_comment(record: RecordId):
+    comment = comment_on(get_analysis(record), DATA / "trials" / record / "review.mp4")
+    # Yorum sürerken verilen oylar kaybolmasın diye kayıt yeniden okunur.
+    analysis = get_analysis(record)
+    analysis["comment"] = comment
+    save(DATA / "trials" / record / "results.json", analysis)
+    return comment
+
+
+class AISettings(BaseModel):
+    provider: Literal["claude", "codex", "api"]
+    # Anahtar şifresiz bağlantıyla yalnızca bu bilgisayardaki modele gidebilir.
+    url: str = Field("", max_length=300, pattern=r"^(https://\S+|http://(localhost|127\.0\.0\.1)(:\d+)?(/\S*)?)?$")
+    model: str = Field("", max_length=120, pattern=r"^([\w.@:/][\w.@:/-]*)?$")
+    key: str = Field("", max_length=400, pattern=r"^[!-~]*$")
+
+
+@app.get("/api/ai")
+def get_ai():
+    """Anahtarın kendisi sayfaya geri verilmez."""
+    chosen = ai.settings()
+    return {k: chosen[k] for k in ("provider", "url", "model")} | {"has_key": bool(chosen["key"]), "installed": ai.installed()}
+
+
+@app.put("/api/ai")
+def put_ai(new: AISettings):
+    old = ai.settings()
+    chosen = new.model_dump()
+    # Boş bırakılan anahtar korunur, ama başka bir adrese gönderilmez.
+    if not new.key and new.url == old["url"]:
+        chosen["key"] = old["key"]
+    ai.CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    save(ai.CONFIG, chosen)
+    return get_ai()
+
+
+@app.post("/api/ai/test")
+def test_ai():
+    schema = {"type": "object", "properties": {"mesaj": {"type": "string"}}, "required": ["mesaj"]}
+    return ai.ask("Bağlantı denemesi: mesaj alanına yalnızca \"hazır\" yaz.", schema)
+
+
+class ToneRequest(BaseModel):
+    song: Name
+    artist: Name
+    part: str = Field("", max_length=120)
+    guitar: Name
+    amp: Name
+    pedals: str = Field("", max_length=400)
+
+
+@app.post("/api/tones")
+def create_tone(request: ToneRequest):
+    return store_new("tones", {"request": request.model_dump(), "tone": suggest_tone(request.model_dump())})
+
+
+@app.get("/api/tones")
+def list_tones():
+    return load_all("tones/*.json")
+
+
+def level() -> dict:
+    path = DATA / "skipped.json"
+    return level_of(load_all("trials/*/results.json"), load(path) if path.is_file() else {})
+
+
+@app.get("/api/level")
+def get_level():
+    return level()
+
+
+@app.put("/api/level/{piece}/skip")
+def skip_piece(piece: Piece, skip: Annotated[bool, Body()]):
+    """Gitarist parçayı çalamadığını söyledi ya da bundan vazgeçti."""
+    path = DATA / "skipped.json"
+    skipped = load(path) if path.is_file() else {}
+    skipped.pop(piece, None)
+    if skip:
+        skipped[piece] = datetime.now().isoformat(timespec="seconds")
+    DATA.mkdir(parents=True, exist_ok=True)
+    save(path, skipped)
+    return level()
+
+
+class PlanRequest(BaseModel):
+    goal: Literal["şarkı", "teknik", "genel"] = "genel"
+    artist: str = Field("", max_length=120)
+    song: str = Field("", max_length=120)
+    part: Literal["tamamı", "solo", "ritim"] = "tamamı"
+    techniques: list[Annotated[str, Field(max_length=40)]] = Field([], max_length=8)
+    bend: Literal["", "yapamıyorum", "bazen tutuyor", "tutuyor"] = ""
+    level: Literal["başlangıç", "orta", "ileri"]
+    minutes: int = Field(ge=10, le=180)
+    days: int = Field(ge=1, le=7)
+    genres: str = Field("", max_length=200)
+    goals: str = Field("", max_length=400)
+
+    @model_validator(mode="after")
+    def goal_is_named(self):
+        if self.goal == "şarkı" and not self.song.strip():
+            raise ValueError("Hedef şarkının adını yaz.")
+        if self.goal == "teknik" and not self.techniques:
+            raise ValueError("En az bir teknik seç.")
+        return self
+
+
+class Progress(BaseModel):
+    done: bool
+    bpm: int | None = Field(None, ge=20, le=400)
+
+
+@app.post("/api/plans")
+def create_plan(request: PlanRequest):
+    songs = [r for r in load_all("trials/*/results.json") if not r.get("test")]
+    tested = level()
+    plan = make_plan(request.model_dump(), songs, next(iter(list_plans()), None), tested)
+    return store_new("plans", {"request": request.model_dump(), "recordings": len(songs), "tested": tested["done"],
+                               "plan": plan, "progress": {}})
+
+
+@app.get("/api/plans")
+def list_plans():
+    return load_all("plans/*.json")
+
+
+@app.put("/api/plans/{record}/progress")
+def put_progress(record: RecordId, progress: dict[Annotated[str, Field(pattern=r"^\d+-\d+$")], Progress]):
+    path = DATA / "plans" / f"{record}.json"
+    plan = load(path)
+    plan["progress"] = {key: value.model_dump() for key, value in progress.items()}
+    save(path, plan)
+    return plan["progress"]
+
+
+@app.get("/")
+def index():
+    return FileResponse(WEB / "index.html")
+
+
+app.mount("/web", StaticFiles(directory=WEB))
+app.mount("/alphatab", StaticFiles(directory=WEB.parent / "node_modules/@coderline/alphatab/dist"))
+
+if __name__ == "__main__":
+    import uvicorn
+
+    threading.Timer(1.5, webbrowser.open, [f"http://127.0.0.1:{PORT}"]).start()
+    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
