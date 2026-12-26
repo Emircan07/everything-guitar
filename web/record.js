@@ -55,7 +55,8 @@ function openRecorder(tabFile, again, test) {
   const tempo = el('span', {});
   const left = el('span', { class: 'left' });
   const neckBox = el('div', { class: 'neck-box' });
-  const stage = el('div', { class: 'stage' }, el('div', { class: 'stage-head' }, section, chord, tempo, left), paper, neckBox);
+  const counter = el('div', { class: 'counter', 'aria-hidden': 'true', hidden: '' });
+  const stage = el('div', { class: 'stage' }, el('div', { class: 'stage-head' }, section, chord, tempo, left), counter, paper, neckBox);
   const actions = el('div', { class: 'actions' }, go, hear);
   const choices = el('fieldset', { class: 'record-choices' },
     el('div', { class: 'main-choices' },
@@ -63,7 +64,7 @@ function openRecorder(tabFile, again, test) {
       el('label', { hidden: test && '' }, el('span', {}, 'Hız ', speedText), speed),
       el('label', { class: 'check' }, metronome, 'Metronom'),
       el('label', { class: 'check' }, film, 'Ellerimi de çek')),
-    el('details', { class: 'more' }, el('summary', {}, 'Ses, kanal ve ölçü ayarları'),
+    el('details', { class: 'more boxed' }, el('summary', {}, 'Ses, kanal ve ölçü ayarları'),
       el('div', { class: 'fields' },
         el('label', {}, 'Ses girişi', input),
         el('label', { hidden: test && '' }, 'Gitar kanalı', track),
@@ -303,13 +304,56 @@ function openRecorder(tabFile, again, test) {
   const follow = () => {
     if (closed) return;
     const cursor = $('.at-cursor-beat', paper);
-    if (playing && cursor) {
+    if (playing && !counting && cursor) {
       const ahead = cursor.getBoundingClientRect().left - paper.getBoundingClientRect().left - paper.clientWidth / 4;
       if (Math.abs(ahead) > 1) scrollTab(paper.scrollLeft + ahead);
     }
     requestAnimationFrame(follow);
   };
   follow();
+
+  /* ----- Sayım ----- */
+
+  // Kütüphanenin çizgisi sayım bitmeden akmaya başlar. O sırada gizlenir; yerine ilk vuruşa tam zamanında varan çizgi yürür.
+  let counting; // sayım sürerken { beat: kütüphanenin erken bildirdiği vuruş }
+  const countLine = el('div', { class: 'count-line' });
+  const countIn = () => {
+    const bar = score.masterBars[first.value - 1];
+    let marked = bar;
+    while (marked.previousMasterBar && !marked.tempoAutomations.length) marked = marked.previousMasterBar;
+    const bpm = (marked === bar ? marked.tempoAutomations[0] : marked.tempoAutomations.at(-1))?.value ?? score.tempo;
+    const beats = bar.timeSignatureNumerator;
+    const each = 60000 / bpm / player.playbackSpeed * 4 / bar.timeSignatureDenominator;
+    const target = player.boundsLookup?.findBeat(staffOf().bars[bar.index].voices[0].beats[0])?.onNotesX ?? 0;
+    scrollTab(Math.max(0, target - paper.clientWidth / 4));
+    const from = paper.scrollLeft;
+    const mine = counting = {};
+    paper.append(countLine);
+    paper.classList.add('counting');
+    counter.hidden = false;
+    const step = () => {
+      if (counting !== mine || closed) return;
+      // Ses ilk çalışta geç açılabilir; sayı saate değil, duyulan son tıka bakar.
+      const { click = 0, at = performance.now() } = mine;
+      const passed = click + Math.min(1, (performance.now() - at) / each);
+      countLine.style.left = `${from + (target - from) * Math.min(1, passed / beats)}px`;
+      counter.textContent = beats - click;
+      requestAnimationFrame(step);
+    };
+    step();
+  };
+  player.midiEventsPlayedFilter = [alphaTab.midi.MidiEventType.AlphaTabMetronome];
+  player.midiEventsPlayed.on(({ events }) => {
+    if (counting) Object.assign(counting, { click: Math.max(...events.map(e => e.metronomeNumerator)), at: performance.now() });
+  });
+  const endCount = () => {
+    const early = counting?.beat;
+    counting = undefined;
+    countLine.remove();
+    paper.classList.remove('counting');
+    counter.hidden = true;
+    return early;
+  };
 
   /* ----- Başlanacak yeri seçme ----- */
 
@@ -481,15 +525,26 @@ function openRecorder(tabFile, again, test) {
     allow();
   });
   player.error.on(error => say(t`Tab açılamadı: ${error.message}`, true));
-  player.playedBeatChanged.on(beat => {
+  const showBeat = beat => {
     if (recorder) reached = Math.max(reached ?? 0, beat.voice.bar.index + 1);
     neck.show([...ahead(beat.nextBeat, 4), ...beat.notes.map(n => ({ ...place(n), kind: 'now' }))]);
     describe(beat.voice.bar.masterBar);
     if (beat.chord) chord.textContent = beat.chord.name;
+  };
+  player.playedBeatChanged.on(beat => {
+    if (counting) counting.beat = beat;
+    else showBeat(beat);
   });
   player.playerFinished.on(() => { if (recorder) finish(); });
   player.playerStateChanged.on(({ state }) => {
-    playing = state === alphaTab.synth.PlayerState.Playing;
+    const on = state === alphaTab.synth.PlayerState.Playing;
+    // "Çalıyor" iki kez bildirilir: sayım başlarken ve sayım bitip tab başlarken.
+    if (on && !playing) countIn();
+    else {
+      const early = endCount();
+      if (on && early) showBeat(early);
+    }
+    playing = on;
     paper.classList.toggle('playing', playing);
     if (!playing && range) showFirstBar();
     hear.textContent = t(playing ? 'Durdur' : 'Önce dinle');
@@ -572,7 +627,7 @@ function openRecorder(tabFile, again, test) {
     actions.replaceChildren(go);
     go.classList.add('on');
     go.textContent = t('Bitir');
-    say('Kaydediliyor. Önce bir ölçü sayım gelir, sonra tab akmaya başlar.');
+    say('Kaydediliyor. Sayım bitince çizgi ilk vuruşa gelir, çalmaya o anda başla.');
     stage.scrollIntoView({ block: 'center' });
     recorder.start();
     player.play();

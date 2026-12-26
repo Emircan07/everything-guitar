@@ -379,7 +379,7 @@ const EN = {
   'Kayıt sayım bitmeden durduruldu, saklanmadı.': 'Stopped during the count-in, nothing was saved.',
   'Kayıtta hiç ses yok, saklanmadı. Ses girişini ve amfinin kablosunu kontrol et.': 'The recording is silent, so it was not saved. Check the audio input and the amp cable.',
   Bitir: 'Finish',
-  'Kaydediliyor. Önce bir ölçü sayım gelir, sonra tab akmaya başlar.': 'Recording. You get one bar of count-in, then the tab starts scrolling.',
+  'Kaydediliyor. Sayım bitince çizgi ilk vuruşa gelir, çalmaya o anda başla.': 'Recording. When the count ends the line reaches the first beat; start playing right then.',
   'Aynı ayarlarla tekrar çal': 'Play again with the same settings',
   'Kaydı indir': 'Download the recording',
   'Yeniden karşılaştır': 'Compare again',
