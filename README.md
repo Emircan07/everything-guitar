@@ -1,89 +1,87 @@
 # RiffCoach
 
-Çaldığını dinleyip tab ile karşılaştıran, hatalarını gösteren ve sana göre program hazırlayan yerel bir gitar uygulaması. Kendi yapay zekânı bağlarsın: Claude Code, Codex, bir API anahtarı ya da bilgisayarındaki model.
+A local guitar app that listens to you play, compares it with the tab, shows your mistakes and builds a practice plan for you. You bring your own AI: Claude Code, Codex, an API key, or a model on your own computer.
 
-*English: a local guitar coach that compares your playing with a Guitar Pro tab, points out mistakes and builds a practice plan. Bring your own AI (Claude Code, Codex, any OpenAI-compatible API, or a local model). The interface and the AI's answers are available in English and Turkish: Settings → Dil / Language. Install with the commands below, then run `riffcoach`.*
+**English** | [Türkçe](README.tr.md)
 
-## Ne yapar
+## What it does
 
-- **Çal:** Guitar Pro tabını seç, tab akarken amfiden ya da mikrofondan kaydet. Hazır video da yükleyebilirsin. Yanlış ve eksik notalar, tempo kaymaları ve palm mute hataları tab üzerinde görünür.
-- **Program:** Hedefini seç, altı parçalık seviye testini çal. Sonucuna göre gün gün program hazırlanır; egzersizler YouTube derslerinden gelir ve uygulamanın içinde oynar.
-- **Ton:** Şarkıya, gitarına ve amfine göre başlangıç ayarı.
-- **Temeller:** Manyetikler, volume ve tone düğmeleri, çalışan bir metronom ve temel teknikler; basit anlatım ve çizimlerle. Yapay zekâ gerekmez.
-- **Teori:** Etkileşimli dersler. Yapay zekâ gerekmez.
-- **Dil:** Türkçe ve İngilizce. İlk açılışta tarayıcının dili kullanılır, Ayarlar'dan değişir. Yapay zekâ da seçtiğin dilde yazar.
+- **Play:** Choose a Guitar Pro tab and record from your amp or microphone while the tab scrolls. You can also upload a video you already have. Wrong and missed notes, timing drift and palm mute mistakes are shown on the tab.
+- **Plan:** Pick a goal and play the six-part level test. The app builds a day-by-day plan from your result; the exercises come from YouTube lessons and play inside the app.
+- **Tone:** Starting settings for your song, your guitar and your amp.
+- **Basics:** Pickups, volume and tone knobs, a working metronome and basic techniques, with simple explanations and drawings. No AI needed.
+- **Theory:** Interactive lessons. No AI needed.
+- **Language:** English and Turkish. The first launch follows your browser's language, and you can change it in Settings. The AI also writes in the language you choose.
 
-## Kurulum
+## Install
 
-PowerShell'i aç ve sırayla çalıştır:
+Open PowerShell and run these one by one:
 
 ```powershell
 winget install OpenJS.NodeJS.LTS
 winget install Python.Python.3.11
 ```
 
-PowerShell'i kapatıp yeniden aç (yeni programları görsün), sonra:
+Close PowerShell and open it again so it can see the new programs, then:
 
 ```powershell
 npm install -g https://github.com/Emircan07/riffcoach/archive/refs/heads/main.tar.gz
 riffcoach
 ```
 
-Node.js ve Python 3.11 zaten kuruluysa ilk iki satırı atla. `riffcoach` ilk açılışta gereken paketleri kurar, birkaç dakika sürer. Sonra uygulama tarayıcıda `http://127.0.0.1:8321` adresinde açılır. Sonraki açılışlarda yalnızca `riffcoach` yazman yeter.
+Skip the first two lines if you already have Node.js 20 or newer and Python 3.11. The first time you run `riffcoach` it installs the packages it needs, which takes a few minutes. The app then opens in your browser at `http://127.0.0.1:8321`. After that, typing `riffcoach` is enough.
 
-- **Güncelleme:** `npm install -g` satırını yeniden çalıştır. Kayıtların silinmez.
-- **Kaldırma:** `npm uninstall -g riffcoach`. Kayıtların kullanıcı klasöründeki `guitarApp-data` içinde kalır.
-- **"running scripts is disabled" hatası:** `npm.cmd` ve `riffcoach.cmd` yaz.
-- **Terminal kullanmadan:** Code → Download ZIP ile indir, klasöre çıkar, `baslat.cmd` dosyasına çift tıkla.
-- **macOS ve Linux:** Python 3.11 ve Node.js kuruluysa aynı `npm` satırı ve `riffcoach` komutu kullanılır, ama denenmedi.
+- **Update:** Run the `npm install -g` line again. Your recordings are kept.
+- **Uninstall:** `npm uninstall -g riffcoach`. Your recordings stay in the `guitarApp-data` folder in your user folder.
+- **"running scripts is disabled" error:** Type `npm.cmd` and `riffcoach.cmd` instead.
+- **Without a terminal:** Install Node.js and Python 3.11, download the project with Code → Download ZIP, extract it and double-click `baslat.cmd`.
+- **macOS and Linux:** With Python 3.11 and Node.js installed, the same `npm` line and `riffcoach` command should work, but this has not been tested.
 
-## Yapay zekânı bağla
+## Connect your AI
 
-Uygulamada **Ayarlar**'ı aç, birini seç ve **Kaydet ve dene**'ye bas.
+Open **Settings** in the app, choose one and press **Save and test**.
 
-| Seçenek | Ne gerekir | Web araması |
+| Option | What you need | Web search |
 |---|---|---|
-| Claude Code | [Claude Code](https://code.claude.com/docs) kurulu ve giriş yapılmış | Var |
-| Codex | [Codex CLI](https://github.com/openai/codex) kurulu ve giriş yapılmış | Var |
-| API | OpenAI uyumlu bir adres, anahtar ve model adı (OpenAI, Gemini, Anthropic, OpenRouter...) | Yok |
-| Yerel model | Ollama ya da LM Studio; anahtar gerekmez | Yok |
+| Claude Code | [Claude Code](https://code.claude.com/docs) installed and signed in | Yes |
+| Codex | [Codex CLI](https://github.com/openai/codex) installed and signed in | Yes |
+| API | An OpenAI-compatible address, a key and a model name (OpenAI, Gemini, Anthropic, OpenRouter...) | No |
+| Local model | Ollama or LM Studio; no key needed | No |
 
-- Web araması olmayan seçenekte program videoları yalnızca [müfredattaki listeden](docs/egitim-mufredati.md) seçilir, ton ayarı da daha az güvenilirdir.
-- API kullanımı sağlayıcının fiyatına göre ücretlidir.
-- Program isteği uzundur. Yerel modelin bağlam penceresi en az 32 bin token olmalı; Ollama'da `OLLAMA_CONTEXT_LENGTH=32768` ile açılır. Küçük modeller beklenen biçimi tutturamayabilir.
-- El ve duruş yorumu için modelin görüntü okuyabilmesi gerekir.
+- Without web search, plan videos are chosen only from the [curriculum's list](docs/egitim-mufredati.md) (in Turkish), and tone settings are less reliable.
+- API use costs money at your provider's prices.
+- The plan request is long. A local model needs a context window of at least 32 thousand tokens; in Ollama, set `OLLAMA_CONTEXT_LENGTH=32768`. Small models may fail to follow the expected format.
+- For comments on your hands and posture, the model must be able to read images.
 
-Yapay zekâ bağlamadan kayıt, ölçüm, seviye testi ve teori çalışır.
+Recording, measurement, the level test and theory work without an AI.
 
-## Verilerin
+## Your data
 
-- Kayıtlar, programlar ve ayarlar yalnızca bilgisayarındaki `guitarApp-data` klasöründe (kullanıcı klasöründe) durur.
-- API anahtarı aynı yerdeki `ai.json` dosyasında şifrelenmeden saklanır. Bu dosyayı paylaşma.
-- Yapay zekâya ölçüm sonuçları, yazdıkların ve kamerayla kaydettiysen videodan alınan kareler gider. Ses ve video dosyası gitmez.
-- Uygulamanın kullanıcı girişi yoktur ve yalnızca kendi bilgisayarından açılır. İnternete açma.
-- Ortak bilgisayarda dikkat: uygulama açıkken aynı bilgisayarda oturumu olan başka hesaplar kayıtlarını görebilir ve bağladığın yapay zekâyı kullanabilir. İşin bitince kapat.
+- Recordings, plans and settings are stored only on your computer, in the `guitarApp-data` folder in your user folder.
+- Your API key is stored unencrypted in the `ai.json` file in the same place. Do not share this file.
+- The AI receives your measurement results, what you write and, if you recorded with a camera, frames from the video. Audio and video files are not sent.
+- The app has no user login and opens only from your own computer. Do not expose it to the internet.
+- On a shared computer: while the app is running, other accounts signed in to the same computer can see your recordings and use the AI you connected. Close it when you are done.
 
-## Sınırları
+## Limits
 
-- Bend'in tam sese ulaşması, vibrato ve tını ölçülmez.
-- Kayıtta yalnızca gitar duyulmalı; arkada şarkı çalarsa ölçüm yanılır.
-- Seviye testinin geçme sınırları yapay gitar sesiyle ayarlandı. Yanlış işaretlenen notaya "hata değil" diyebilirsin.
+- It does not measure whether a bend reaches full pitch, vibrato or tone quality.
+- Only the guitar should be heard in the recording. A song playing in the background throws off the measurement.
+- The pass marks of the level test were set with synthetic guitar sound. You can mark a wrongly flagged note as **Not a mistake**.
 
-## Görüş bildir
+## Feedback
 
-Hata, eksik ya da fikir için [GitHub'da yaz](https://github.com/Emircan07/riffcoach/issues/new/choose); Türkçe ya da İngilizce olabilir. Uygulamada **Ayarlar → Görüş bildir** aynı yere götürür.
+Found a bug, or have an idea? [Open an issue](https://github.com/Emircan07/riffcoach/issues/new/choose), in English or Turkish. In the app, **Settings → Send feedback** leads to the same place.
 
-*Feedback and bug reports are welcome in English or Turkish: [open an issue](https://github.com/Emircan07/riffcoach/issues/new/choose).*
-
-## Geliştirme
+## Development
 
 ```sh
 python -m pytest -q
 node --test tests/*.mjs
 ```
 
-Python kodu `coach/`, arayüz `web/`, yapay zekâ bağlantısı `coach/ai.py` içindedir. Nota tespiti [Basic Pitch](https://github.com/spotify/basic-pitch), tab [alphaTab](https://github.com/CoderLine/alphaTab) iledir.
+The Python code is in `coach/`, the interface in `web/`, and the AI connection in `coach/ai.py`. Code comments are in Turkish. Notes are detected with [Basic Pitch](https://github.com/spotify/basic-pitch), and tabs are drawn with [alphaTab](https://github.com/CoderLine/alphaTab).
 
-## Lisans
+## License
 
 [MIT](LICENSE)
