@@ -69,6 +69,12 @@ Yapay zekâ bağlamadan kayıt, ölçüm, seviye testi ve teori çalışır.
 - Kayıtta yalnızca gitar duyulmalı; arkada şarkı çalarsa ölçüm yanılır.
 - Seviye testinin geçme sınırları yapay gitar sesiyle ayarlandı. Yanlış işaretlenen notaya "hata değil" diyebilirsin.
 
+## Görüş bildir
+
+Hata, eksik ya da fikir için [GitHub'da yaz](https://github.com/Emircan07/riffcoach/issues/new/choose); Türkçe ya da İngilizce olabilir. Uygulamada **Ayarlar → Görüş bildir** aynı yere götürür.
+
+*Feedback and bug reports are welcome in English or Turkish: [open an issue](https://github.com/Emircan07/riffcoach/issues/new/choose).*
+
 ## Geliştirme
 
 ```sh

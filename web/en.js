@@ -385,6 +385,11 @@ const EN = {
   'Yeniden karşılaştır': 'Compare again',
 
   /* Ayarlar */
+  'Görüş bildir': 'Send feedback',
+  'Bir şey bozuksa ya da aklında bir fikir varsa yaz, uygulama buna göre gelişir.': 'Tell us if something is broken or you have an idea. It helps the app improve.',
+  'Hata bildir': 'Report a bug',
+  'Görüş ya da öneri yaz': 'Share feedback or an idea',
+  "GitHub'da açılır, ücretsiz bir GitHub hesabı gerekir. Yazdıkların herkese açık görünür. Uygulama kendiliğinden hiçbir şey göndermez.": 'Opens on GitHub and needs a free GitHub account. What you write is public. The app never sends anything by itself.',
   'Sağlayıcının verdiği model adı': 'Model name from your provider',
   'Boşsa programın kendi seçtiği model': "Empty: the program's own default",
   'Kayıtlı. Değiştirmek için yenisini yaz': 'Saved. Type a new one to replace it',

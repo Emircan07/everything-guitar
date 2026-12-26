@@ -1,0 +1,15 @@
+name: Görüş ya da öneri / Feedback or idea
+description: Ne iyi, ne eksik, ne eklensin / What works, what is missing, what to add
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Türkçe ya da İngilizce yazabilirsin. Bu sayfa herkese açıktır.
+        Write in Turkish or English. This page is public.
+  - type: textarea
+    id: gorus
+    attributes:
+      label: Görüşün / Your feedback
+    validations:
+      required: true

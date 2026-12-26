@@ -1,0 +1,25 @@
+name: Hata bildir / Report a bug
+description: Çalışmayan ya da yanlış çalışan bir şey / Something that does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Türkçe ya da İngilizce yazabilirsin. Bu sayfa herkese açıktır; API anahtarı ve kişisel bilgi paylaşma.
+        Write in Turkish or English. This page is public; do not share API keys or personal details.
+  - type: textarea
+    id: ne-oldu
+    attributes:
+      label: Ne oldu, ne olmasını bekliyordun? / What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: adimlar
+    attributes:
+      label: Nasıl tekrar olur? / How can we reproduce it?
+      description: Hangi bölüm, hangi şarkı ve ölçü. Ekran görüntüsü ekleyebilirsin. / Which section, song and bar. Screenshots help.
+  - type: input
+    id: sistem
+    attributes:
+      label: İşletim sistemi, tarayıcı, amfi ya da mikrofon / Operating system, browser, amp or microphone
+      placeholder: Windows 11, Chrome, USB

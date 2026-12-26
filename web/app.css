@@ -62,6 +62,8 @@ main { padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; width: 100%; max-width: 76rem;
 button, input, select, textarea { font: inherit; color: inherit }
 button, .button { min-height: 2.75rem; padding: .5rem 1rem; border: 1px solid var(--field); border-radius: var(--round); background: var(--surface); cursor: pointer; font-weight: 600 }
 button:hover:not(:disabled), .button:hover { border-color: var(--text) }
+.button { text-decoration: none }
+#ayarlar section + section { margin-top: 2.5rem }
 button:active:not(:disabled) { transform: translateY(1px) }
 button:disabled { opacity: .55; cursor: default }
 button[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text) }
