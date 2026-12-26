@@ -549,8 +549,19 @@ function openRecorder(tabFile, again, test) {
     } else toFirstNote();
     newNeck();
   });
+  // Çok kanalın birlikte çaldığı yerde ses sınırı aşıp cızırdıyor; hoparlörden önce tepeleri sınırlanır.
+  // shortcut: kütüphane araya düğüm koydurmuyor, bu yüzden bağlamın çıkışı değiştirilir. alphaTab güncellenince yeniden dene.
+  const limitPeaks = () => {
+    const sound = player.player?.output.context;
+    if (!sound || Object.hasOwn(sound, 'destination')) return;
+    const limiter = new DynamicsCompressorNode(sound, { threshold: -3, knee: 0, ratio: 20, attack: 0.002, release: 0.1 });
+    const level = new GainNode(sound, { gain: 0.82 }); // sınırlayıcının kendi yükseltmesini geri alır
+    limiter.connect(level).connect(sound.destination);
+    Object.defineProperty(sound, 'destination', { value: limiter });
+  };
   player.playerReady.on(() => {
     if (closed || recorder) return;
+    limitPeaks();
     applySound();
     applyRange();
     ready = true;
