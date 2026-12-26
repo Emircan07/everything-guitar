@@ -1,5 +1,6 @@
 """Yapay zekâ seçimi ve bağlantıları; gerçek bir hizmete istek gitmez."""
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -123,3 +124,17 @@ def test_codex_cannot_run_commands(client, monkeypatch, tmp_path):
     monkeypatch.setattr(ai.subprocess, "run", lambda command, **_: subprocess.CompletedProcess(command, 1, "", "limit doldu"))
     with pytest.raises(ai.AIError, match="limit doldu"):
         ai.ask("Soru", SCHEMA)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows dosya izinlerini kullanıcı klasöründen alır")
+def test_key_file_is_closed_to_other_accounts(client):
+    ai.CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    ai.CONFIG.write_text("{}", encoding="utf-8")
+    ai.CONFIG.chmod(0o644)  # eski sürümden kalan dosya da kapanır
+    client.put("/api/ai", json={"provider": "claude", "key": "x"})
+    assert ai.CONFIG.stat().st_mode & 0o777 == 0o600
+
+
+def test_other_sites_cannot_embed_the_app(client):
+    for page in ("/", "/web/teori.html"):
+        assert client.get(page).headers["content-security-policy"] == "frame-ancestors 'self'"

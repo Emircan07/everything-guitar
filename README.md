@@ -61,6 +61,7 @@ Yapay zekâ bağlamadan kayıt, ölçüm, seviye testi ve teori çalışır.
 - API anahtarı aynı yerdeki `ai.json` dosyasında şifrelenmeden saklanır. Bu dosyayı paylaşma.
 - Yapay zekâya ölçüm sonuçları, yazdıkların ve kamerayla kaydettiysen videodan alınan kareler gider. Ses ve video dosyası gitmez.
 - Uygulamanın kullanıcı girişi yoktur ve yalnızca kendi bilgisayarından açılır. İnternete açma.
+- Ortak bilgisayarda dikkat: uygulama açıkken aynı bilgisayarda oturumu olan başka hesaplar kayıtlarını görebilir ve bağladığın yapay zekâyı kullanabilir. İşin bitince kapat.
 
 ## Sınırları
 

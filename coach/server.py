@@ -40,6 +40,8 @@ async def only_this_app(request: Request, call_next):
     ai.LANGUAGE.set("en" if request.headers.get("accept-language", "").startswith("en") else "tr")
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-cache"
+    # Başka bir site uygulamayı görünmez biçimde gömüp düğmelerine bastıramasın; teori sayfası kendi içinde açılır.
+    response.headers["Content-Security-Policy"] = "frame-ancestors 'self'"
     return response
 
 
@@ -165,6 +167,9 @@ def put_ai(new: AISettings):
     if not new.key and new.url == old["url"]:
         chosen["key"] = old["key"]
     ai.CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    # Anahtar yazılmadan önce dosya bilgisayardaki öteki hesaplara kapatılır (Windows'ta kullanıcı klasörü zaten kapalı).
+    ai.CONFIG.touch(mode=0o600)
+    ai.CONFIG.chmod(0o600)
     save(ai.CONFIG, chosen)
     return get_ai()
 
