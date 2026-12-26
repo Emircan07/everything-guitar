@@ -1,5 +1,6 @@
 """Yerel uygulama: python -m coach.server"""
 import json
+import shutil
 import tempfile
 import threading
 import webbrowser
@@ -7,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi import Path as UrlPath
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -99,7 +100,16 @@ def list_analyses():
     records = load_all("trials/*/results.json")
     heard = lambda r, *skip: sum(x["status"] not in skip for x in r["results"])
     return [{k: r[k] for k in ("id", "title", "created", "first", "last")}
-            | {"right": heard(r, "wrong", "missing", "unsure"), "judged": heard(r, "unsure")} for r in records]
+            | {"test": bool(r.get("test")), "right": heard(r, "wrong", "missing", "unsure"), "judged": heard(r, "unsure")} for r in records]
+
+
+@app.delete("/api/analyses")
+def clear_analyses(keep: Annotated[int, Query(ge=0)]):
+    """En yeni keep kayıt kalır. Seviye testi kayıtları silinmez, seviye onlardan bulunur."""
+    songs = [r for r in load_all("trials/*/results.json") if not r.get("test")]
+    for record in songs[keep:]:
+        shutil.rmtree(DATA / "trials" / record["id"])
+    return list_analyses()
 
 
 @app.get("/api/analyses/{record}")

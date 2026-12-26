@@ -58,8 +58,21 @@
       </div>
       <p class="status" role="status"></p>
     </form>
-    <h2>Kayıtların</h2>
+    <header class="head list-head">
+      <h2>Kayıtların</h2>
+      <button type="button" id="clear-open" hidden>Temizle</button>
+    </header>
     <ul id="analysis-list" class="rows"></ul>
+    <dialog id="clear-dialog" aria-labelledby="clear-title">
+      <h2 id="clear-title">Kayıtları temizle</h2>
+      <p>Silinen kayıtlar ses ve görüntüsüyle birlikte gider, geri getirilemez. Seviye testi sonuçların ve programların kalır.</p>
+      <p class="status" role="status"></p>
+      <div class="actions">
+        <button type="button" id="clear-old"></button>
+        <button type="button" id="clear-all"></button>
+        <button type="button" data-close autofocus>Vazgeç</button>
+      </div>
+    </dialog>
   </div>
   <div id="analysis" hidden></div>
 </main>

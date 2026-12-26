@@ -51,7 +51,11 @@ main { padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; width: 100%; max-width: 76rem;
 #home { max-width: 44rem; margin: 0 auto; display: grid; gap: var(--gap) }
 #home h2 { margin-top: 1.5rem }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-bottom: 1.25rem }
-.head h1 { margin-right: auto }
+.head :is(h1, h2) { margin-right: auto }
+.list-head { margin: 1.5rem 0 .25rem }
+#home :is(.list-head, dialog) h2 { margin-top: 0 }
+#clear-dialog p { margin-top: .75rem }
+#clear-dialog .actions { margin-top: 1.25rem }
 .head select { width: auto; max-width: 100% }
 
 /* Düğme ve alanlar */

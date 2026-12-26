@@ -46,7 +46,7 @@ const back = text => el('a', { class: 'back', href: '#calisim' }, t`← ${text}`
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const noteName = midi => NOTES[midi % 12] + (Math.floor(midi / 12) - 1);
 const LABELS = { correct: 'doğru', wrong: 'yanlış', missing: 'eksik', unsure: 'net duyulmadı' };
-const FEW = 8;
+const FEW = 5;
 const analysisForm = $('#analysis-form');
 
 async function refreshAnalyses() {
@@ -61,6 +61,26 @@ async function refreshAnalyses() {
     list.append(el('li', {}, el('button', { type: 'button', onclick: event => event.currentTarget.parentElement.replaceWith(...records.slice(FEW).map(row)) },
       t`Eski ${records.length - FEW} kaydı göster`)));
   }
+  const songs = records.filter(r => !r.test).length;
+  $('#clear-open').hidden = !songs;
+  $('#clear-old').hidden = songs <= FEW;
+  $('#clear-old').textContent = t`Son ${FEW} kaydı bırak, ${songs - FEW} eskiyi sil`;
+  $('#clear-all').textContent = t`Hepsini sil (${songs})`;
+}
+
+const clearDialog = $('#clear-dialog');
+$('#clear-open').addEventListener('click', () => { say($('.status', clearDialog)); clearDialog.showModal(); });
+$('[data-close]', clearDialog).addEventListener('click', () => clearDialog.close());
+for (const [button, keep] of [['#clear-old', FEW], ['#clear-all', 0]]) {
+  $(button).addEventListener('click', async () => {
+    try {
+      await api(`analyses?keep=${keep}`, { method: 'DELETE' });
+      await refreshAnalyses();
+      clearDialog.close();
+    } catch (error) {
+      say($('.status', clearDialog), error.message, true);
+    }
+  });
 }
 
 analysisForm.tab.addEventListener('change', async () => {

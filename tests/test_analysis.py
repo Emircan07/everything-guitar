@@ -140,3 +140,20 @@ def test_unexpected_error_does_not_blame_the_form(client, monkeypatch):
     quiet = TestClient(server.app, base_url="http://127.0.0.1:8321", raise_server_exceptions=False)
     answer = quiet.post("/api/tab", files={"tab": ("s.alphatex", TAB)})
     assert answer.status_code == 500 and "palm_mute" in answer.json()["detail"]
+
+
+def test_clearing_keeps_the_newest_and_level_tests(client, tmp_path):
+    def add(day, **extra):
+        name = f"202601{day:02d}-120000-000000"
+        folder = tmp_path / "data" / "trials" / name
+        folder.mkdir(parents=True)
+        record = {"id": name, "title": "x", "created": "2026-01-01T12:00:00", "first": 1, "last": 2, "results": [], **extra}
+        (folder / "results.json").write_text(json.dumps(record), encoding="utf-8")
+        return name
+    test, *songs = add(1, test="pena"), add(2), add(3), add(4)
+    unfinished = tmp_path / "data" / "trials" / "20260105-120000-000000"
+    unfinished.mkdir()  # süren analiz
+    assert client.delete("/api/analyses").status_code == 422
+    assert [r["id"] for r in client.delete("/api/analyses?keep=1").json()] == [songs[2], test]
+    assert [r["id"] for r in client.delete("/api/analyses?keep=0").json()] == [test]
+    assert unfinished.is_dir()
