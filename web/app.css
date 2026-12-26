@@ -182,7 +182,7 @@ audio { display: block; width: 100% }
 /* Kayıt ekranı */
 .level { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; font-size: .9375rem; max-width: 26rem }
 .level meter { width: 12rem; height: 1.25rem }
-.main-choices { display: grid; grid-template-columns: minmax(12rem, 2fr) minmax(10rem, 1fr) auto auto; gap: .75rem 1.5rem; align-items: end }
+.main-choices { display: grid; grid-template-columns: minmax(12rem, 2fr) minmax(10rem, 1fr) auto auto auto; gap: .75rem 1.5rem; align-items: end }
 .main-choices .check { min-height: 2.75rem }
 .camera { display: grid; grid-template-columns: minmax(0, 16rem) 1fr; gap: 1rem; align-items: center; margin: .5rem 0 }
 .camera video { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: 8px }

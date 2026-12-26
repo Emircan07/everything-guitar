@@ -460,6 +460,7 @@ const EN = {
 
   /* Temeller: metronom */
   Metronom: 'Metronome',
+  Döngü: 'Loop',
   'Tempo, BPM': 'Tempo, BPM',
   'Ölçüdeki vuruş': 'Beats per bar',
   'Vuruş başına nota': 'Notes per beat',

@@ -35,6 +35,8 @@ function openRecorder(tabFile, again, test) {
   const speedText = el('output', {}, t`%${speed.value}`);
   const metronome = el('input', { type: 'checkbox' });
   metronome.checked = settings.metronome ?? true;
+  const loop = el('input', { type: 'checkbox' });
+  loop.checked = !test && (settings.loop ?? false);
   const volume = el('input', { type: 'range', min: 0, max: 100, step: 5, value: settings.tabSound ?? 40 });
   const output = el('select', {});
   const film = el('input', { type: 'checkbox' });
@@ -62,6 +64,7 @@ function openRecorder(tabFile, again, test) {
     el('div', { class: 'main-choices' },
       el('label', { hidden: test && '' }, 'Çalışacağın bölüm', part),
       el('label', { hidden: test && '' }, el('span', {}, 'Hız ', speedText), speed),
+      el('label', { class: 'check', hidden: test && '' }, loop, 'Döngü'),
       el('label', { class: 'check' }, metronome, 'Metronom'),
       el('label', { class: 'check' }, film, 'Ellerimi de çek')),
     el('details', { class: 'more boxed' }, el('summary', {}, 'Ses, kanal ve ölçü ayarları'),
@@ -420,14 +423,29 @@ function openRecorder(tabFile, again, test) {
     addEventListener('pointerup', up);
     addEventListener('pointercancel', up);
   });
+  // Döngü kapalıyken bölüm yalnızca başlangıçtır, şarkı sonuna kadar sürer.
+  const setEnd = () => {
+    const bars = score.masterBars;
+    const next = loop.checked && part.value ? bars.findIndex((b, i) => i >= part.value && b.section) : -1;
+    if (next >= 0) last.value = next;
+    else if (part.value || !loop.checked) last.value = bars.length;
+  };
   part.addEventListener('change', () => {
     if (!part.value) return;
-    const bars = score.masterBars;
-    const next = bars.findIndex((b, i) => i >= part.value && b.section);
     first.value = part.value;
-    last.value = next < 0 ? bars.length : next;
+    setEnd();
     applyRange();
     showFirstBar();
+  });
+  loop.addEventListener('change', () => {
+    remember({ loop: loop.checked });
+    if (!score) return;
+    const at = player.tickPosition;
+    setEnd();
+    applyRange();
+    player.isLooping = loop.checked;
+    // Dinlerken değişirse başa dönmesin.
+    if (playing && !counting && at >= range.startTick && at < range.endTick) player.tickPosition = at;
   });
 
   /* ----- Sap ve renkli notalar ----- */
@@ -567,6 +585,7 @@ function openRecorder(tabFile, again, test) {
     if (playing) player.stop();
     else {
       applyRange();
+      player.isLooping = loop.checked;
       player.play();
     }
   });
@@ -644,6 +663,7 @@ function openRecorder(tabFile, again, test) {
     say('Kaydediliyor. Sayım bitince çizgi ilk vuruşa gelir, çalmaya o anda başla.');
     stage.scrollIntoView({ block: 'center' });
     recorder.start();
+    player.isLooping = false; // karşılaştırma tek geçişle yapılır, döngüde kayıt bölüm sonunda biter
     player.play();
   }
 
