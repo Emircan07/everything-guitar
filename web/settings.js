@@ -1,3 +1,11 @@
+/* ---------- Ayarlar: dil ---------- */
+
+$('#language').value = LANG;
+$('#language').addEventListener('change', event => {
+  localStorage.setItem('dil', event.target.value);
+  location.reload();
+});
+
 /* ---------- Ayarlar: kullanıcının kendi yapay zekâsı ---------- */
 
 const aiForm = $('#ai-form');
@@ -10,9 +18,9 @@ function drawAi() {
   fields.hidden = !api;
   fields.disabled = !api;
   aiForm.model.required = api;
-  aiForm.model.placeholder = api ? 'Sağlayıcının verdiği model adı' : 'Boşsa programın kendi seçtiği model';
+  aiForm.model.placeholder = t(api ? 'Sağlayıcının verdiği model adı' : 'Boşsa programın kendi seçtiği model');
   // Kayıtlı anahtar başka bir adrese gönderilmez, orada yenisi istenir.
-  aiForm.key.placeholder = savedAi.has_key && aiForm.url.value === savedAi.url ? 'Kayıtlı. Değiştirmek için yenisini yaz' : 'Yerel modelde boş bırak';
+  aiForm.key.placeholder = t(savedAi.has_key && aiForm.url.value === savedAi.url ? 'Kayıtlı. Değiştirmek için yenisini yaz' : 'Yerel modelde boş bırak');
 }
 
 function fillAi(settings) {
@@ -24,7 +32,7 @@ function fillAi(settings) {
   $('#ai-preset').value = settings.url;
   if ($('#ai-preset').selectedIndex < 0) $('#ai-preset').value = '';
   aiForm.querySelectorAll('[data-found]').forEach(note => {
-    note.textContent = settings.installed[note.dataset.found] ? 'Bu bilgisayarda kurulu' : 'Kurulu değil';
+    note.textContent = t(settings.installed[note.dataset.found] ? 'Bu bilgisayarda kurulu' : 'Kurulu değil');
   });
   drawAi();
 }

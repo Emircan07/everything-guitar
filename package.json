@@ -1,7 +1,7 @@
 {
   "name": "riffcoach",
   "version": "1.0.0",
-  "description": "Çaldığını tab ile karşılaştıran, kendi yapay zekânla çalışan yerel gitar koçu",
+  "description": "Local guitar coach: compares your playing with a tab and builds a practice plan with your own AI (English, Türkçe)",
   "license": "MIT",
   "private": true,
   "type": "module",

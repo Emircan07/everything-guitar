@@ -11,22 +11,22 @@ const spans = bars => {
   return found.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join(', ');
 };
 
-const spot = note => (note.string ? `${note.string}. tel ${note.fret ? `${note.fret}. perde` : 'boş'}` : noteName(note.midi));
-const seconds = ms => `${(Math.abs(ms) / 1000).toFixed(1).replace('.', ',')} saniye`;
+const spot = note => (note.string ? t`${note.string}. tel ${note.fret ? t`${note.fret}. perde` : 'boş'}` : noteName(note.midi));
+const seconds = ms => t`${decimal((Math.abs(ms) / 1000).toFixed(1))} saniye`;
 
 // Aynı yer tekrarlanınca bir kez yazılır: "6. tel boş (3 kez)".
 const listSpots = notes => {
   const counts = new Map();
   notes.forEach(n => counts.set(spot(n), (counts.get(spot(n)) ?? 0) + 1));
-  return [...counts].map(([text, n]) => (n > 1 ? `${text} (${n} kez)` : text)).join(', ');
+  return [...counts].map(([text, n]) => (n > 1 ? t`${text} (${n} kez)` : text)).join(', ');
 };
 
 function explainWrong({ expected, played_midi: played }, shift) {
   const away = played - expected.midi - shift;
   const guess = Math.abs(away) <= 3
-    ? `${Math.abs(away)} perde ${away > 0 ? 'ileri' : 'geri'} basmış olabilirsin`
+    ? t`${Math.abs(away)} perde ${away > 0 ? 'ileri' : 'geri'} basmış olabilirsin`
     : 'başka bir tele vurmuş olabilirsin';
-  return `Yanlış nota: ${spot(expected)} (${noteName(expected.midi + shift)}) yerine ${noteName(played)} duyuldu; ${guess}.`;
+  return t`Yanlış nota: ${spot(expected)} (${noteName(expected.midi + shift)}) yerine ${noteName(played)} duyuldu; ${guess}.`;
 }
 
 const PROBLEMS = {
@@ -74,27 +74,27 @@ function explain(record) {
   runs(missing.filter(n => silent.has(n.expected.bar))).forEach(({ from, to, notes }) =>
     add('silent', from, to, ['Burada hiç ses duyulmuyor.'], indexes(notes), notes.length, indexes(notes)));
   runs(missing.filter(n => !silent.has(n.expected.bar))).forEach(({ from, to, notes }) =>
-    add('missing', from, to, [`${notes.length} nota duyulmuyor: ${listSpots(notes.map(n => n.expected))}.`], indexes(notes), notes.length, indexes(notes)));
+    add('missing', from, to, [t`${notes.length} nota duyulmuyor: ${listSpots(notes.map(n => n.expected))}.`], indexes(notes), notes.length, indexes(notes)));
   runs(all.filter(n => n.status === 'wrong')).forEach(({ from, to, notes }) =>
     add('wrong', from, to, notes.map(n => explainWrong(n, shift)), indexes(notes), 2 * notes.length, indexes(notes)));
   runs((record.not_muted ?? []).map(i => all[i])).forEach(({ from, to, notes }) =>
-    add('palm', from, to, [`Tab'da PM yazıyor ama ${notes.length} notada tel açık çınlıyor.`], indexes(notes), 2 * notes.length));
+    add('palm', from, to, [t`Tab'da PM yazıyor ama ${notes.length} notada tel açık çınlıyor.`], indexes(notes), 2 * notes.length));
 
   // Ölçü ölçü kayma; lags: bu ölçümden önceki kayıtlar.
   const moves = record.drift
     ?? record.lags?.map(({ bar, lag_ms: lag }) => ({ first: bar, last: bar, change_ms: lag }))
     ?? [];
   moves.forEach(({ first, last, change_ms: ms }) => add(ms > 0 ? 'slow' : 'fast', first, last,
-    [ms > 0 ? `Burada tabın ${seconds(ms)} gerisine düşüyorsun.` : `Burada tabın ${seconds(ms)} önüne geçiyorsun.`], [], Math.abs(ms) / 100));
+    [ms > 0 ? t`Burada tabın ${seconds(ms)} gerisine düşüyorsun.` : t`Burada tabın ${seconds(ms)} önüne geçiyorsun.`], [], Math.abs(ms) / 100));
   if (!record.drift && !record.lags) {
     // Videoda tab'ın hızı bilinmez; çalanın kendi temposuna göre.
     timing?.tempo.filter(t => Math.abs(t.change_percent) >= 10).forEach(t => add(t.change_percent > 0 ? 'fast' : 'slow', t.bar, t.bar,
       [t.change_percent > 0 ? 'Kendi tempona göre burada hızlanıyorsun.' : 'Kendi tempona göre burada yavaşlıyorsun.'], [], Math.abs(t.change_percent) / 5));
   }
   timing?.pauses.filter(p => !found.some(f => f.kind === 'slow' && f.from <= p.bar && p.bar <= f.to)).forEach(p =>
-    add('pause', p.bar, p.bar, [`Buraya gelirken ${seconds(p.extra_ms)} bekliyorsun.`], [], p.extra_ms / 100));
+    add('pause', p.bar, p.bar, [t`Buraya gelirken ${seconds(p.extra_ms)} bekliyorsun.`], [], p.extra_ms / 100));
   return found.sort((a, b) => b.weight - a.weight);
 }
 
 const sectionOf = (record, bar) => record.sections?.filter(s => s.bar <= bar).at(-1)?.name.replace(/\s*-?\s*\d+:\d+$/, '');
-const placeName = (record, from, to) => [sectionOf(record, from), `ölçü ${from}${to > from ? `-${to}` : ''}`].filter(Boolean).join(', ');
+const placeName = (record, from, to) => [sectionOf(record, from), t`ölçü ${from}${to > from ? `-${to}` : ''}`].filter(Boolean).join(', ');

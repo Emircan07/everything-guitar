@@ -9,6 +9,13 @@ const save = () => { try { localStorage.setItem('teori', JSON.stringify(store));
 const show = name => showNote(name, store.naming === 'solfege');
 const chordName = (root, type) => show(root) + pretty(CHORDS[type].suffix);
 
+// theory.js hesap dosyası; adları burada seçilen dile çevrilir. MODES.near veri olarak karşılaştırıldığı için kalır.
+Object.values({ ...SCALES, ...MODES }).concat(Object.values(CHORDS)).forEach(item => {
+  item.name = t(item.name);
+  if (item.feel) item.feel = t(item.feel);
+});
+INTERVALS.forEach((name, i) => { INTERVALS[i] = t(name); });
+
 // ---------- Ses ----------
 let audio, output, stopCurrent = () => {};
 const plucks = new Map();
@@ -96,13 +103,14 @@ function play(steps, { bpm = 90, loop = false, onStep = () => {}, onEnd = () => 
 function playButton(label, start) {
   const button = document.createElement('button');
   button.className = 'play';
+  label = t(label);
   button.textContent = `▶ ${label}`;
   let on = false;
   button.onclick = () => {
     if (on) return stopCurrent();
     start(() => { on = false; button.textContent = `▶ ${label}`; });
     on = true;
-    button.textContent = '■ Durdur';
+    button.textContent = t('■ Durdur');
   };
   return button;
 }
@@ -120,8 +128,8 @@ const noteMap = (notes, label = 'note') => new Map(notes.map(n =>
 const LEGEND = { 1: 'Kök (1)', 3: '3. ses', 5: '5. ses', 7: '7. ses', 2: 'Diğer sesler' };
 const legend = notes => `<ul class="legend">${[1, 3, 5, 7, 2]
   .filter(d => notes.some(n => degreeClass(n.number) === degreeClass(d)))
-  .map(d => `<li><i class="${degreeClass(d)}"></i>${LEGEND[d]}</li>`).join('')}</ul>`;
-const figure = (content, caption = '') => `<figure class="fig">${content}${caption && `<figcaption>${caption}</figcaption>`}</figure>`;
+  .map(d => `<li><i class="${degreeClass(d)}"></i>${t(LEGEND[d])}</li>`).join('')}</ul>`;
+const figure = (content, caption = '') => `<figure class="fig">${content}${caption && `<figcaption>${t(caption)}</figcaption>`}</figure>`;
 const FRETS = 15;
 
 // ---------- Gitar klavyesi ----------
@@ -140,14 +148,14 @@ function fretboard(notes, { span = [0, FRETS], active } = {}) {
     for (let f = 0; f <= FRETS; f++) {
       const note = notes.get(mod12(open + f));
       const inside = f >= span[0] && f <= span[1];
-      const label = `${s + 1}. tel, ${f ? `${f}. perde` : 'boş'}${note ? `, ${note.text}` : ''}`;
+      const label = t`${s + 1}. tel, ${f ? t`${f}. perde` : 'boş'}${note ? `, ${note.text}` : ''}`;
       svg += `<g role="button" tabindex="${s || f ? -1 : 0}" aria-label="${label}" data-midi="${open + f}" data-s="${s}" data-f="${f}">
         <rect class="hit" x="${x(f) - 27}" y="${y(s) - 16}" width="54" height="32"/>`;
       if (note) svg += `<g class="dot ${note.cls} ${inside ? '' : 'dim'} ${active === open + f ? 'now' : ''}"><circle cx="${x(f)}" cy="${y(s)}" r="14.5"/><text x="${x(f)}" y="${y(s) + 1}">${note.text}</text></g>`;
       svg += '</g>';
     }
   });
-  return `<svg class="wrap" viewBox="0 0 880 228" role="group" aria-label="Gitar klavyesi, üstte 1. tel (ince Mi). Ok tuşlarıyla gezilir.">${svg}</svg>`;
+  return `<svg class="wrap" viewBox="0 0 880 228" role="group" aria-label="${t('Gitar klavyesi, üstte 1. tel (ince Mi). Ok tuşlarıyla gezilir.')}">${svg}</svg>`;
 }
 
 // ---------- Piyano ----------
@@ -167,7 +175,7 @@ function piano(notes, only) {
       if (pc !== 4 && pc !== 11) blacks += key(49 + octave * 12 + pc, x + 26, 28, 82, true);
     });
   }
-  return `<svg viewBox="0 0 568 140" role="img" aria-label="Piyano tuşları: ${[...notes.values()].map(n => n.text).join(', ')}">${whites}${blacks}</svg>`;
+  return `<svg viewBox="0 0 568 140" role="img" aria-label="${t`Piyano tuşları: ${[...notes.values()].map(n => n.text).join(', ')}`}">${whites}${blacks}</svg>`;
 }
 
 // ---------- 12 seslik saat ----------
@@ -185,14 +193,14 @@ function clock(notes, { center = '', active } = {}) {
       ? `<g data-midi="${60 + pc}" class="dot ${note.cls} ${active === pc ? 'now' : ''}"><circle cx="${x}" cy="${y}" r="21"/><text x="${x}" y="${y + 1}">${name}</text></g>`
       : `<g data-midi="${60 + pc}"><circle cx="${x}" cy="${y}" r="17" fill="var(--wood-2)" stroke="var(--wire)"/><text class="small" x="${x}" y="${y + 1}">${name}</text></g>`;
   }
-  return `<svg viewBox="0 0 300 300" role="img" aria-label="12 sesin saat gibi dizilişi">${svg}<text x="150" y="150" font-size="19">${center}</text></svg>`;
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="${t('12 sesin saat gibi dizilişi')}">${svg}<text x="150" y="150" font-size="19">${t(center)}</text></svg>`;
 }
 
 // ---------- Karşılaştırma şeritleri ----------
 // rows: { anahtar: {name, formula} }. base verilirse ondan farklı sesler kesik çizgiyle işaretlenir.
 function strips(rows, selected, base) {
   const baseSemis = base && parseFormula(base).map(s => s.semis);
-  const head = `<div class="head"><span>Yarım ses</span>${[...Array(12).keys()].map(i => `<b>${i}</b>`).join('')}</div>`;
+  const head = `<div class="head"><span>${t('Yarım ses')}</span>${[...Array(12).keys()].map(i => `<b>${i}</b>`).join('')}</div>`;
   return `<div class="strip">${head}${Object.entries(rows).map(([key, row]) => {
     const steps = parseFormula(row.formula);
     const cells = [...Array(12).keys()].map(i => {
@@ -214,9 +222,9 @@ function stairs(notes, active) {
       <rect x="${x}" y="${top(n)}" width="58" height="${238 - top(n)}" rx="4" fill="var(--wood-2)"/>
       <circle cx="${x + 29}" cy="${top(n)}" r="19"/><text x="${x + 29}" y="${top(n) + 1}">${show(n.name)}</text></g>
       <text class="small" x="${x + 29}" y="226">${n.degree}</text>
-      ${gap ? `<text x="${x - 13}" y="${top(n) + gap * 6.5 - 22}" font-size="16" font-weight="600">${gap === 1 ? 'Y' : gap === 2 ? 'T' : gap}</text>` : ''}`;
+      ${gap ? `<text x="${x - 13}" y="${top(n) + gap * 6.5 - 22}" font-size="16" font-weight="600">${gap === 1 ? t('Y') : gap === 2 ? t('T') : gap}</text>` : ''}`;
   }).join('');
-  return `<svg class="wrap" viewBox="0 0 690 240" role="img" aria-label="Gam merdiveni: ${notes.map(n => show(n.name)).join(', ')}">${svg}</svg>`;
+  return `<svg class="wrap" viewBox="0 0 690 240" role="img" aria-label="${t`Gam merdiveni: ${notes.map(n => show(n.name)).join(', ')}`}">${svg}</svg>`;
 }
 
 // ---------- Akor şeması ----------
@@ -235,7 +243,8 @@ function chordBox({ name, frets }, notes) {
   });
   if (first > 1) svg += `<text class="small" x="13" y="${y(first)}">${first}.</text>`;
   const label = frets.map(f => f ?? 'x').join(' ');
-  return `<div><svg viewBox="0 0 170 190" role="button" tabindex="0" data-chord="${shapeMidis(frets)}" aria-label="${name}, kalın telden inceye perdeler: ${label}. Çalmak için bas.">${svg}</svg>${name}</div>`;
+  name = t(name);
+  return `<div><svg viewBox="0 0 170 190" role="button" tabindex="0" data-chord="${shapeMidis(frets)}" aria-label="${t`${name}, kalın telden inceye perdeler: ${label}. Çalmak için bas.`}">${svg}</svg>${name}</div>`;
 }
 
 // ---------- Beşli çemberi ----------
@@ -258,15 +267,15 @@ function fifths(selected) {
       return `<text x="${x}" y="${y - (role ? 8 : 0)}" font-size="${size}" style="fill:${cls ? 'var(--t)' : 'var(--wood-ink)'}">${label}</text>
         ${role ? `<text x="${x}" y="${y + 11}" font-size="13" style="fill:var(--t)">${role}</text>` : ''}`;
     };
-    svg += `<g class="${cls}" role="button" tabindex="0" data-key="${pc}" data-k="key-${pc}" aria-pressed="${pc === selected}" aria-label="${show(major[0].name)} majör">
+    svg += `<g class="${cls}" role="button" tabindex="0" data-key="${pc}" data-k="key-${pc}" aria-pressed="${pc === selected}" aria-label="${t`${show(major[0].name)} majör`}">
       <path d="${arc(i, 128, 192)}" fill="${cls ? 'var(--f)' : 'var(--wood-2)'}"/>
       <path d="${arc(i, 74, 124)}" fill="${cls ? 'var(--f)' : 'var(--wood-2)'}" opacity="${cls ? 0.85 : 0.7}"/>
       ${text(show(major[0].name), roles[0], 160, 21)}${text(chordName(major[5].name, 'min'), roles[1], 99, 15)}</g>`;
   }
   const signs = spellSet(selected, SCALES.major.formula).filter(n => n.name.length > 1);
   const kind = signs[0]?.name[1] === 'b' ? 'bemol' : 'diyez';
-  return `<svg viewBox="0 0 400 400" style="max-width:30rem" role="group" aria-label="Beşli çemberi">${svg}
-    <text x="200" y="190" font-size="30">${signs.length}</text><text x="200" y="216" font-size="15">${signs.length ? kind : 'işaret yok'}</text></svg>`;
+  return `<svg viewBox="0 0 400 400" style="max-width:30rem" role="group" aria-label="${t('Beşli çemberi')}">${svg}
+    <text x="200" y="190" font-size="30">${signs.length}</text><text x="200" y="216" font-size="15">${t(signs.length ? kind : 'işaret yok')}</text></svg>`;
 }
 
 // ---------- Tel ve dalga ----------
@@ -290,11 +299,11 @@ function stringLength(fret) {
     <path d="M${x} 60Q${(x + 770) / 2} 12 770 60Q${(x + 770) / 2} 108 ${x} 60" fill="rgb(209 143 35 / .25)" stroke="var(--d1)" stroke-width="2.5"/>
     ${fret ? `<circle cx="${x}" cy="60" r="8" fill="var(--d1)"/>` : ''}
     <g style="--c:var(--d1)">${wavePath(4 * 2 ** (fret / 12), { x: 30, width: 740, y: 155, height: 28 })}</g>`;
-  return `<svg class="wrap" viewBox="0 0 800 195" role="img" aria-label="${fret}. perdede titreşen tel uzunluğu ve ses dalgası">${svg}</svg>`;
+  return `<svg class="wrap" viewBox="0 0 800 195" role="img" aria-label="${t`${fret}. perdede titreşen tel uzunluğu ve ses dalgası`}">${svg}</svg>`;
 }
 
 function twoWaves(semis) {
-  return `<svg viewBox="0 0 400 120" role="img" aria-label="İki sesin birleşik dalgası"><g style="--c:var(--d1)">${
+  return `<svg viewBox="0 0 400 120" role="img" aria-label="${t('İki sesin birleşik dalgası')}"><g style="--c:var(--d1)">${
     wavePath(8, { width: 400, y: 60, height: 50, ratio: 2 ** (semis / 12) })}</g></svg>`;
 }
 
@@ -331,8 +340,8 @@ function controls(host, state, fields, onChange) {
     const label = document.createElement('label');
     const input = document.createElement(field.options ? 'select' : 'input');
     const caption = document.createElement('span');
-    const name = () => { caption.textContent = field.options ? field.label : `${field.label}: ${state[field.key]}${field.unit || ''}`; };
-    if (field.options) input.innerHTML = field.options.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+    const name = () => { caption.textContent = field.options ? t(field.label) : `${t(field.label)}: ${state[field.key]}${t(field.unit || '')}`; };
+    if (field.options) input.innerHTML = field.options.map(([value, text]) => `<option value="${value}">${t(text)}</option>`).join('');
     else Object.assign(input, { type: 'range', min: field.min, max: field.max });
     input.value = state[field.key];
     input.oninput = () => {

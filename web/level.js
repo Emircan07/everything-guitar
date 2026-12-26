@@ -12,7 +12,7 @@ function showGoal() {
   });
   // Tarayıcı "en az biri" kuralını bilmez.
   const boxes = [...planForm.querySelectorAll('[name=techniques]')];
-  boxes[0].setCustomValidity(planForm.goal.value === 'teknik' && !boxes.some(b => b.checked) ? 'En az bir teknik seç.' : '');
+  boxes[0].setCustomValidity(planForm.goal.value === 'teknik' && !boxes.some(b => b.checked) ? t('En az bir teknik seç.') : '');
 }
 
 // Son seçim: yarım kalan form ya da son program.
@@ -33,7 +33,7 @@ planForm.addEventListener('input', () => {
 function pieceRow(piece, fresh, next) {
   const { result, skipped, bpms } = piece;
   const stopped = result?.steps.find(s => s.state !== 'geçti');
-  const play = () => openRecorder(new File([piece.tab], `Seviye testi, ${piece.title}.alphatex`), { track: 0, first: 1, last: bpms.length * 3 - 1 }, piece);
+  const play = () => openRecorder(new File([piece.tab], t`Seviye testi, ${piece.title}.alphatex`), { track: 0, first: 1, last: bpms.length * 3 - 1 }, piece);
   const skip = async () => {
     try {
       drawLevel(await sendJson(`level/${piece.id}/skip`, 'PUT', !skipped));
@@ -45,9 +45,9 @@ function pieceRow(piece, fresh, next) {
     el('div', {}, el('strong', {}, piece.title), el('p', { class: 'muted' }, piece.tests)),
     el('ol', { class: 'steps', 'aria-hidden': 'true' }, bpms.map((bpm, i) => el('li', { class: result && i < result.passed ? 'passed' : '' }, bpm))),
     result || skipped ? el('p', { class: 'found' }, skipped ? 'Çalamadığını söyledin.' : [
-      result.bpm ? `${result.bpm} BPM'e kadar temiz.` : 'İlk hız henüz temiz değil.',
-      stopped ? ` ${stopped.bpm} BPM'de ${REASONS[stopped.state]}.` : ' Bütün hızları geçtin.',
-      result.palm_measured === false ? ' Palm mute bu kayıtta ölçülemedi.' : '', ' '].join(''),
+      result.bpm ? t`${result.bpm} BPM'e kadar temiz.` : 'İlk hız henüz temiz değil.',
+      stopped ? t` ${stopped.bpm} BPM'de ${REASONS[stopped.state]}.` : ' Bütün hızları geçtin.',
+      result.palm_measured === false ? ' Palm mute bu kayıtta ölçülemedi.' : '', ' '].map(part => t(part)).join(''),
     result ? el('a', { href: `#calisim/${result.record}` }, 'Hatalarını gör') : undefined) : undefined,
     el('div', { class: 'actions' },
       el('button', { type: 'button', class: next ? 'primary' : '', onclick: play }, result ? 'Tekrar çal' : 'Çal'),
@@ -58,8 +58,8 @@ function pieceRow(piece, fresh, next) {
 function drawLevel({ pieces, done, needed, level }, fresh) {
   const next = pieces.find(p => !p.result && !p.skipped);
   $('#level-list').replaceChildren(...pieces.map(p => pieceRow(p, p.id === fresh, p === next)));
-  $('#level-sum').textContent = level ? `Seviyen: ${level}` : done ? `Seviyen için ${needed - done} parça daha çal.` : '';
-  $('#level-label').textContent = level ? 'Seviye (testten, değiştirebilirsin)' : 'Seviye (testi çalmazsan kendin seç)';
+  $('#level-sum').textContent = level ? t`Seviyen: ${level}` : done ? t`Seviyen için ${needed - done} parça daha çal.` : '';
+  $('#level-label').textContent = t(level ? 'Seviye (testten, değiştirebilirsin)' : 'Seviye (testi çalmazsan kendin seç)');
   if (level) planForm.level.value = level;
 }
 

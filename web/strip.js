@@ -45,7 +45,7 @@ function tabStrip(record, { from, to, hot = [], kind = '', text = '' }) {
     x += width;
   }
   drawn.push(el('line', { class: 'edge', x1: x, x2: x, y1: top, y2: bottom }));
-  const label = `Tab, ölçü ${from}${to > from ? `-${to}` : ''}. ${text}`;
+  const label = t`Tab, ölçü ${from}${to > from ? `-${to}` : ''}. ${text}`;
   return el('div', { class: `tab-strip is-${kind}`, tabindex: 0, role: 'group', 'aria-label': label },
     el('svg', { width: x + 1, height: bottom + 28, viewBox: `0 0 ${x + 1} ${bottom + 28}`, 'aria-hidden': 'true' }, ...drawn));
 }

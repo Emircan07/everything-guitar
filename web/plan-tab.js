@@ -24,7 +24,7 @@ function planTab(item, wantedBpm) {
   const play = el('button', { type: 'button' }, '▶ Dinle');
   const numbers = item.tab.bars.map(bar => bar.number);
   const source = item.tab.source
-    ? `${numbers[0] === numbers.at(-1) ? `Ölçü ${numbers[0]}` : `Ölçü ${numbers[0]}-${numbers.at(-1)}`}, kendi tab dosyandan`
+    ? t`${numbers[0] === numbers.at(-1) ? t`Ölçü ${numbers[0]}` : t`Ölçü ${numbers[0]}-${numbers.at(-1)}`}, kendi tab dosyandan`
     : 'Egzersiz';
   const box = el('div', { class: 'plan-tab' }, paper, el('div', { class: 'plan-tools' }, play, el('span', { class: 'muted' }, source)));
   let player;
@@ -43,7 +43,7 @@ function planTab(item, wantedBpm) {
       player: { playerMode: alphaTab.PlayerMode.Disabled, soundFont: '/alphatab/soundfont/sonivox.sf3',
         scrollMode: alphaTab.ScrollMode.Off, enableUserInteraction: false },
     });
-    player.error.on(() => { paper.textContent = 'Tab çizilemedi.'; });
+    player.error.on(() => { paper.textContent = t('Tab çizilemedi.'); });
     const score = alphaTab.importer.ScoreLoader.loadAlphaTex(toAlphaTex(item.tab, tempo), player.settings);
     // Sayaç hep 1'den başlıyor, asıl ölçü numarası tab'ın altında yazıyor.
     score.stylesheet.barNumberDisplay = alphaTab.model.BarNumberDisplay.Hide;
@@ -61,7 +61,7 @@ function planTab(item, wantedBpm) {
     on = false;
     player?.stop();
     paper.classList.remove('playing');
-    play.textContent = '▶ Dinle';
+    play.textContent = t('▶ Dinle');
     stopPlanTab = () => {};
   };
   const begin = () => {
@@ -71,7 +71,7 @@ function planTab(item, wantedBpm) {
     player.metronomeVolume = .6;
     player.play();
     paper.classList.add('playing');
-    play.textContent = '■ Durdur';
+    play.textContent = t('■ Durdur');
   };
   play.addEventListener('click', () => {
     if (on) { stop(); return; }
@@ -80,7 +80,7 @@ function planTab(item, wantedBpm) {
     stopPlanTab = stop;
     on = true;
     if (player.isReadyForPlayback) { begin(); return; }
-    play.textContent = 'Yükleniyor…';
+    play.textContent = t('Yükleniyor…');
     player.settings.player.playerMode = alphaTab.PlayerMode.EnabledSynthesizer;
     player.updateSettings();
     player.playerReady.on(begin);
@@ -99,7 +99,7 @@ document.addEventListener('toggle', event => {
 
 function videoLink({ url, title, channel, search }) {
   if (!url) { // eski programlarda yalnızca arama sözcükleri var
-    return el('p', {}, el('a', { href: `https://www.youtube.com/results?search_query=${encodeURIComponent(search)}`, target: '_blank', rel: 'noopener noreferrer' }, `YouTube'da ara: ${search}`));
+    return el('p', {}, el('a', { href: `https://www.youtube.com/results?search_query=${encodeURIComponent(search)}`, target: '_blank', rel: 'noopener noreferrer' }, t`YouTube'da ara: ${search}`));
   }
   const query = new URL(url).searchParams;
   const id = query.get('v');
@@ -117,6 +117,6 @@ function videoLink({ url, title, channel, search }) {
     frame.focus();
   } },
   el('img', { src: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, alt: '', width: 160, height: 90, loading: 'lazy' }),
-  el('span', {}, el('strong', {}, title), el('small', {}, `${channel}, YouTube`), el('b', {}, start ? `▶ Oynat (${clock(start)})` : '▶ Oynat')));
+  el('span', {}, el('strong', {}, title), el('small', {}, `${channel}, YouTube`), el('b', {}, start ? t`▶ Oynat (${clock(start)})` : '▶ Oynat')));
   return el('div', {}, cover, el('a', { class: 'video-out', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'YouTube\'da aç'));
 }

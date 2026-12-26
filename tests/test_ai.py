@@ -75,6 +75,16 @@ def test_api_sends_key_schema_and_warns_about_search(client, api):
     assert "web araman yok" in call["json"]["messages"][0]["content"]
 
 
+def test_answer_language_follows_the_screen(client, api):
+    calls, answers = api
+    client.put("/api/ai", json=LOCAL)
+    answers += [(200, '{"ok": true}')] * 2
+    client.post("/api/ai/test", headers={"Accept-Language": "en"})
+    client.post("/api/ai/test", headers={"Accept-Language": "tr"})
+    english, turkish = [str(call["json"]["messages"]) for call in calls]
+    assert "reads English" in english and "reads English" not in turkish
+
+
 def test_simpler_request_when_schema_or_images_are_not_supported(client, api, tmp_path):
     calls, answers = api
     client.put("/api/ai", json=LOCAL)

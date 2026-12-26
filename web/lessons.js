@@ -13,8 +13,8 @@ const COMMON_KEYS = [0, 2, 4, 5, 7, 9, 10]; // C D E F G A Bb
 
 // Çoktan seçmeli soru; çeldiriciler havuzdan gelir.
 const choice = (q, answer, pool, why, sound) => ({
-  q, answer, why, sound,
-  options: shuffle([answer, ...shuffle([...new Set(pool)].filter(o => o !== answer)).slice(0, 3)]),
+  q: t(q), answer: t(answer), why: t(why), sound,
+  options: shuffle([answer, ...shuffle([...new Set(pool)].filter(o => o !== answer)).slice(0, 3)]).map(o => t(o)),
 });
 
 // Kökü kalın telde olan, tek oktavlık çıkış.
@@ -35,7 +35,7 @@ const COUNTS = { 1: ['1'], 2: ['1', '3'], 4: ['1', '2', '3', '4'] };
 const countLabel = (n, i) => {
   if (n <= 4) return COUNTS[n][i];
   const per = n / 4;
-  return i % per === 0 ? String(i / per + 1) : { 8: ['ve'], 12: ['·', '·'], 16: ['e', 've', 'a'] }[n][i % per - 1];
+  return i % per === 0 ? String(i / per + 1) : { 8: [t('ve')], 12: ['·', '·'], 16: ['e', t('ve'), 'a'] }[n][i % per - 1];
 };
 const rhythmSteps = n => {
   const grid = Math.max(n, 4);
@@ -72,7 +72,7 @@ const LESSONS = [
         const marked = new Map(all).set(pc, { cls: 'd1', text: show(SHARP_NAMES[pc]) });
         const naturals = new Map([...marked].filter(([, n]) => n.cls !== 'off'));
         return figure(stringLength(state.fret),
-          `<strong>${show(SHARP_NAMES[pc])}</strong>, saniyede ${Math.round(frequency(45 + state.fret))} titreşim. Titreşen kısım kısaldıkça ses incelir. 12. perdede tel tam yarıya iner, titreşim iki katına çıkar: aynı nota, bir oktav yukarıda.`)
+          t`<strong>${show(SHARP_NAMES[pc])}</strong>, saniyede ${Math.round(frequency(45 + state.fret))} titreşim. Titreşen kısım kısaldıkça ses incelir. 12. perdede tel tam yarıya iner, titreşim iki katına çıkar: aynı nota, bir oktav yukarıda.`)
           + `<div class="pair">${figure(clock(marked, { center: '12 nota' }))}${figure(piano(naturals), 'Beyaz tuşlar yalın harfler, siyah tuşlar diyez ve bemoller. Tuşlara ve notalara basıp dinle.')}</div>`;
       });
     },
@@ -80,13 +80,13 @@ const LESSONS = [
       if (Math.random() < 0.3) {
         const [a, b] = pick([['E', 'F'], ['B', 'C'], ['C', 'D'], ['G', 'A'], ['A', 'B'], ['D', 'E']]);
         const gap = mod12(pitchClass(b) - pitchClass(a));
-        return choice(`${show(a)} ile hemen üstündeki ${show(b)} arasında kaç perde var?`, String(gap), ['1', '2', '3', '4'],
+        return choice(t`${show(a)} ile hemen üstündeki ${show(b)} arasında kaç perde var?`, String(gap), ['1', '2', '3', '4'],
           gap === 1 ? 'Arada ara nota yok: yarım ses.' : 'Arada bir ara nota var: tam ses.');
       }
       const pc = pick([0, 2, 4, 5, 7, 9, 11]);
       const step = pick([1, 2, 3]);
-      return choice(`${show(SHARP_NAMES[pc])} notasından ${step} perde yukarı çıkarsan hangi nota gelir?`, show(SHARP_NAMES[mod12(pc + step)]),
-        SHARP_NAMES.map(show), `Zincir: ${range(0, step).map(i => show(SHARP_NAMES[mod12(pc + i)])).join(' → ')}`);
+      return choice(t`${show(SHARP_NAMES[pc])} notasından ${step} perde yukarı çıkarsan hangi nota gelir?`, show(SHARP_NAMES[mod12(pc + step)]),
+        SHARP_NAMES.map(show), t`Zincir: ${range(0, step).map(i => show(SHARP_NAMES[mod12(pc + i)])).join(' → ')}`);
     },
   },
   {
@@ -106,9 +106,9 @@ const LESSONS = [
       const pc = pick([0, 2, 4, 5, 7, 9, 11]);
       const fret = mod12(pc - TUNING[s]);
       return {
-        q: `${s + 1}. telde (boşu ${show(SHARP_NAMES[mod12(TUNING[s])])}) ${show(SHARP_NAMES[pc])} notasını bul ve üstüne bas.`,
+        q: t`${s + 1}. telde (boşu ${show(SHARP_NAMES[mod12(TUNING[s])])}) ${show(SHARP_NAMES[pc])} notasını bul ve üstüne bas.`,
         check: (string, f) => string === s && mod12(TUNING[s] + f) === pc,
-        why: `${s + 1}. telde ${fret ? `${fret}. perde` : 'boş tel'}${fret + 12 <= FRETS ? ` ve ${fret + 12}. perde` : ''}.`,
+        why: t`${s + 1}. telde ${fret ? t`${fret}. perde` : 'boş tel'}${fret + 12 <= FRETS ? t` ve ${fret + 12}. perde` : ''}.`,
         solution: new Map([[pc, { cls: 'd1', text: show(SHARP_NAMES[pc]) }]]),
       };
     },
@@ -138,11 +138,11 @@ const LESSONS = [
       bar.querySelector('input').onchange = restart;
       bar.append(rowButton, strumButton);
       const { box, draw } = canvas(host, () => figure(`<div class="beats">${RHYTHMS.map(([n, name, length]) =>
-        `<button data-k="r${n}" data-n="${n}" aria-pressed="${n === state.row}"><span>${name}<br><small>${length}</small></span><span><span>${
+        `<button data-k="r${n}" data-n="${n}" aria-pressed="${n === state.row}"><span>${t(name)}<br><small>${t(length)}</small></span><span><span>${
           range(0, n - 1).map(i => `<b class="${n >= 4 && i % (n / 4) === 0 ? 'beat' : ''} ${n === state.row && i === now ? 'now' : ''}">${countLabel(n, i)}</b>`).join('')}</span></span></button>`).join('')}</div>`,
         'Her satır aynı 4 vuruşluk ölçüdür, yalnızca dilim sayısı değişir. Turuncu dilimler vuruşa denk gelir.')
         + figure(`<div class="strum">${pattern.map((on, i) =>
-          `<button data-k="s${i}" data-cell="${i}" aria-pressed="${!!on}" class="${i === strumNow ? 'now' : ''}" aria-label="${i % 2 ? `${(i + 1) / 2} ve, yukarı` : `${i / 2 + 1}, aşağı`} vuruş">${i % 2 ? '↑' : '↓'}<small>${i % 2 ? 've' : i / 2 + 1}</small></button>`).join('')}</div>`,
+          `<button data-k="s${i}" data-cell="${i}" aria-pressed="${!!on}" class="${i === strumNow ? 'now' : ''}" aria-label="${i % 2 ? t`${(i + 1) / 2} ve, yukarı vuruş` : t`${i / 2 + 1}, aşağı vuruş`}">${i % 2 ? '↑' : '↓'}<small>${i % 2 ? t('ve') : i / 2 + 1}</small></button>`).join('')}</div>`,
           'Kendi vuruş kalıbını kur: kutulara basıp aç veya kapat. Kapalı kutuda da elin sallanmaya devam eder, tele değmez.'));
       box.addEventListener('click', event => {
         const cell = event.target.closest('[data-cell]');
@@ -157,12 +157,12 @@ const LESSONS = [
     quiz() {
       if (Math.random() < 0.5) {
         const [n, name] = pick(RHYTHMS);
-        return choice(`4/4'lük bir ölçüye kaç tane ${name.toLocaleLowerCase('tr')} sığar?`, String(n), RHYTHMS.map(r => String(r[0])),
-          `Dört vuruş, her biri ${n / 4} nota: ${n}.`);
+        return choice(t`4/4'lük bir ölçüye kaç tane ${t(name).toLocaleLowerCase(LOCALE)} sığar?`, String(n), RHYTHMS.map(r => String(r[0])),
+          t`Dört vuruş, her biri ${n / 4} nota: ${n}.`);
       }
       const [n, name] = pick(RHYTHMS.slice(2));
       return choice('Dinle: tel sesi hangi nota değeriyle çalıyor? (Tık sesi vuruşu verir.)', name, RHYTHMS.slice(2).map(r => r[1]),
-        `Her tık arasında ${n / 4} nota vardı.`, () => play(rhythmSteps(n), { bpm: 70 }));
+        t`Her tık arasında ${n / 4} nota vardı.`, () => play(rhythmSteps(n), { bpm: 70 }));
     },
   },
   {
@@ -184,21 +184,21 @@ const LESSONS = [
         const smooth = [0, 5, 7, 12].includes(state.semis) ? 'Dalga düzenli tekrar ediyor: sesler kaynaşır, boş ve sağlam duyulur.'
           : [3, 4, 8, 9].includes(state.semis) ? 'Dalga tekrar ediyor ama daha karmaşık: tatlı, renkli duyulur.'
             : 'Dalga kolay kolay tekrar etmiyor: gerilim duyarsın, kulak çözülmesini bekler.';
-        return figure(fretboard(map, { span: [0, FRETS] }), `Turuncu kök, mavi ${INTERVALS[state.semis].toLocaleLowerCase('tr')}. İkisi arasındaki şekli gözünle yakala.`)
-          + `<div class="pair">${figure(clock(map, { center: `${state.semis} adım` }))}${figure(twoWaves(state.semis), `<strong>${INTERVALS[state.semis]}</strong>. ${smooth}`)}</div>`;
+        return figure(fretboard(map, { span: [0, FRETS] }), t`Turuncu kök, mavi ${INTERVALS[state.semis].toLocaleLowerCase(LOCALE)}. İkisi arasındaki şekli gözünle yakala.`)
+          + `<div class="pair">${figure(clock(map, { center: t`${state.semis} adım` }))}${figure(twoWaves(state.semis), `<strong>${INTERVALS[state.semis]}</strong>. ${t(smooth)}`)}</div>`;
       });
     },
     quiz() {
       const known = [3, 4, 5, 7, 12];
       if (Math.random() < 0.6) {
         const semis = pick(known), base = pick(range(45, 55));
-        return choice('Dinle: hangi aralık?', INTERVALS[semis], known.map(i => INTERVALS[i]), `${semis} yarım ses.`,
+        return choice('Dinle: hangi aralık?', INTERVALS[semis], known.map(i => INTERVALS[i]), t`${semis} yarım ses.`,
           () => play([{ beats: 1, notes: [base] }, { beats: 1, notes: [base + semis] }, { beats: 2, notes: [base, base + semis] }]));
       }
       const [degree, semis] = pick([['b3', 3], ['3', 4], ['4', 5], ['5', 7]]);
       const root = pick(['C', 'D', 'E', 'G', 'A']);
-      return choice(`${show(root)} notasının ${INTERVALS[semis].toLocaleLowerCase('tr')} üstü hangi nota?`, show(spellFrom(root, degree)[0].name),
-        spellFrom(root, '2 b3 3 4 5 6').map(n => show(n.name)), `${semis} perde yukarı say.`);
+      return choice(t`${show(root)} notasının ${INTERVALS[semis].toLocaleLowerCase(LOCALE)} üstü hangi nota?`, show(spellFrom(root, degree)[0].name),
+        spellFrom(root, '2 b3 3 4 5 6').map(n => show(n.name)), t`${semis} perde yukarı say.`);
     },
   },
   {
@@ -222,7 +222,7 @@ const LESSONS = [
       const notes = scaleOf(pick(COMMON_KEYS), 'major');
       const i = pick(range(1, 6));
       const wrong = [...notes.slice(1), ...notes.slice(1).map(n => ({ name: n.name.length > 1 ? n.name[0] : `${n.name}#` }))];
-      return choice(`${show(notes[0].name)} majör gamının ${i + 1}. notası hangisi?`, show(notes[i].name), wrong.filter(n => pitchClass(n.name) !== notes[i].pc).map(n => show(n.name)),
+      return choice(t`${show(notes[0].name)} majör gamının ${i + 1}. notası hangisi?`, show(notes[i].name), wrong.filter(n => pitchClass(n.name) !== notes[i].pc).map(n => show(n.name)),
         `${names(notes)}`);
     },
   },
@@ -238,7 +238,7 @@ const LESSONS = [
         { key: 'first', label: 'Kutunun ilk perdesi', min: 0, max: 12 }, LABELS];
       const bar = controls(host, state, fields, key => {
         stopCurrent();
-        if (key === 'root') { state.first = boxSpan(state.root, 5)[0]; slider.value = state.first; slider.previousSibling.textContent = `Kutunun ilk perdesi: ${state.first}`; }
+        if (key === 'root') { state.first = boxSpan(state.root, 5)[0]; slider.value = state.first; slider.previousSibling.textContent = t`Kutunun ilk perdesi: ${state.first}`; }
         draw();
       });
       const slider = bar.querySelector('input');
@@ -251,7 +251,7 @@ const LESSONS = [
         return figure(strips(SCALES, state.scale, SCALES.major.formula), 'Bir satır seç. Kesik çizgili notalar majör gamda bulunmaz.')
           + figure(fretboard(noteMap(notes, state.label), {
             span: [state.first, state.first + (notes.length <= 6 ? 3 : 4)], active: now >= 0 ? climb(notes)[now] : undefined,
-          }) + legend(notes), `${show(notes[0].name)} ${SCALES[state.scale].name.toLocaleLowerCase('tr')}: ${names(notes)}`);
+          }) + legend(notes), `${show(notes[0].name)} ${SCALES[state.scale].name.toLocaleLowerCase(LOCALE)}: ${names(notes)}`);
       });
       box.addEventListener('click', event => {
         const row = event.target.closest('[data-row]');
@@ -268,14 +268,14 @@ const LESSONS = [
       }
       if (type === 1) {
         const notes = scaleOf(pick(COMMON_KEYS), 'major');
-        return choice(`${show(notes[0].name)} majörün ilgili minörü hangisi?`, `${show(notes[5].name)} minör`, notes.slice(1).map(n => `${show(n.name)} minör`),
-          `Majörün 6. sesi: ${show(notes[5].name)}.`);
+        return choice(t`${show(notes[0].name)} majörün ilgili minörü hangisi?`, t`${show(notes[5].name)} minör`, notes.slice(1).map(n => t`${show(n.name)} minör`),
+          t`Majörün 6. sesi: ${show(notes[5].name)}.`);
       }
       const root = pick([9, 4, 2, 7, 11]);
       const minor = scaleOf(root, 'minor');
       const out = pick([minor[1], minor[5]]);
-      return choice(`${show(minor[0].name)} minör pentatonikte hangisi yoktur?`, show(out.name), scaleOf(root, 'minorPent').map(n => show(n.name)),
-        `Pentatonik: ${names(scaleOf(root, 'minorPent'))}. 2 ve 6 atılmıştır.`);
+      return choice(t`${show(minor[0].name)} minör pentatonikte hangisi yoktur?`, show(out.name), scaleOf(root, 'minorPent').map(n => show(n.name)),
+        t`Pentatonik: ${names(scaleOf(root, 'minorPent'))}. 2 ve 6 atılmıştır.`);
     },
   },
   {
@@ -293,7 +293,7 @@ const LESSONS = [
         const map = noteMap(notes, state.label);
         const gaps = notes.slice(1).map((n, i) => n.semis - notes[i].semis);
         const base = 48 + state.root;
-        return figure(strips(CHORDS, state.type), `${CHORDS[state.type].name}: sesler arasında ${gaps.join(' + ')} yarım ses.`)
+        return figure(strips(CHORDS, state.type), t`${CHORDS[state.type].name}: sesler arasında ${gaps.join(' + ')} yarım ses.`)
           + `<div class="pair">${figure(clock(map, { center: chordName(notes[0].name, state.type) }))}${
             figure(`<div class="boxes">${chordShapes(state.root, state.type).map(s => chordBox(s, map)).join('')}</div>${legend(notes)}`,
               'Sol kenar 6. tel, ✕ çalınmayan tel. Soldaki sayı kaçıncı perdeden başlandığını gösterir. Şemaya basıp dinle.')}</div>`
@@ -311,13 +311,13 @@ const LESSONS = [
       if (Math.random() < 0.5) {
         const pool = ['maj', 'min', 'dim', 'dom7'];
         const type = pick(pool), root = pick(range(0, 11));
-        return choice('Dinle: akor türü hangisi?', CHORDS[type].name, pool.map(t => CHORDS[t].name), `Formül: ${pretty(CHORDS[type].formula)}`,
+        return choice('Dinle: akor türü hangisi?', CHORDS[type].name, pool.map(key => CHORDS[key].name), t`Formül: ${pretty(CHORDS[type].formula)}`,
           () => { const [, ...tones] = voicing(root, type); play([{ beats: 2, notes: voicing(root, type) }, ...tones.map(m => ({ beats: 0.7, notes: [m] })), { beats: 2, notes: voicing(root, type) }]); });
       }
       const root = pick(COMMON_KEYS), type = pick(['maj', 'min']);
       const notes = chordOf(root, type);
       const sets = [['maj', root], ['min', root], ['sus4', root], ['dim', root], ['maj', mod12(root + 5)]].map(([t, r]) => names(chordOf(r, t)));
-      return choice(`${chordName(notes[0].name, type)} akoru hangi notalardan oluşur?`, names(notes), sets, `Formül: ${pretty(CHORDS[type].formula)}`);
+      return choice(t`${chordName(notes[0].name, type)} akoru hangi notalardan oluşur?`, names(notes), sets, t`Formül: ${pretty(CHORDS[type].formula)}`);
     },
   },
   {
@@ -329,9 +329,9 @@ const LESSONS = [
       const chords = () => diatonicChords(scaleOf(state.root, state.mode));
       const progOptions = () => PROGRESSIONS[state.mode].map(p => [p, p.split(' ').map(d => chords()[d - 1].numeral).join('  ')]);
       const refill = () => {
-        rootSelect.innerHTML = rootOptions(state.mode).map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+        rootSelect.innerHTML = rootOptions(state.mode).map(([value, text]) => `<option value="${value}">${text}</option>`).join('');
         rootSelect.value = state.root;
-        progSelect.innerHTML = progOptions().map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+        progSelect.innerHTML = progOptions().map(([value, text]) => `<option value="${value}">${text}</option>`).join('');
         progSelect.value = state.prog;
       };
       const bar = controls(host, state, [
@@ -357,11 +357,11 @@ const LESSONS = [
         const chord = family[current];
         const notes = chordOf(chord.pc, chord.type).map((n, i) => ({ ...n, name: chord.notes[i].name }));
         const picked = [current, current + 2, current + 4];
-        return `<div class="chips">${family.map((c, i) => `<button class="${ROLES[i][1]}" data-k="c${i}" data-chip="${i}" aria-pressed="${i === current}"><small>${c.numeral}</small><strong>${chordName(c.root, c.type)}</strong><small>${ROLES[i][0]}</small></button>`).join('')}</div>`
+        return `<div class="chips">${family.map((c, i) => `<button class="${ROLES[i][1]}" data-k="c${i}" data-chip="${i}" aria-pressed="${i === current}"><small>${c.numeral}</small><strong>${chordName(c.root, c.type)}</strong><small>${t(ROLES[i][0])}</small></button>`).join('')}</div>`
           + figure(`<div class="strip"><div style="grid-template-columns:repeat(14,1fr)">${range(0, 13).map(i => {
             const at = picked.indexOf(i);
             return `<b class="${at < 0 ? '' : ['d1', 'd3', 'd5'][at]}">${show(scale[i % 7].name)}</b>`;
-          }).join('')}</div></div>`, `Gam iki kez yazıldı. ${show(chord.root)} notasından başla, birer atla: <strong>${names(chord.notes)}</strong> = ${chordName(chord.root, chord.type)}`)
+          }).join('')}</div></div>`, t`Gam iki kez yazıldı. ${show(chord.root)} notasından başla, birer atla: <strong>${names(chord.notes)}</strong> = ${chordName(chord.root, chord.type)}`)
           + figure(fretboard(noteMap(notes)) + legend(notes));
       });
       box.addEventListener('click', event => {
@@ -378,10 +378,10 @@ const LESSONS = [
       const family = diatonicChords(scaleOf(pick(COMMON_KEYS), 'major'));
       const key = show(family[0].root);
       const chord = pick(family.slice(1, 6));
-      if (Math.random() < 0.5) return choice(`${key} majörde ${chord.numeral} akoru hangisi?`, chordName(chord.root, chord.type),
+      if (Math.random() < 0.5) return choice(t`${key} majörde ${chord.numeral} akoru hangisi?`, chordName(chord.root, chord.type),
         [...family.map(c => chordName(c.root, c.type)), chordName(chord.root, chord.type === 'maj' ? 'min' : 'maj')],
-        `Gam: ${family.map(c => show(c.root)).join(', ')}. ${chord.index + 1}. ses ${show(chord.root)}, ${chord.type === 'maj' ? 'majör' : 'minör'}.`);
-      return choice(`${chordName(chord.root, chord.type)} akoru ${key} majörde kaçıncı derecedir?`, chord.numeral, family.map(c => c.numeral),
+        t`Gam: ${family.map(c => show(c.root)).join(', ')}. ${chord.index + 1}. ses ${show(chord.root)}, ${chord.type === 'maj' ? 'majör' : 'minör'}.`);
+      return choice(t`${chordName(chord.root, chord.type)} akoru ${key} majörde kaçıncı derecedir?`, chord.numeral, family.map(c => c.numeral),
         `${family.map(c => `${c.numeral} ${chordName(c.root, c.type)}`).join(', ')}`);
     },
   },
@@ -394,10 +394,10 @@ const LESSONS = [
         const scale = scaleOf(state.root, 'major');
         const family = diatonicChords(scale);
         return `<div class="columns"><div>${figure(fifths(state.root), 'Bir dilime bas. Dış halka majör, iç halka ilgili minör. Ortadaki sayı tondaki diyez veya bemol sayısıdır.')}</div>
-          <div><h2>${show(scale[0].name)} majör / ${show(scale[5].name)} minör</h2>
-          <p>Notalar: ${names(scale)}</p>
-          <p>Renkli altı dilim, bu tonun altı ana akorudur: ${[0, 3, 4, 5, 1, 2].map(i => `<strong>${chordName(family[i].root, family[i].type)}</strong> (${family[i].numeral})`).join(', ')}.</p>
-          <p>Bir adım sağa gidince yalnızca bir nota değişir ve bir diyez eklenir (ya da bir bemol eksilir). Sola gidince tersi olur.</p></div></div>`;
+          <div><h2>${t`${show(scale[0].name)} majör / ${show(scale[5].name)} minör`}</h2>
+          <p>${t`Notalar: ${names(scale)}`}</p>
+          <p>${t`Renkli altı dilim, bu tonun altı ana akorudur: ${[0, 3, 4, 5, 1, 2].map(i => `<strong>${chordName(family[i].root, family[i].type)}</strong> (${family[i].numeral})`).join(', ')}.`}</p>
+          <p>${t('Bir adım sağa gidince yalnızca bir nota değişir ve bir diyez eklenir (ya da bir bemol eksilir). Sola gidince tersi olur.')}</p></div></div>`;
       });
       box.addEventListener('click', event => {
         const sector = event.target.closest('[data-key]');
@@ -412,16 +412,16 @@ const LESSONS = [
         const pc = pick([7, 2, 9, 4, 5, 10, 3]);
         const scale = scaleOf(pc, 'major');
         const signs = scale.filter(n => n.name.length > 1);
-        const label = (n, flat) => `${n} ${flat ? 'bemol' : 'diyez'}`;
+        const label = (n, flat) => t`${n} ${flat ? 'bemol' : 'diyez'}`;
         const flat = signs[0].name[1] === 'b';
-        return choice(`${show(scale[0].name)} majörde kaç işaret var?`, label(signs.length, flat), range(1, 4).flatMap(n => [label(n, true), label(n, false)]), names(scale));
+        return choice(t`${show(scale[0].name)} majörde kaç işaret var?`, label(signs.length, flat), range(1, 4).flatMap(n => [label(n, true), label(n, false)]), names(scale));
       }
       const pc = pick(COMMON_KEYS);
       const scale = scaleOf(pc, 'major');
       const up = Math.random() < 0.5;
       const target = scale[up ? 4 : 3];
-      return choice(`Çemberde ${show(scale[0].name)} diliminin ${up ? 'sağındaki (beşli)' : 'solundaki (dörtlü)'} komşusu hangisi?`, show(target.name),
-        scale.slice(1).map(n => show(n.name)), `${show(scale[0].name)} gamının ${up ? 5 : 4}. sesi.`);
+      return choice(t`Çemberde ${show(scale[0].name)} diliminin ${up ? 'sağındaki (beşli)' : 'solundaki (dörtlü)'} komşusu hangisi?`, show(target.name),
+        scale.slice(1).map(n => show(n.name)), t`${show(scale[0].name)} gamının ${up ? 5 : 4}. sesi.`);
     },
   },
   {
@@ -454,9 +454,9 @@ const LESSONS = [
         const map = new Map(notes.map(n => [n.pc, { cls: 'dx', text: state.label === 'degree' ? '·' : show(n.name) }]));
         chord.tones.forEach(n => map.set(n.pc, {
           cls: degreeClass(n.number) + (notes.some(s => s.pc === n.pc) ? '' : ' out'), text: state.label === 'degree' ? pretty(n.degree) : show(n.name) }));
-        return `<div class="chips">${chords.map((c, i) => `<button data-k="b${i}" data-bar="${i}" aria-pressed="${i === bar}"><small>${i + 1}. ölçü</small><strong>${chordName(c.root, c.type)}</strong></button>`).join('')}</div>`
+        return `<div class="chips">${chords.map((c, i) => `<button data-k="b${i}" data-bar="${i}" aria-pressed="${i === bar}"><small>${t`${i + 1}. ölçü`}</small><strong>${chordName(c.root, c.type)}</strong></button>`).join('')}</div>`
           + figure(fretboard(map) + legend([...chord.tones, { number: 2 }]),
-            `<strong>${chordName(chord.root, chord.type)}</strong> akoru: ${names(chord.tones)}. En iyi hedef 3. ses: <strong>${show(chord.tones[1].name)}</strong>. Kesik çizgili nota akorda var, ${SCALES[scale].name.toLocaleLowerCase('tr')} gamda yok. Dereceler akora göredir.`);
+            t`<strong>${chordName(chord.root, chord.type)}</strong> akoru: ${names(chord.tones)}. En iyi hedef 3. ses: <strong>${show(chord.tones[1].name)}</strong>. Kesik çizgili nota akorda var, ${SCALES[scale].name.toLocaleLowerCase(LOCALE)} gamda yok. Dereceler akora göredir.`);
       });
       box.addEventListener('click', event => {
         const chip = event.target.closest('[data-bar]');
@@ -474,11 +474,11 @@ const LESSONS = [
       const [degree, type] = pick(BACKINGS.pop.chords.concat([['4', 'min'], ['5', 'min']]));
       const tones = spellFrom(spellFrom(notes[0].name, degree)[0].name, CHORDS[type].formula);
       const name = chordName(tones[0].name, type);
-      if (Math.random() < 0.5) return choice(`${name} çalarken 3. sese inmek istiyorsun. Hangi nota?`, show(tones[1].name), notes.map(n => show(n.name)), `${name}: ${names(tones)}`);
+      if (Math.random() < 0.5) return choice(t`${name} çalarken 3. sese inmek istiyorsun. Hangi nota?`, show(tones[1].name), notes.map(n => show(n.name)), `${name}: ${names(tones)}`);
       return {
-        q: `${name} çalıyor. Klavyede bu akorun 3. sesini herhangi bir yerde bul ve bas.`,
+        q: t`${name} çalıyor. Klavyede bu akorun 3. sesini herhangi bir yerde bul ve bas.`,
         check: (s, f) => mod12(TUNING[s] + f) === tones[1].pc,
-        why: `${name}: ${names(tones)}. 3. ses ${show(tones[1].name)}.`, solution: noteMap([tones[1]]),
+        why: t`${name}: ${names(tones)}. 3. ses ${show(tones[1].name)}.`, solution: noteMap([tones[1]]),
       };
     },
   },
@@ -500,9 +500,9 @@ const LESSONS = [
         const mode = MODES[state.mode];
         return figure(strips(MODES, state.mode, SCALES.major.formula), 'Yukarıdan aşağı, parlaktan karanlığa. Her satırda bir ses daha yarım ses iner. Kesik çizgili notalar majörden farklıdır.')
           + figure(fretboard(noteMap(notes, state.label), { active: now >= 0 ? climb(notes)[now] : undefined }) + legend(notes),
-            `<strong>${show(notes[0].name)} ${mode.name.toLocaleLowerCase('tr')}</strong>: ${mode.feel}. ${mode.mark
-              ? `${mode.near[0].toLocaleUpperCase('tr') + mode.near.slice(1)} gamdan ayıran renk notası <strong>${pretty(mode.mark)}</strong> (${show(notes.find(n => n.degree === mode.mark).name)}).${state.mode === 'locrian' ? ' ♭2 de iniktir.' : ''}`
-              : 'Bu, bildiğin gamın kendisi.'}`);
+            `<strong>${show(notes[0].name)} ${mode.name.toLocaleLowerCase(LOCALE)}</strong>: ${mode.feel}. ${mode.mark
+              ? t`${t(mode.near)[0].toLocaleUpperCase(LOCALE) + t(mode.near).slice(1)} gamdan ayıran renk notası <strong>${pretty(mode.mark)}</strong> (${show(notes.find(n => n.degree === mode.mark).name)}).${state.mode === 'locrian' ? t(' ♭2 de iniktir.') : ''}`
+              : t('Bu, bildiğin gamın kendisi.')}`);
       });
       box.addEventListener('click', event => {
         const row = event.target.closest('[data-row]');
@@ -512,8 +512,8 @@ const LESSONS = [
     quiz() {
       const marked = Object.values(MODES).filter(m => m.mark && m.mark !== 'b5');
       const mode = pick(marked);
-      if (Math.random() < 0.5) return choice(`${mode.name} modunu ${mode.near} gamdan ayıran derece hangisi?`, pretty(mode.mark), ['♯4', '♭7', '6', '♭2', '♭3'], `${mode.name}: ${pretty(mode.formula)}`);
-      return choice(`Hangi mod "${mode.feel}" duyulur ve formülü ${pretty(mode.formula)} olur?`, mode.name, marked.map(m => m.name), `Renk notası ${pretty(mode.mark)}.`);
+      if (Math.random() < 0.5) return choice(t`${mode.name} modunu ${mode.near} gamdan ayıran derece hangisi?`, pretty(mode.mark), ['♯4', '♭7', '6', '♭2', '♭3'], `${mode.name}: ${pretty(mode.formula)}`);
+      return choice(t`Hangi mod "${mode.feel}" duyulur ve formülü ${pretty(mode.formula)} olur?`, mode.name, marked.map(m => m.name), t`Renk notası ${pretty(mode.mark)}.`);
     },
   },
 ];
@@ -522,19 +522,19 @@ const LESSONS = [
 function mountQuiz(host, lesson) {
   const box = document.createElement('section');
   box.className = 'quiz';
-  box.setAttribute('aria-label', 'Alıştırma');
+  box.setAttribute('aria-label', t('Alıştırma'));
   host.append(box);
 
   const ask = focus => {
     const item = lesson.quiz();
     let settled = false;
-    box.innerHTML = `<h2>Alıştırma</h2><p class="score"></p><p class="q" tabindex="-1">${item.q}</p>
-      ${item.sound ? '<p><button class="play" data-listen>▶ Dinle</button></p>' : ''}
+    box.innerHTML = `<h2>${t('Alıştırma')}</h2><p class="score"></p><p class="q" tabindex="-1">${item.q}</p>
+      ${item.sound ? `<p><button class="play" data-listen>${t('▶ Dinle')}</button></p>` : ''}
       ${item.check ? `<div data-board>${figure(fretboard(new Map()))}</div>` : `<div class="options">${item.options.map(o => `<button data-option>${o}</button>`).join('')}</div>`}
-      <p class="answer" role="status"></p><button data-next>Yeni soru</button>`;
+      <p class="answer" role="status"></p><button data-next>${t('Yeni soru')}</button>`;
     const score = () => {
       const n = store.done[lesson.id] || 0;
-      box.querySelector('.score').textContent = n >= GOAL ? `Ders tamamlandı: ${n} doğru. Devam edebilirsin.` : `Doğru: ${n}/${GOAL}`;
+      box.querySelector('.score').textContent = n >= GOAL ? t`Ders tamamlandı: ${n} doğru. Devam edebilirsin.` : t`Doğru: ${n}/${GOAL}`;
     };
     score();
     const settle = right => {
@@ -548,7 +548,7 @@ function mountQuiz(host, lesson) {
       }
       const answer = box.querySelector('.answer');
       answer.className = `answer ${right ? 'good' : 'bad'}`;
-      answer.textContent = `${right ? '✓ Doğru.' : '✗ Değil.'} ${item.why}`;
+      answer.textContent = `${t(right ? '✓ Doğru.' : '✗ Değil.')} ${item.why}`;
     };
     box.querySelector('[data-listen]')?.addEventListener('click', item.sound);
     box.querySelector('[data-next]').onclick = () => { stopCurrent(); ask(true); };
@@ -586,8 +586,8 @@ document.addEventListener('click', event => {
 function renderNav(current) {
   document.getElementById('nav').innerHTML = LESSONS.map((l, i) => {
     const n = store.done[l.id] || 0;
-    return `<li><a href="#${l.id}" ${l.id === current ? 'aria-current="page"' : ''}><span>${i + 1}</span><span>${l.title}</span><span class="count">${
-      n >= GOAL ? '<span aria-label="tamamlandı">✓</span>' : n ? `${n}/${GOAL}` : ''}</span></a></li>`;
+    return `<li><a href="#${l.id}" ${l.id === current ? 'aria-current="page"' : ''}><span>${i + 1}</span><span>${t(l.title)}</span><span class="count">${
+      n >= GOAL ? `<span aria-label="${t('tamamlandı')}">✓</span>` : n ? `${n}/${GOAL}` : ''}</span></a></li>`;
   }).join('');
 }
 
@@ -596,20 +596,20 @@ function render() {
   const index = Math.max(0, LESSONS.findIndex(l => l.id === location.hash.slice(1)));
   const lesson = LESSONS[index];
   const main = document.getElementById('main');
-  document.title = `${lesson.title} | Müzik teorisi`;
+  document.title = t`${lesson.title} | Müzik teorisi`;
   renderNav(lesson.id);
   const text = TEXTS[lesson.id];
   const before = text.before(), after = text.after();
   const items = list => list.map(item => `<li>${item}</li>`).join('');
-  const titles = [...before.map(s => s.title), 'Kendin keşfet', ...after.map(s => s.title)];
+  const titles = [...before.map(s => s.title), t('Kendin keşfet'), ...after.map(s => s.title)];
   const sections = (steps, from) => steps.map((s, i) => `<section class="step"><h2 tabindex="-1"><span>${from + i}</span>${s.title}</h2>${s.html}</section>`).join('');
-  main.innerHTML = `<h1>${lesson.title}</h1><p class="lead">${lesson.lead}</p>
-    <section class="goals"><h2>Bu dersin sonunda</h2><ul>${items(text.goals)}</ul>
-      <h2>Bölümler</h2><ol class="toc">${titles.map((title, i) => `<li><button data-go="${i}">${title}</button></li>`).join('')}</ol></section>
+  main.innerHTML = `<h1>${t(lesson.title)}</h1><p class="lead">${t(lesson.lead)}</p>
+    <section class="goals"><h2>${t('Bu dersin sonunda')}</h2><ul>${items(text.goals)}</ul>
+      <h2>${t('Bölümler')}</h2><ol class="toc">${titles.map((title, i) => `<li><button data-go="${i}">${title}</button></li>`).join('')}</ol></section>
     ${sections(before, 1)}
-    <section class="step" data-lab><h2 tabindex="-1"><span>${before.length + 1}</span>Kendin keşfet</h2></section>
+    <section class="step" data-lab><h2 tabindex="-1"><span>${before.length + 1}</span>${t('Kendin keşfet')}</h2></section>
     ${sections(after, before.length + 2)}
-    <section class="columns"><div><h2>Gitarda dene</h2><ol>${items(text.practice())}</ol></div><div><h2>Özet</h2><ul>${items(text.summary())}</ul></div></section>`;
+    <section class="columns"><div><h2>${t('Gitarda dene')}</h2><ol>${items(text.practice())}</ol></div><div><h2>${t('Özet')}</h2><ul>${items(text.summary())}</ul></div></section>`;
   lesson.mount(main.querySelector('[data-lab]'));
   // Adres çubuğundaki # ders seçimi için kullanıldığından bölümlere düğmeyle gidilir.
   main.querySelector('.toc').onclick = event => {
@@ -620,8 +620,8 @@ function render() {
     heading.focus({ preventScroll: true });
   };
   mountQuiz(main, lesson);
-  const link = (l, text) => (l ? `<a href="#${l.id}">${text(l.title)}</a>` : '<span></span>');
-  main.insertAdjacentHTML('beforeend', `<div class="next">${link(LESSONS[index - 1], t => `← ${t}`)}${link(LESSONS[index + 1], t => `${t} →`)}</div>`);
+  const link = (l, text) => (l ? `<a href="#${l.id}">${text(t(l.title))}</a>` : '<span></span>');
+  main.insertAdjacentHTML('beforeend', `<div class="next">${link(LESSONS[index - 1], title => `← ${title}`)}${link(LESSONS[index + 1], title => `${title} →`)}</div>`);
 }
 
 window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); document.getElementById('main').focus({ preventScroll: true }); });

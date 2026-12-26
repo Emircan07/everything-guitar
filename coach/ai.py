@@ -4,6 +4,7 @@ import json
 import shutil
 import subprocess
 import tempfile
+from contextvars import ContextVar
 from pathlib import Path
 
 import httpx
@@ -15,6 +16,12 @@ TIMEOUT = 600  # saniye; web araması yapıldığı için uzun sürebilir
 NO_SEARCH = """
 
 Bu çalışmada web araman yok. Yukarıda aranması istenen bir şeyi aramış gibi yazma: adres ve kaynak uydurma, YouTube adreslerini yalnızca yukarıda verilen listeden al, kaynak listesini boş bırak, doğrulayamadığını doğrulanmamış say."""
+
+# Arayüzde seçilen dil; her istekte server.py yazar.
+LANGUAGE = ContextVar("language", default="tr")
+ENGLISH = """
+
+LANGUAGE: The user reads English. Wherever the instructions above ask for Turkish, write every free-text field in plain, everyday English instead, and translate the Turkish example phrases rather than copying them. Say "string 3, fret 5" and "bar 12". Values of enum fields in the schema are data: keep them exactly as they are, in Turkish."""
 
 
 class AIError(ValueError):
@@ -39,6 +46,8 @@ def ask(prompt: str, schema: dict, images: list[Path] = (), search: bool = False
     if not provider:
         raise AIError("Yapay zekâ bağlı değil. Ayarlar bölümünden kendi yapay zekânı bağla.")
     schema = _closed(schema)
+    if LANGUAGE.get() == "en":
+        prompt += ENGLISH
     try:
         answer = {"claude": _claude, "codex": _codex, "api": _api}[provider](chosen, prompt, schema, images, search)
         validate(answer, schema)

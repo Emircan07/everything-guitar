@@ -1,6 +1,6 @@
 /* ---------- Bölümler ve adresler: #calisim, #calisim/kayit, #calisim/<kayıt>, #program, #program/yeni, #ton, #teori, #ayarlar ---------- */
 
-const SECTIONS = ['calisim', 'program', 'ton', 'teori', 'ayarlar'];
+const SECTIONS = ['calisim', 'program', 'ton', 'temel', 'teori', 'ayarlar'];
 let shown; // açık olan kaydın kimliği
 
 function route() {
@@ -27,6 +27,7 @@ function route() {
     $('#plan-home').hidden = item === 'yeni';
     $('#plan-form').hidden = item !== 'yeni';
   }
+  if (name === 'temel') openBasics();
   const theory = $('#teori iframe');
   if (name === 'teori') theory.src ||= '/web/teori.html';
   // Teori sayfası bunu duyunca çalan sesi durdurur.
@@ -38,7 +39,7 @@ const go = hash => {
   if (location.hash === hash) route();
   else location.hash = hash;
 };
-const back = text => el('a', { class: 'back', href: '#calisim' }, `← ${text}`);
+const back = text => el('a', { class: 'back', href: '#calisim' }, t`← ${text}`);
 
 /* ---------- Çal: tab seçimi ve kayıt listesi ---------- */
 
@@ -51,14 +52,14 @@ const analysisForm = $('#analysis-form');
 async function refreshAnalyses() {
   const records = await api('analyses');
   const row = r => el('li', {}, el('a', { href: `#calisim/${r.id}` },
-    el('b', { class: 'percent' }, r.judged ? `%${Math.round(100 * r.right / r.judged)}` : '-'),
-    el('span', {}, el('strong', {}, r.title), el('small', {}, `Ölçü ${r.first}-${r.last}, ${day(r.created)}`))));
+    el('b', { class: 'percent' }, r.judged ? t`%${Math.round(100 * r.right / r.judged)}` : '-'),
+    el('span', {}, el('strong', {}, r.title), el('small', {}, t`Ölçü ${r.first}-${r.last}, ${day(r.created)}`))));
   const list = $('#analysis-list');
   list.replaceChildren(...records.slice(0, FEW).map(row));
   if (!records.length) list.append(el('li', { class: 'muted' }, 'Henüz kayıt yok. İlk kaydından sonra puanın ve hataların burada durur.'));
   if (records.length > FEW) {
     list.append(el('li', {}, el('button', { type: 'button', onclick: event => event.currentTarget.parentElement.replaceWith(...records.slice(FEW).map(row)) },
-      `Eski ${records.length - FEW} kaydı göster`)));
+      t`Eski ${records.length - FEW} kaydı göster`)));
   }
 }
 
@@ -67,15 +68,15 @@ analysisForm.tab.addEventListener('change', async () => {
   const file = analysisForm.tab.files[0];
   $('#ways').hidden = true;
   say(status);
-  $('#tab-name').textContent = file ? file.name.replace(/\.[^.]+$/, '') : 'Şarkının tabını seç';
-  $('#tab-info').textContent = file ? 'Başka tab seçmek için tıkla.' : 'Guitar Pro dosyası. Tıkla ya da buraya sürükle.';
+  $('#tab-name').textContent = file ? file.name.replace(/\.[^.]+$/, '') : t('Şarkının tabını seç');
+  $('#tab-info').textContent = t(file ? 'Başka tab seçmek için tıkla.' : 'Guitar Pro dosyası. Tıkla ya da buraya sürükle.');
   if (!file) return;
   const data = new FormData();
   data.append('tab', file);
   try {
     const { tracks, bars } = await api('tab', { method: 'POST', body: data });
     if (analysisForm.tab.files[0] !== file) return;
-    analysisForm.track.replaceChildren(el('option', { value: '' }, 'Uygulama bulsun'), ...tracks.map(t => el('option', { value: t.index }, t.name || `Kanal ${t.index + 1}`)));
+    analysisForm.track.replaceChildren(el('option', { value: '' }, 'Uygulama bulsun'), ...tracks.map(({ index, name }) => el('option', { value: index }, name || t`Kanal ${index + 1}`)));
     analysisForm.first.max = analysisForm.last.max = analysisForm.last.value = bars;
     analysisForm.first.value = 1;
     $('#tab-bars').hidden = true;
@@ -171,7 +172,7 @@ function resultNeck(record, media) {
     const now = media.currentTime;
     if (!now || media.ended) {
       show(errors.flatMap(dots));
-      caption.textContent = errors.length ? 'Bütün hataların yeri. Kaydı çalınca notalar sırayla görünür.' : 'Kaydı çalınca notalar sırayla görünür.';
+      caption.textContent = t(errors.length ? 'Bütün hataların yeri. Kaydı çalınca notalar sırayla görünür.' : 'Kaydı çalınca notalar sırayla görünür.');
       return;
     }
     const past = placed.filter(r => r.time <= now + 0.03);
@@ -180,8 +181,8 @@ function resultNeck(record, media) {
     const soon = placed.filter(r => r.time > now + 0.03 && r.time < now + 1);
     show([...soon.map(r => ({ ...r.expected, kind: 'next' })), ...current.flatMap(dots)]);
     const wrong = current.filter(isError);
-    caption.textContent = wrong.length ? wrong.map(r => `Ölçü ${r.expected.bar}, ${LABELS[r.status]}: ${describeError(r, record.shift)}`).join(' / ')
-      : current.length ? `Ölçü ${current[0].expected.bar}` : '';
+    caption.textContent = wrong.length ? wrong.map(r => t`Ölçü ${r.expected.bar}, ${LABELS[r.status]}: ${describeError(r, record.shift)}`).join(' / ')
+      : current.length ? t`Ölçü ${current[0].expected.bar}` : '';
   };
   const run = () => {
     draw();
@@ -199,9 +200,9 @@ function resultNeck(record, media) {
 }
 
 function describeError({ expected, status, played_midi: played }, shift) {
-  const place = expected.string ? `${expected.string}. tel ${expected.fret}. perde, ` : '';
-  const target = `beklenen ${place}${noteName(expected.midi + shift)}`;
-  return status === 'wrong' ? `${target}; duyulan ${noteName(played)}` : `${target}; duyulmadı`;
+  const place = expected.string ? t`${expected.string}. tel ${expected.fret}. perde, ` : '';
+  const target = t`beklenen ${place}${noteName(expected.midi + shift)}`;
+  return status === 'wrong' ? t`${target}; duyulan ${noteName(played)}` : t`${target}; duyulmadı`;
 }
 
 // Yeni başlayan onlarca hata satırı yerine önce ne yapacağını görsün.
@@ -215,13 +216,13 @@ function summary(record, places) {
       : places.length ? 'İyi çaldın. Yalnızca aşağıdaki yerleri tekrarla.' : 'İyi çaldın, işaretlenecek hata yok.';
   const parts = Object.entries(LABELS).filter(([status]) => count(status));
   return el('section', { class: 'score' },
-    el('b', { class: 'percent' }, `%${percent}`),
+    el('b', { class: 'percent' }, t`%${percent}`),
     el('div', {}, el('p', { class: 'advice' }, advice),
       el('div', { class: 'share', 'aria-hidden': 'true' }, parts.map(([status]) => el('i', { class: status, style: `flex:${count(status)}` }))),
-      el('ul', { class: 'counts' }, parts.map(([status, label]) => el('li', { class: status }, `${count(status)} ${label}`)))),
-    record.certain === false ? el('p', { class: 'notice' }, `Çaldığın yeri kesin bulamadım, en çok benzeyen yer ölçü ${record.first}-${record.last}. Başka yer çaldıysan videoyu yüklerken yeri kendin seç.`)
+      el('ul', { class: 'counts' }, parts.map(([status, label]) => el('li', { class: status }, `${count(status)} ${t(label)}`)))),
+    record.certain === false ? el('p', { class: 'notice' }, t`Çaldığın yeri kesin bulamadım, en çok benzeyen yer ölçü ${record.first}-${record.last}. Başka yer çaldıysan videoyu yüklerken yeri kendin seç.`)
       : percent < 50 ? el('p', { class: 'notice' }, 'Aslında iyi çaldıysan kanal, ölçü ya da tab başka olabilir.') : undefined,
-    record.shift ? el('p', { class: 'notice' }, `Gitarın tab'a göre ${Math.abs(record.shift)} yarım ses ${record.shift < 0 ? 'pes' : 'tiz'}. Buna göre karşılaştırdım.`) : undefined);
+    record.shift ? el('p', { class: 'notice' }, t`Gitarın tab'a göre ${Math.abs(record.shift)} yarım ses ${record.shift < 0 ? 'pes' : 'tiz'}. Buna göre karşılaştırdım.`) : undefined);
 }
 
 // Notaya "hata değil" denebilsin; uygulamanın isabeti bundan ölçülür.
@@ -237,16 +238,16 @@ function voteRows({ id, results, shift, votes }, indexes, listen) {
         await sendJson(`analyses/${id}/votes`, 'PUT', votes);
         pressed.parentElement.querySelectorAll('[aria-pressed]').forEach(b => b.setAttribute('aria-pressed', b === pressed));
         const given = Object.values(votes);
-        status.textContent = `İşaretlediğin ${given.length} notadan ${given.filter(Boolean).length} tanesinde uygulama haklı.`;
+        status.textContent = t`İşaretlediğin ${given.length} notadan ${given.filter(Boolean).length} tanesinde uygulama haklı.`;
       } catch (error) {
         if (before === undefined) delete votes[index]; else votes[index] = before;
-        status.textContent = 'İşaret kaydedilemedi: ' + error.message;
+        status.textContent = t`İşaret kaydedilemedi: ${error.message}`;
       }
     },
   }, value ? 'Doğru, hata' : 'Hata değil');
-  return el('details', { class: 'more' }, el('summary', {}, `Notalara tek tek bak (${indexes.length})`),
+  return el('details', { class: 'more' }, el('summary', {}, t`Notalara tek tek bak (${indexes.length})`),
     el('ol', { class: 'notes' }, indexes.map(index => el('li', {},
-      el('p', {}, `Ölçü ${results[index].expected.bar}, ${LABELS[results[index].status]}: ${describeError(results[index], shift)}`),
+      el('p', {}, t`Ölçü ${results[index].expected.bar}, ${LABELS[results[index].status]}: ${describeError(results[index], shift)}`),
       el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => listen(results[index].time) }, `▶ ${clock(results[index].time)}`),
         vote(index, true), vote(index, false))))), status);
 }
@@ -262,22 +263,22 @@ function showAnalysis(record) {
   }, place.lines.map(line => el('p', {}, line)),
   tabStrip(record, { ...place, text: place.title }),
   labelled('Ne yap', place.tip),
-  el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => listen(place.time) }, `▶ Burayı dinle (${clock(place.time)})`)),
+  el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => listen(place.time) }, t`▶ Burayı dinle (${clock(place.time)})`)),
   place.notes.length ? voteRows(record, place.notes, listen) : undefined);
   const SHOWN = 6;
 
   $('#analysis').replaceChildren(
     back('Kayıtlar'),
     el('h1', {}, record.title),
-    el('p', { class: 'muted' }, `Ölçü ${record.first}-${record.last}${record.speed ? `, hız %${Math.round(100 * record.speed)}` : ''}, ${day(record.created)}`),
+    el('p', { class: 'muted' }, t`Ölçü ${record.first}-${record.last}${record.speed ? t`, hız %${Math.round(100 * record.speed)}` : ''}, ${day(record.created)}`),
     summary(record, places),
     el('div', { class: 'review' },
       el('aside', { class: 'player' }, media, timeline(results, media), resultNeck(record, media)),
       tabs('Sonuç', [
-        [`Hatalar (${places.length})`, el('div', { class: 'cards' },
+        [t`Hatalar (${places.length})`, el('div', { class: 'cards' },
           places.length ? undefined : el('p', { class: 'muted' }, 'İşaretlenen hata yok.'),
           places.slice(0, SHOWN).map(placeCard),
-          places.length > SHOWN ? el('details', { class: 'more' }, el('summary', {}, `Daha küçük ${places.length - SHOWN} hatayı göster`),
+          places.length > SHOWN ? el('details', { class: 'more' }, el('summary', {}, t`Daha küçük ${places.length - SHOWN} hatayı göster`),
             el('div', { class: 'cards' }, places.slice(SHOWN).map((p, i) => placeCard(p, i + SHOWN)))) : undefined,
           record.not_muted === null ? el('p', { class: 'muted' }, 'Palm mute bu kayıtta ölçülemedi: kıyaslayacak yeterli açık nota yok.') : undefined,
           (record.drift || record.lags) && record.timing ? undefined : timingBlock(record.timing, listen))], // tab'a göre ölçüldüyse kartlarda yazıyor
@@ -289,15 +290,15 @@ function timingBlock(timing, listen) {
   if (timing === undefined) return undefined; // ritim ölçümünden önceki kayıtlar
   if (!timing) return el('p', { class: 'muted' }, 'Ritmi ölçmeye yetecek kadar doğru nota yok.');
   const rows = [
-    ...timing.notes.map(n => ({ ...n, text: `${Math.abs(n.offset_ms)} ms ${n.offset_ms > 0 ? 'geç' : 'erken'}` })),
-    ...timing.tempo.map(t => ({ ...t, text: `%${Math.abs(t.change_percent)} ${t.change_percent > 0 ? 'hızlanıyorsun' : 'yavaşlıyorsun'}` })),
-    ...timing.pauses.map(p => ({ ...p, text: `${(p.extra_ms / 1000).toFixed(1).replace('.', ',')} sn duraksama` })),
+    ...timing.notes.map(n => ({ ...n, text: t`${Math.abs(n.offset_ms)} ms ${n.offset_ms > 0 ? 'geç' : 'erken'}` })),
+    ...timing.tempo.map(c => ({ ...c, text: t`%${Math.abs(c.change_percent)} ${c.change_percent > 0 ? 'hızlanıyorsun' : 'yavaşlıyorsun'}` })),
+    ...timing.pauses.map(p => ({ ...p, text: t`${decimal((p.extra_ms / 1000).toFixed(1))} sn duraksama` })),
   ].sort((a, b) => a.time - b.time);
-  return el('details', { class: 'more' }, el('summary', {}, `Ritim ayrıntısı (${rows.length})`),
-    el('p', {}, `Tab temposunun %${timing.speed_percent} hızında çaldın. Ölçülen ${timing.measured} girişten ${timing.notes.length} tanesi belirgin erken ya da geç.`),
+  return el('details', { class: 'more' }, el('summary', {}, t`Ritim ayrıntısı (${rows.length})`),
+    el('p', {}, t`Tab temposunun %${timing.speed_percent} hızında çaldın. Ölçülen ${timing.measured} girişten ${timing.notes.length} tanesi belirgin erken ya da geç.`),
     el('p', { class: 'muted' }, 'Kendi tempona göre ölçülür. Tek tük olanlar ölçüm hatası olabilir.'),
     el('ol', { class: 'notes' }, rows.map(r => el('li', { class: 'actions' },
-      el('button', { type: 'button', onclick: () => listen(r.time) }, `▶ ${clock(r.time)}`), `Ölçü ${r.bar}: ${r.text}`))));
+      el('button', { type: 'button', onclick: () => listen(r.time) }, `▶ ${clock(r.time)}`), t`Ölçü ${r.bar}: ${r.text}`))));
 }
 
 function commentBlock(record, media, listen) {
@@ -314,9 +315,9 @@ function commentBlock(record, media, listen) {
   };
   const problem = (p, i) => {
     if (!p.title) { // eski biçimdeki yorumlar
-      return card({ group: 'yorum', open: i === 0, badge: '!', title: p.measured, meta: `Ölçü ${p.bar}` },
+      return card({ group: 'yorum', open: i === 0, badge: '!', title: p.measured, meta: t`Ölçü ${p.bar}` },
         labelled('Olası sebep', p.possible_cause), labelled('Çalış', p.exercise),
-        el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => listen(p.time) }, `▶ Burayı dinle (${clock(p.time)})`)));
+        el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => listen(p.time) }, t`▶ Burayı dinle (${clock(p.time)})`)));
     }
     const inside = ({ expected: { bar } }) => bar >= p.first && bar <= p.last;
     const hot = record.results.flatMap((r, index) => (inside(r)
@@ -325,13 +326,13 @@ function commentBlock(record, media, listen) {
     return card({ group: 'yorum', open: i === 0, badge: BADGES[p.kind], kind: p.kind, title: p.title, meta: placeName(record, p.first, p.last) },
       el('p', {}, p.what), tabStrip(record, { from: p.first, to: p.last, hot, kind: p.kind, text: p.title }),
       labelled('Nasıl düzelir', p.fix), labelled('Çalış', p.practice),
-      Number.isFinite(start) ? el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => listen(start) }, `▶ Burayı dinle (${clock(start)})`)) : undefined);
+      Number.isFinite(start) ? el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => listen(start) }, t`▶ Burayı dinle (${clock(start)})`)) : undefined);
   };
-  const hand = h => card({ group: 'yorum', badge: 'El', title: h.part, meta: h.certain ? `${h.frames} karede görüldü` : `${h.frames} karede, emin değil` },
+  const hand = h => card({ group: 'yorum', badge: 'El', title: h.part, meta: h.certain ? t`${h.frames} karede görüldü` : t`${h.frames} karede, emin değil` },
     el('p', {}, h.seen), labelled('Etkisi', h.effect), labelled('Düzeltme', h.fix),
     el('div', { class: 'actions' }, el('button', {
       type: 'button', onclick: () => { media.pause(); media.currentTime = h.time; media.scrollIntoView({ block: 'center' }); },
-    }, `Videoda göster (${clock(h.time)})`)));
+    }, t`Videoda göster (${clock(h.time)})`)));
   const render = () => {
     const { comment } = record;
     if (!comment) {
@@ -363,7 +364,7 @@ function showPlan({ id, plan, progress, recordings, tested }) {
   const board = el('div', { class: 'cards' });
   const dayButtons = plan.days.map((_, d) => el('button', { type: 'button', onclick: () => pick(d) }));
   const drawDays = chosen => dayButtons.forEach((b, d) => {
-    b.replaceChildren(`${d + 1}. gün`, el('small', {}, dayDone(d) ? '✓ bitti' : `${plan.days[d].items.filter((_, i) => finished(d, i)).length}/${plan.days[d].items.length}`));
+    b.replaceChildren(t`${d + 1}. gün`, el('small', {}, dayDone(d) ? '✓ bitti' : `${plan.days[d].items.filter((_, i) => finished(d, i)).length}/${plan.days[d].items.length}`));
     b.setAttribute('aria-pressed', String(d === chosen));
   });
 
@@ -379,7 +380,7 @@ function showPlan({ id, plan, progress, recordings, tested }) {
         await sendJson(`plans/${id}/progress`, 'PUT', progress);
         say(status);
       } catch (error) {
-        say(status, 'Kaydedilemedi: ' + error.message, true);
+        say(status, t`Kaydedilemedi: ${error.message}`, true);
       }
     };
     bpm.addEventListener('change', () => store(finished(d, i)));
@@ -392,13 +393,13 @@ function showPlan({ id, plan, progress, recordings, tested }) {
       else box.open = false;
     } });
     const badge = () => (finished(d, i) ? '✓' : String(i + 1));
-    const box = card({ group: 'gun', open, badge: badge(), title: item.title, meta: [`${item.minutes} dk`, item.block].filter(Boolean).join(', ') },
+    const box = card({ group: 'gun', open, badge: badge(), title: item.title, meta: [t`${item.minutes} dk`, item.block && t(item.block)].filter(Boolean).join(', ') },
       item.video ? videoLink(item.video) : undefined, el('p', {}, item.how), labelled('Hedef', item.goal),
       item.tab ? planTab(item, () => Number(bpm.value) || item.start_bpm || 80) : undefined,
       el('div', { class: 'actions' }, done,
-        item.start_bpm ? el('label', { class: 'inline' }, 'Temiz çaldığın en yüksek hız', bpm, `bpm (başlangıç ${item.start_bpm})`) : undefined));
+        item.start_bpm ? el('label', { class: 'inline' }, 'Temiz çaldığın en yüksek hız', bpm, t`bpm (başlangıç ${item.start_bpm})`) : undefined));
     const mark = () => {
-      done.textContent = finished(d, i) ? 'Bitmedi say' : 'Bitirdim';
+      done.textContent = t(finished(d, i) ? 'Bitmedi say' : 'Bitirdim');
       $('.badge', box).textContent = badge();
       box.classList.toggle('done', finished(d, i));
     };
@@ -411,23 +412,23 @@ function showPlan({ id, plan, progress, recordings, tested }) {
     const { items } = plan.days[d];
     const first = items.findIndex((_, i) => !finished(d, i));
     drawDays(d);
-    board.replaceChildren(el('p', { class: 'muted' }, `Bugün ${items.reduce((sum, i) => sum + i.minutes, 0)} dakika. Sırayla git.`),
+    board.replaceChildren(el('p', { class: 'muted' }, t`Bugün ${items.reduce((sum, i) => sum + i.minutes, 0)} dakika. Sırayla git.`),
       ...items.map((item, i) => exercise(item, d, i, i === first)));
   };
   pick(Math.max(0, next));
 
   const { target, stages } = plan;
+  const based = [tested && t`seviye testindeki ${tested} parçaya`, recordings && t`son ${Math.min(recordings, 8)} kaydına`].filter(Boolean).join(t(' ve '));
   const about = el('div', { class: 'cards' },
     el('p', { class: 'lead' }, plan.summary),
-    el('p', { class: 'muted' }, [tested && `seviye testindeki ${tested} parçaya`, recordings && `son ${Math.min(recordings, 8)} kaydına`].filter(Boolean).join(' ve ')
-      .replace(/^./, c => c.toLocaleUpperCase('tr')).concat(tested || recordings ? ' bakılarak hazırlandı.' : 'Test ve kayıt olmadığı için yalnızca yazdıklarına göre hazırlandı.')),
-    plan.focus.map(f => card({ group: 'odak', badge: '!', title: f.title, meta: '' }, el('p', {}, f.evidence), el('p', { class: 'muted' }, 'Dayanak: ' + f.basis))),
+    el('p', { class: 'muted' }, based ? t`${based} bakılarak hazırlandı.`.replace(/^./, c => c.toLocaleUpperCase(LOCALE)) : 'Test ve kayıt olmadığı için yalnızca yazdıklarına göre hazırlandı.'),
+    plan.focus.map(f => card({ group: 'odak', badge: '!', title: f.title, meta: '' }, el('p', {}, f.evidence), el('p', { class: 'muted' }, t`Dayanak: ${f.basis}`))),
     el('section', {}, el('h3', {}, 'Hafta sonu kaydı'), el('p', {}, plan.next_recording)),
     plan.sources.length ? el('details', { class: 'more' }, el('summary', {}, 'Kaynaklar'), el('ul', {}, plan.sources.map(s => el('li', {}, sourceLink(s))))) : undefined);
   const songs = el('div', { class: 'cards' }, plan.songs.map((s, i) => card({ group: 'sarki', open: i === 0, badge: '♪', title: `${s.artist}, ${s.title}`, meta: s.difficulty },
     labelled('Çalacağın yer', s.part), labelled('Geliştirdiği', s.trains),
     s.confirmed ? undefined : el('p', { class: 'muted' }, 'Bu tekniği içerdiği doğrulanamadı, tab\'ından kontrol et.'))));
-  const road = stages && el('div', { class: 'cards' }, target ? el('p', { class: 'lead' }, `Hedef: ${target.artist}, ${target.title}`) : undefined,
+  const road = stages && el('div', { class: 'cards' }, target ? el('p', { class: 'lead' }, t`Hedef: ${target.artist}, ${target.title}`) : undefined,
     stages.map((s, i) => card({ group: 'yol', open: s.status === 'şimdi', badge: String(i + 1), kind: s.status === 'şimdi' ? 'now' : '', title: s.title, meta: s.status },
       el('p', {}, s.skills), labelled('Şarkıda', s.song_part), labelled('Geçme ölçütü', s.test), (s.videos ?? []).map(videoLink))));
 
@@ -447,7 +448,7 @@ function knob({ name, value, note }) {
   return el('li', { title: note },
     el('svg', { viewBox: '0 0 80 72', 'aria-hidden': 'true' }, ...ticks,
       el('circle', { cx: 40, cy: 40, r: 25 }), el('line', { class: 'hand', x1: 40, y1: 32, x2: 40, y2: 17, transform: `rotate(${angle} 40 40)` })),
-    el('b', {}, String(value).replace('.', ',')), el('span', {}, name));
+    el('b', {}, decimal(value)), el('span', {}, name));
 }
 
 function showTone({ request, tone }) {
@@ -460,7 +461,7 @@ function showTone({ request, tone }) {
     el('div', { class: 'columns' }, ...[
       bullets('Beğenmezsen', tone.adjustments.map(a => named(a.problem, a.fix))),
       bullets('Efektler', tone.effects.map(e => named(e.name, e.setting)))].filter(Boolean)),
-    el('details', { class: 'more' }, el('summary', {}, `Neden bu değerler (güven: ${tone.confidence})`),
+    el('details', { class: 'more' }, el('summary', {}, t`Neden bu değerler (güven: ${tone.confidence})`),
       bullets('Düğmeler', tone.amp_controls.filter(c => c.note).map(c => named(c.name, c.note))),
       el('h3', {}, 'Özgün kayıttaki ekipman'), el('p', {}, tone.original_gear),
       bullets('Varsayımlar', tone.assumptions), bullets('Kaynaklar', tone.sources.map(sourceLink))));
@@ -504,7 +505,7 @@ function maker({ page, path, waiting, name, show, empty, before, open, close }) 
 }
 
 const plans = maker({
-  page: $('#program'), path: 'plans', show: showPlan, name: r => `${day(r.created)}, ${r.plan.days.length} gün`,
+  page: $('#program'), path: 'plans', show: showPlan, name: r => t`${day(r.created)}, ${r.plan.days.length} gün`,
   waiting: 'Yapay zekâ kayıtlarına bakıp programını hazırlıyor, birkaç dakika sürer',
   empty: 'Hedefini seç, kısa bir seviye testi çal. Sonucuna göre gün gün bir program hazırlanır.',
   open: () => go('#program/yeni'), close: () => go('#program'),

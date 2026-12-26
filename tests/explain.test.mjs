@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
-const source = readFileSync(new URL('../web/explain.js', import.meta.url), 'utf8');
+const source = ['dil.js', 'explain.js'].map(name => readFileSync(new URL(`../web/${name}`, import.meta.url), 'utf8')).join('\n');
 const { spans, explain, placeName } = vm.runInNewContext(`const noteName = midi => 'n' + midi;
 ${source}
-({ spans, explain, placeName })`);
+({ spans, explain, placeName })`, { localStorage: { getItem: () => 'tr' } });
 const note = (bar, status, extra = {}) => ({
   status, time: bar, played_midi: null, ...extra,
   expected: { bar, midi: 40, string: 6, fret: 0, ...extra.expected },

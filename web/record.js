@@ -32,7 +32,7 @@ function openRecorder(tabFile, again, test) {
   const first = el('input', { type: 'number', min: 1, value: 1 });
   const last = el('input', { type: 'number', min: 1 });
   const speed = el('input', { type: 'range', min: 30, max: 110, step: 5, value: test ? 100 : settings.speed ?? 100 });
-  const speedText = el('output', {}, `%${speed.value}`);
+  const speedText = el('output', {}, t`%${speed.value}`);
   const metronome = el('input', { type: 'checkbox' });
   metronome.checked = settings.metronome ?? true;
   const volume = el('input', { type: 'range', min: 0, max: 100, step: 5, value: settings.tabSound ?? 40 });
@@ -43,7 +43,7 @@ function openRecorder(tabFile, again, test) {
   const view = el('video', { muted: '', playsinline: '', autoplay: '' });
   const viewBox = el('div', { class: 'camera', hidden: '' }, view,
     el('p', { class: 'muted' }, 'İki elin de görünsün: kamera yaklaşık 1 metre uzakta, göğüs hizasında dursun, ışık önden gelsin.'));
-  const volumeText = el('output', {}, `%${volume.value}`);
+  const volumeText = el('output', {}, t`%${volume.value}`);
   const level = el('meter', { min: -60, max: 0, low: WEAK, high: -1, optimum: -12, value: -60, 'aria-label': 'Giriş sesi' });
   const levelText = el('span', { class: 'muted' });
   const status = el('p', { class: 'status', role: 'status' }, 'Tab hazırlanıyor');
@@ -86,7 +86,7 @@ function openRecorder(tabFile, again, test) {
   let ready = false;
   let closed = false;
   const say = (text, error = false) => {
-    status.textContent = text;
+    status.textContent = t(text);
     status.classList.toggle('error', error);
   };
 
@@ -137,9 +137,9 @@ function openRecorder(tabFile, again, test) {
         heardAt = performance.now();
         heard = true;
       }
-      levelText.textContent = peak > 0.98 ? 'Çok yüksek, ses bozuluyor. Amfinin çıkışını kıs.'
+      levelText.textContent = t(peak > 0.98 ? 'Çok yüksek, ses bozuluyor. Amfinin çıkışını kıs.'
         : performance.now() - heardAt > 3000 ? 'Ses gelmiyor. Gitarı çal; hâlâ yoksa ses girişini değiştir.'
-          : loudest > SILENT && 20 * Math.log10(loudest) < WEAK ? 'Ses zayıf geliyor. Amfinin ses düğmesini biraz aç; olmazsa böyle de kaydedebilirsin.' : `${Math.round(db)} dB`;
+          : loudest > SILENT && 20 * Math.log10(loudest) < WEAK ? 'Ses zayıf geliyor. Amfinin ses düğmesini biraz aç; olmazsa böyle de kaydedebilirsin.' : `${Math.round(db)} dB`);
       frame = requestAnimationFrame(draw);
     };
     draw();
@@ -185,7 +185,7 @@ function openRecorder(tabFile, again, test) {
       film.checked = false;
       say(error.name === 'NotAllowedError' ? 'Kamera izni verilmedi. Adres çubuğundan izin ver ya da yalnızca sesle kaydet.'
         : error.name === 'NotReadableError' ? 'Kamerayı başka bir program kullanıyor. Onu kapatıp yeniden dene ya da yalnızca sesle kaydet.'
-          : 'Kamera açılamadı, yalnızca ses kaydedilir: ' + error.message, true);
+          : t`Kamera açılamadı, yalnızca ses kaydedilir: ${error.message}`, true);
     } finally {
       filming = false;
       if (!closed) allow();
@@ -232,7 +232,7 @@ function openRecorder(tabFile, again, test) {
         : 'Amfi değil, seçtiğin giriş kaydedilecek. Kulaklık takmazsan tab sesi de kayda karışır.');
     } catch (error) {
       say(error.name === 'NotAllowedError' ? 'Ses girişi izni verilmedi. Tarayıcı amfi için de mikrofon izni ister; adres çubuğundan izin ver ve kaydı yeniden aç.'
-        : 'Ses girişi açılamadı. Başka bir program kullanıyor olabilir: ' + error.message, true);
+        : t`Ses girişi açılamadı. Başka bir program kullanıyor olabilir: ${error.message}`, true);
     }
   }
 
@@ -243,7 +243,7 @@ function openRecorder(tabFile, again, test) {
     else {
       listen(picked).then(() => say(AMP.test(input.selectedOptions[0].textContent) ? 'Amfi bağlı.'
         : 'Amfi değil, seçtiğin giriş kaydedilecek. Kulaklık takmazsan tab sesi de kayda karışır.'),
-      error => say('Ses girişi açılamadı: ' + error.message, true));
+      error => say(t`Ses girişi açılamadı: ${error.message}`, true));
     }
   });
   // Tab sesi amfiye giderse hem duyulmayabilir hem kayda karışabilir.
@@ -262,7 +262,7 @@ function openRecorder(tabFile, again, test) {
     try {
       await player.setOutputDevice(output.value ? { deviceId: output.value, label: '', isDefault: false } : null);
     } catch (error) {
-      say('Tab sesi bu çıkışa verilemedi: ' + error.message, true);
+      say(t`Tab sesi bu çıkışa verilemedi: ${error.message}`, true);
     }
   };
   output.addEventListener('change', () => {
@@ -392,7 +392,7 @@ function openRecorder(tabFile, again, test) {
   const describe = bar => {
     let named = bar;
     while (named && !named.section) named = named.previousMasterBar;
-    section.textContent = (named ? `${named.section.text || named.section.marker}, ölçü ` : 'Ölçü ') + (bar.index + 1);
+    section.textContent = named ? t`${named.section.text || named.section.marker}, ölçü ${bar.index + 1}` : t`Ölçü ${bar.index + 1}`;
   };
   // Kanal girişte susuyorsa kayıt, çalacağı ilk ölçüden başlar.
   const plays = bar => bar.voices.some(v => v.beats.some(b => b.notes.length));
@@ -431,16 +431,16 @@ function openRecorder(tabFile, again, test) {
   player.playerPositionChanged.on(at => {
     if (!range) return;
     tempo.textContent = `${Math.round(at.modifiedTempo)} BPM`;
-    left.textContent = `Kalan ${clock(Math.max(0, range.endTick - at.currentTick) / 960 * 60 / at.modifiedTempo)}`;
+    left.textContent = t`Kalan ${clock(Math.max(0, range.endTick - at.currentTick) / 960 * 60 / at.modifiedTempo)}`;
   });
 
   const applySound = () => {
-    speedText.textContent = `%${speed.value}`;
+    speedText.textContent = t`%${speed.value}`;
     player.playbackSpeed = speed.value / 100;
     player.masterVolume = 2; // kütüphanenin kendi seviyesi kulaklıkta çok kısık kalıyor
     player.metronomeVolume = metronome.checked ? 1 : 0;
     player.countInVolume = 1;
-    volumeText.textContent = `%${volume.value}`;
+    volumeText.textContent = t`%${volume.value}`;
     if (score) player.changeTrackVolume(score.tracks, volume.value / 100);
     remember({ speed: test ? settings.speed : Number(speed.value), metronome: metronome.checked, tabSound: Number(volume.value) });
   };
@@ -461,11 +461,11 @@ function openRecorder(tabFile, again, test) {
   player.scoreLoaded.on(loaded => {
     score = loaded;
     const playable = score.tracks.filter(t => !t.staves[0].isPercussion);
-    track.replaceChildren(...playable.map(t => el('option', { value: t.index }, t.name || `Kanal ${t.index + 1}`)));
+    track.replaceChildren(...playable.map(({ index, name }) => el('option', { value: index }, name || t`Kanal ${index + 1}`)));
     track.value = (playable.find(isGuitar) ?? playable[0])?.index;
     first.max = last.max = last.value = score.masterBars.length;
     part.replaceChildren(el('option', { value: '' }, 'Kendim seçeceğim'),
-      ...score.masterBars.filter(b => b.section).map(b => el('option', { value: b.index + 1 }, `${b.section.text || b.section.marker} (ölçü ${b.index + 1})`)));
+      ...score.masterBars.filter(b => b.section).map(b => el('option', { value: b.index + 1 }, t`${b.section.text || b.section.marker} (ölçü ${b.index + 1})`)));
     if (again) {
       track.value = again.track;
       first.value = again.first;
@@ -480,7 +480,7 @@ function openRecorder(tabFile, again, test) {
     ready = true;
     allow();
   });
-  player.error.on(error => say('Tab açılamadı: ' + error.message, true));
+  player.error.on(error => say(t`Tab açılamadı: ${error.message}`, true));
   player.playedBeatChanged.on(beat => {
     if (recorder) reached = Math.max(reached ?? 0, beat.voice.bar.index + 1);
     neck.show([...ahead(beat.nextBeat, 4), ...beat.notes.map(n => ({ ...place(n), kind: 'now' }))]);
@@ -492,10 +492,10 @@ function openRecorder(tabFile, again, test) {
     playing = state === alphaTab.synth.PlayerState.Playing;
     paper.classList.toggle('playing', playing);
     if (!playing && range) showFirstBar();
-    hear.textContent = state === alphaTab.synth.PlayerState.Playing ? 'Durdur' : 'Önce dinle';
+    hear.textContent = t(playing ? 'Durdur' : 'Önce dinle');
   });
   hear.addEventListener('click', () => {
-    if (hear.textContent === 'Durdur') player.stop();
+    if (playing) player.stop();
     else {
       applyRange();
       player.play();
@@ -537,7 +537,7 @@ function openRecorder(tabFile, again, test) {
     player.stop(); // dinleme sürüyorsa
     applyRange();
     if (!staffOf().bars.slice(first.value - 1, last.value).some(plays)) {
-      say(`Bu kanal ${first.value}-${last.value}. ölçülerde çalmıyor. Başka ölçü ya da kanal seç.`, true);
+      say(t`Bu kanal ${first.value}-${last.value}. ölçülerde çalmıyor. Başka ölçü ya da kanal seç.`, true);
       return;
     }
     const chunks = [];
@@ -554,7 +554,7 @@ function openRecorder(tabFile, again, test) {
       viewBox.hidden = !picture;
       actions.replaceChildren(go, hear);
       go.classList.remove('on');
-      go.textContent = 'Kaydı başlat';
+      go.textContent = t('Kaydı başlat');
       if (closed) return;
       if (!reached) {
         say('Kayıt sayım bitmeden durduruldu, saklanmadı.');
@@ -571,7 +571,7 @@ function openRecorder(tabFile, again, test) {
     choices.hidden = viewBox.hidden = true; // sap ve tab çalarken birlikte ekrana sığsın
     actions.replaceChildren(go);
     go.classList.add('on');
-    go.textContent = 'Bitir';
+    go.textContent = t('Bitir');
     say('Kaydediliyor. Önce bir ölçü sayım gelir, sonra tab akmaya başlar.');
     stage.scrollIntoView({ block: 'center' });
     recorder.start();

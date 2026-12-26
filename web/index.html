@@ -7,11 +7,14 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/web/app.css">
 <script src="/alphatab/alphaTab.min.js" defer></script>
+<script src="/web/en.js" defer></script>
+<script src="/web/dil.js" defer></script>
 <script src="/web/ui.js" defer></script>
 <script src="/web/plan-tab.js" defer></script>
 <script src="/web/explain.js" defer></script>
 <script src="/web/strip.js" defer></script>
 <script src="/web/neck.js" defer></script>
+<script src="/web/temel.js" defer></script>
 <script src="/web/app.js" defer></script>
 <script src="/web/record.js" defer></script>
 <script src="/web/level.js" defer></script>
@@ -22,6 +25,7 @@
   <a href="#calisim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C8 17 4 11 4 7c0-3 4-4 8-4s8 1 8 4c0 4-4 10-8 14z"/></svg>Çal</a>
   <a href="#program"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l2 2 3-4M4 13l2 2 3-4M4 20l2 2 3-4M13 6h7M13 13h7M13 20h7"/></svg>Program</a>
   <a href="#ton"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 13l4-5M3 20l1-1M21 20l-1-1M12 2v1"/></svg>Ton</a>
+  <a href="#temel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4l-7 7M18 2l4 4M13 11c-1-2-4-2-5 0-1 1-3 1-4 3-2 3 0 7 4 7s4-2 5-4 3-2 3-4-1-2-3-2z"/><circle cx="9" cy="16" r="1.5"/></svg>Temeller</a>
   <a href="#teori"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 10h18M3 15h18M3 20h18M9 3v19M16 3v19"/></svg>Teori</a>
   <a href="#ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>Ayarlar</a>
 </nav>
@@ -110,7 +114,7 @@
       <p class="status" role="status" id="level-status"></p>
       <div class="pair">
         <label><span id="level-label">Seviye</span> <select name="level">
-          <option value="başlangıç">Başlangıç</option><option value="orta">Orta</option><option value="ileri">İleri</option>
+          <option value="başlangıç">Başlangıç</option><option value="orta">Orta seviye</option><option value="ileri">İleri</option>
         </select></label>
         <label>Bend'lerin doğru sese ulaşıyor mu? <select name="bend">
           <option value="">Bilmiyorum</option><option value="yapamıyorum">Bend yapamıyorum</option>
@@ -155,6 +159,11 @@
   </dialog>
 </main>
 
+<main id="temel" hidden>
+  <h1>Gitar temelleri</h1>
+  <div id="basics"></div>
+</main>
+
 <main id="teori" hidden>
   <h1 class="visually-hidden">Teori</h1>
   <iframe title="Müzik teorisi dersleri"></iframe>
@@ -163,6 +172,11 @@
 <main id="ayarlar" hidden>
   <form id="ai-form">
     <h1>Ayarlar</h1>
+    <section>
+      <h2>Dil / Language</h2>
+      <select id="language" aria-label="Dil / Language"><option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option></select>
+      <p class="muted">Sayfa yeniden açılır. Yapay zekâ da yeni yanıtlarını bu dilde yazar, eski yanıtlar yazıldığı dilde kalır.</p>
+    </section>
     <section>
       <h2>Yapay zekân</h2>
       <p>Yorumları, programı ve ton ayarını senin bağladığın yapay zekâ yazar. Notaların ölçümü onsuz da çalışır.</p>

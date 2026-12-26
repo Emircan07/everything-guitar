@@ -1,14 +1,14 @@
 // Ders anlatımları. Her ders: goals, before (laboratuvardan önce), after (sonra), practice, summary.
-// Her ders uzun anlatımdır ve "Kendini yokla" ile biter. lessons.js'ten önce yüklenir; işlevler sayfa çizilirken çalıştığı için oradaki yardımcıları kullanabilir.
+// İngilizcesi texts.en.js'te. Her ders uzun anlatımdır ve "Kendini yokla" ile biter. lessons.js'ten önce yüklenir; işlevler sayfa çizilirken çalıştığı için oradaki yardımcıları kullanabilir.
 const n = name => show(name);
 const list = (...items) => items.map(n).join(', ');
 
 // Dinleme düğmesi. Adımlar: [[midi...], vuruş]
 const listen = (label, ...steps) => `<button class="listen" data-play="${JSON.stringify(steps)}">▶ ${label}</button>`;
 const listens = (...buttons) => `<p class="listens">${buttons.join(' ')}</p>`;
-const example = html => `<div class="example"><h4>Örnek</h4>${html}</div>`;
-const warn = html => `<div class="example"><h4>Sık yapılan hata</h4>${html}</div>`;
-const think = (question, answer) => `<details><summary>Düşün: ${question}</summary><p>${answer}</p></details>`;
+const example = html => `<div class="example"><h4>${t('Örnek')}</h4>${html}</div>`;
+const warn = html => `<div class="example"><h4>${t('Sık yapılan hata')}</h4>${html}</div>`;
+const think = (question, answer) => `<details><summary>${t('Düşün:')} ${question}</summary><p>${answer}</p></details>`;
 const table = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
   <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 // Hece adlarında yalnızca Do ünlü uyumunu değiştirir: C'den, ama Do'dan.
@@ -42,9 +42,9 @@ function riff(label, text, chords) {
     steps.push([midis.length ? midis : null, Number(beats)]);
     opening = false;
   }
-  return `<div class="riff"><p>${label} ${listen('Dinle', ...steps)}</p><pre tabindex="0">${rows.map(r => `${r}|`).join('\n')}</pre></div>`;
+  return `<div class="riff"><p>${label} ${listen(t('Dinle'), ...steps)}</p><pre tabindex="0">${rows.map(r => `${r}|`).join('\n')}</pre></div>`;
 }
-const review = (...pairs) => `<p>Cevabı açmadan önce kendin söyle. Takıldığın sorunun bölümüne geri dön.</p>
+const review = (...pairs) => `<p>${t('Cevabı açmadan önce kendin söyle. Takıldığın sorunun bölümüne geri dön.')}</p>
   ${pairs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}`;
 
 const TEXTS = {

@@ -1,28 +1,28 @@
 // Bütün ekranların ortak parçaları. Diğer dosyalardan önce yüklenir.
 const $ = (selector, root = document) => root.querySelector(selector);
 
-// el('p', {class: 'x', onclick: fn}, 'metin', altEleman) — metin her zaman düz metin olarak eklenir.
+// el('p', {class: 'x', onclick: fn}, 'metin', altEleman) — metin düz metin olarak eklenir ve seçilen dile çevrilir.
 function el(tag, props = {}, ...children) {
   const svg = ['svg', 'g', 'text', 'rect', 'circle', 'line', 'path'].includes(tag);
   const node = svg ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
     if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
-    else if (value !== undefined && value !== false) node.setAttribute(key, value);
+    else if (value !== undefined && value !== false) node.setAttribute(key, WORDED.includes(key) ? t(String(value)) : value);
   }
-  node.append(...children.flat().filter(child => child !== undefined));
+  node.append(...children.flat().filter(child => child !== undefined).map(child => (typeof child === 'string' ? t(child) : child)));
   return node;
 }
 
 async function api(path, options) {
   let response;
   try {
-    response = await fetch('/api/' + path, options);
+    response = await fetch('/api/' + path, { ...options, headers: { ...options?.headers, 'Accept-Language': LANG } });
   } catch {
     throw new Error('Uygulamaya ulaşılamadı. Uygulamayı açtığın pencere hâlâ açık mı?');
   }
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(typeof body.detail === 'string' ? body.detail : 'İstek tamamlanamadı, alanları kontrol et.');
+    throw new Error(typeof body.detail === 'string' ? serverText(body.detail) : 'İstek tamamlanamadı, alanları kontrol et.');
   }
   return body;
 }
@@ -31,17 +31,17 @@ const sendJson = (path, method, data) =>
   api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
 
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-const day = iso => new Date(iso).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const day = iso => new Date(iso).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 const say = (status, text = '', error = false) => {
-  status.textContent = text;
+  status.textContent = t(text);
   status.classList.toggle('error', error);
 };
 
 // Uzun süren işte geçen süreyi gösterir. Hata olursa yazar ve false döner.
 async function wait(status, text, work) {
   const started = Date.now();
-  const show = () => say(status, `${text} (${Math.round((Date.now() - started) / 1000)} sn)`);
+  const show = () => say(status, t`${text} (${Math.round((Date.now() - started) / 1000)} sn)`);
   show();
   status.classList.add('busy');
   const timer = setInterval(show, 1000);
@@ -92,5 +92,5 @@ function tabs(label, views) {
 }
 
 const bullets = (title, items) => (items.length ? el('section', {}, el('h3', {}, title), el('ul', {}, items.map(i => el('li', {}, i)))) : undefined);
-const labelled = (name, text) => el('p', {}, el('b', {}, `${name}: `), text);
+const labelled = (name, text) => el('p', {}, el('b', {}, `${t(name)}: `), text);
 const sourceLink = ({ title, url }) => (/^https?:\/\//.test(url) ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, title) : title);

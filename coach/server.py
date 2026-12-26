@@ -37,6 +37,7 @@ async def only_this_app(request: Request, call_next):
     origin = request.headers.get("origin")
     if request.headers.get("host") not in HOSTS or (origin and origin.removeprefix("http://") not in HOSTS):
         return JSONResponse({"detail": "Bu adresten erişilemez."}, 403)
+    ai.LANGUAGE.set("en" if request.headers.get("accept-language", "").startswith("en") else "tr")
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-cache"
     return response

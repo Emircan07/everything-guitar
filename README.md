@@ -2,14 +2,16 @@
 
 Çaldığını dinleyip tab ile karşılaştıran, hatalarını gösteren ve sana göre program hazırlayan yerel bir gitar uygulaması. Kendi yapay zekânı bağlarsın: Claude Code, Codex, bir API anahtarı ya da bilgisayarındaki model.
 
-*English: a local guitar coach that compares your playing with a Guitar Pro tab, points out mistakes and builds a practice plan. Bring your own AI (Claude Code, Codex, any OpenAI-compatible API, or a local model). The interface is in Turkish.*
+*English: a local guitar coach that compares your playing with a Guitar Pro tab, points out mistakes and builds a practice plan. Bring your own AI (Claude Code, Codex, any OpenAI-compatible API, or a local model). The interface and the AI's answers are available in English and Turkish: Settings → Dil / Language. Install with the commands below, then run `riffcoach`.*
 
 ## Ne yapar
 
 - **Çal:** Guitar Pro tabını seç, tab akarken amfiden ya da mikrofondan kaydet. Hazır video da yükleyebilirsin. Yanlış ve eksik notalar, tempo kaymaları ve palm mute hataları tab üzerinde görünür.
 - **Program:** Hedefini seç, altı parçalık seviye testini çal. Sonucuna göre gün gün program hazırlanır; egzersizler YouTube derslerinden gelir ve uygulamanın içinde oynar.
 - **Ton:** Şarkıya, gitarına ve amfine göre başlangıç ayarı.
+- **Temeller:** Manyetikler, volume ve tone düğmeleri, çalışan bir metronom ve temel teknikler; basit anlatım ve çizimlerle. Yapay zekâ gerekmez.
 - **Teori:** Etkileşimli dersler. Yapay zekâ gerekmez.
+- **Dil:** Türkçe ve İngilizce. İlk açılışta tarayıcının dili kullanılır, Ayarlar'dan değişir. Yapay zekâ da seçtiğin dilde yazar.
 
 ## Kurulum
 
