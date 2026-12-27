@@ -111,4 +111,4 @@ The Python code is in `coach/`, the interface in `web/`, and the AI connection i
 
 ## License
 
-[MIT](LICENSE). Tab playback uses the [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) sound pack by S. Christian Collins, under [its own license](web/soundfont/LICENSE.txt).
+[PolyForm Noncommercial 1.0.0](LICENSE): free to use, change and share for any noncommercial purpose; commercial use is not allowed. Tab playback uses the [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) sound pack by S. Christian Collins, under [its own license](web/soundfont/LICENSE.txt).

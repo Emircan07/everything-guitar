@@ -113,4 +113,4 @@ Python kodu `coach/`, arayüz `web/`, yapay zekâ bağlantısı `coach/ai.py` i�
 
 ## Lisans
 
-[MIT](LICENSE). Tab sesleri S. Christian Collins'in [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) ses paketiyle çalar; paketin [kendi lisansı](web/soundfont/LICENSE.txt) vardır.
+[PolyForm Noncommercial 1.0.0](LICENSE): ticari olmayan her amaçla kullanabilir, değiştirebilir ve paylaşabilirsin; ticari kullanım yasak. Tab sesleri S. Christian Collins'in [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) ses paketiyle çalar; paketin [kendi lisansı](web/soundfont/LICENSE.txt) vardır.
