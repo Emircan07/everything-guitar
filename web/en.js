@@ -359,10 +359,11 @@ const EN = {
   'Kamerayı başka bir program kullanıyor. Onu kapatıp yeniden dene ya da yalnızca sesle kaydet.': 'Another program is using the camera. Close it and try again, or record sound only.',
   'Kamera açılamadı, yalnızca ses kaydedilir: {0}': 'Could not open the camera, only sound will be recorded: {0}',
   'Adsız giriş': 'Unnamed input',
-  'Amfi bağlı değil. Amfiyi açıp USB ile bağla, görününce kendiliğinden seçilir. Mikrofon kullanılmıyor.': 'No amp connected. Turn it on and plug in the USB cable; it is selected as soon as it appears. The microphone is not used.',
+  'Giriş seç': 'Choose an input',
+  'Kaydedilecek girişi yukarıdan seç. Blackstar amfiyi USB ile bağlarsan kendiliğinden seçilir.': 'Choose the input to record from above. A Blackstar amp connected by USB is selected automatically.',
   'Amfi bağlı. Kayıt doğrudan amfinin ses kartından alınır.': "Amp connected. Recording comes straight from the amp's sound card.",
   'Amfi bağlı.': 'Amp connected.',
-  'Amfi değil, seçtiğin giriş kaydedilecek. Kulaklık takmazsan tab sesi de kayda karışır.': 'The input you chose will be recorded, not the amp. Without headphones the tab sound ends up in the recording too.',
+  'Seçtiğin giriş kaydedilecek. Mikrofonsa kulaklık tak, yoksa tab sesi de kayda karışır.': 'The input you chose will be recorded. If it is a microphone, wear headphones, otherwise the tab sound gets into the recording.',
   'Ses girişi izni verilmedi. Tarayıcı amfi için de mikrofon izni ister; adres çubuğundan izin ver ve kaydı yeniden aç.': 'Audio permission was denied. The browser needs microphone permission even for an amp; allow it from the address bar and open recording again.',
   'Ses girişi açılamadı. Başka bir program kullanıyor olabilir: {0}': 'Could not open the audio input. Another program may be using it: {0}',
   'Ses girişi açılamadı: {0}': 'Could not open the audio input: {0}',
@@ -629,7 +630,6 @@ const EN = {
   'Manyetikler': 'Pickups',
   'Kamera': 'Camera',
   'Tab sesi ': 'Tab sound ',
-  'Amfi bekleniyor': 'Waiting for the amp',
 
   /* Teori: etkileşimli araçlar ve sorular */
   'Ses ve 12 nota': 'Sound and the 12 notes',

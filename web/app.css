@@ -153,6 +153,8 @@ audio { display: block; width: 100% }
 .card-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; padding: .25rem 1rem 1rem }
 .more > summary, #ways summary { padding: .625rem 0; cursor: pointer; color: var(--muted); font-weight: 600 }
 .more > summary:hover { color: var(--text) }
+.record-choices > .input-field { max-width: 30rem; margin-top: .75rem }
+.input-field.waiting select { border-color: var(--now); outline: 1px solid var(--now) }
 .boxed { margin: .75rem 0 1rem; border: 1px solid var(--field); border-radius: var(--round); background: var(--surface) }
 .boxed > summary { display: flex; align-items: center; min-height: 3rem; padding: .625rem 1rem; color: var(--text); font-size: 1.0625rem; list-style: none }
 .boxed > summary::-webkit-details-marker { display: none }

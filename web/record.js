@@ -27,6 +27,7 @@ function openRecorder(tabFile, again, test) {
   const remember = change => localStorage.setItem('kayit', JSON.stringify(Object.assign(settings, change)));
 
   const input = el('select', {});
+  const inputField = el('label', { class: 'input-field' }, 'Ses girişi', input);
   const track = el('select', {});
   const part = el('select', {});
   const first = el('input', { type: 'number', min: 1, value: 1 });
@@ -60,6 +61,12 @@ function openRecorder(tabFile, again, test) {
   const counter = el('div', { class: 'counter', 'aria-hidden': 'true', hidden: '' });
   const stage = el('div', { class: 'stage' }, el('div', { class: 'stage-head' }, section, chord, tempo, left), counter, paper, neckBox);
   const actions = el('div', { class: 'actions' }, go, hear);
+  const soundFields = el('div', { class: 'fields' }, inputField,
+    el('label', { hidden: test && '' }, 'Gitar kanalı', track),
+    el('div', { class: 'pair', hidden: test && '' }, el('label', {}, 'İlk ölçü', first), el('label', {}, 'Son ölçü', last)),
+    el('label', {}, el('span', {}, 'Tab sesi ', volumeText), volume),
+    el('label', {}, 'Tab nereden çalsın', output), cameraChoice);
+  const soundSettings = el('details', { class: 'more boxed' }, el('summary', {}, 'Ses, kanal ve ölçü ayarları'), soundFields);
   const choices = el('fieldset', { class: 'record-choices' },
     el('div', { class: 'main-choices' },
       el('label', { hidden: test && '' }, 'Çalışacağın bölüm', part),
@@ -67,13 +74,7 @@ function openRecorder(tabFile, again, test) {
       el('label', { class: 'check', hidden: test && '' }, loop, 'Döngü'),
       el('label', { class: 'check' }, metronome, 'Metronom'),
       el('label', { class: 'check' }, film, 'Ellerimi de çek')),
-    el('details', { class: 'more boxed' }, el('summary', {}, 'Ses, kanal ve ölçü ayarları'),
-      el('div', { class: 'fields' },
-        el('label', {}, 'Ses girişi', input),
-        el('label', { hidden: test && '' }, 'Gitar kanalı', track),
-        el('div', { class: 'pair', hidden: test && '' }, el('label', {}, 'İlk ölçü', first), el('label', {}, 'Son ölçü', last)),
-        el('label', {}, el('span', {}, 'Tab sesi ', volumeText), volume),
-        el('label', {}, 'Tab nereden çalsın', output), cameraChoice)));
+    soundSettings);
 
   $('#analysis').replaceChildren(...[
     test ? el('a', { class: 'back', href: '#program/yeni' }, '← Teste dön') : back('Vazgeç'),
@@ -207,7 +208,13 @@ function openRecorder(tabFile, again, test) {
   const listInputs = async () => (await navigator.mediaDevices.enumerateDevices())
     .filter(d => d.kind === 'audioinput' && !['default', 'communications'].includes(d.deviceId));
 
-  // Amfi yoksa mikrofona kendiliğinden geçilmez; başka giriş ancak elle seçilir.
+  // Amfi varsa giriş seçimi ayarların içinde durur; yoksa sayfada açıkça görünür.
+  function placeInput(amp) {
+    if (amp && inputField.parentElement !== soundFields) soundFields.prepend(inputField);
+    if (!amp && inputField.parentElement !== choices) soundSettings.before(inputField);
+  }
+
+  // Amfi yoksa mikrofona kendiliğinden geçilmez; başka giriş ancak elle seçilir, sonra hatırlanır.
   async function connect() {
     try {
       let inputs = await listInputs();
@@ -218,22 +225,27 @@ function openRecorder(tabFile, again, test) {
       }
       if (closed) return;
       const amp = inputs.find(d => AMP.test(d.label));
-      if (amp) picked = undefined; // amfi sökülünce eski mikrofon seçimine dönülmesin
-      const chosen = amp ?? inputs.find(d => d.deviceId === picked);
+      if (amp) { // amfi sökülünce eski mikrofon seçimine dönülmesin
+        picked = undefined;
+        remember({ input: undefined });
+      }
+      const chosen = amp ?? inputs.find(d => d.deviceId === picked) ?? inputs.find(d => d.label && d.label === settings.input);
+      placeInput(amp);
       input.replaceChildren(
-        ...(amp ? [] : [el('option', { value: '' }, 'Amfi bekleniyor')]),
+        ...(amp ? [] : [el('option', { value: '' }, 'Giriş seç')]),
         ...inputs.map(d => el('option', { value: d.deviceId }, d.label || 'Adsız giriş')));
       input.value = chosen?.deviceId ?? '';
+      inputField.classList.toggle('waiting', !chosen);
       if (!chosen) {
         stopInput();
         level.value = -60;
         levelText.textContent = '';
-        say('Amfi bağlı değil. Amfiyi açıp USB ile bağla, görününce kendiliğinden seçilir. Mikrofon kullanılmıyor.');
+        say('Kaydedilecek girişi yukarıdan seç. Blackstar amfiyi USB ile bağlarsan kendiliğinden seçilir.');
         return;
       }
       await listen(chosen.deviceId);
       say(amp ? 'Amfi bağlı. Kayıt doğrudan amfinin ses kartından alınır.'
-        : 'Amfi değil, seçtiğin giriş kaydedilecek. Kulaklık takmazsan tab sesi de kayda karışır.');
+        : 'Seçtiğin giriş kaydedilecek. Mikrofonsa kulaklık tak, yoksa tab sesi de kayda karışır.');
     } catch (error) {
       say(error.name === 'NotAllowedError' ? 'Ses girişi izni verilmedi. Tarayıcı amfi için de mikrofon izni ister; adres çubuğundan izin ver ve kaydı yeniden aç.'
         : t`Ses girişi açılamadı. Başka bir program kullanıyor olabilir: ${error.message}`, true);
@@ -242,11 +254,13 @@ function openRecorder(tabFile, again, test) {
 
   input.addEventListener('change', () => {
     picked = input.value;
+    remember({ input: picked ? input.selectedOptions[0].textContent : undefined });
+    inputField.classList.toggle('waiting', !picked);
     // Elle seçim, amfi bağlıyken de geçerlidir.
     if (!picked) connect();
     else {
       listen(picked).then(() => say(AMP.test(input.selectedOptions[0].textContent) ? 'Amfi bağlı.'
-        : 'Amfi değil, seçtiğin giriş kaydedilecek. Kulaklık takmazsan tab sesi de kayda karışır.'),
+        : 'Seçtiğin giriş kaydedilecek. Mikrofonsa kulaklık tak, yoksa tab sesi de kayda karışır.'),
       error => say(t`Ses girişi açılamadı: ${error.message}`, true));
     }
   });

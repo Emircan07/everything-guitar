@@ -53,7 +53,7 @@ Skip the first two lines if you already have Node.js 20 or newer and Python 3.11
 
 ## Choose your audio input
 
-A Blackstar ID:Core amp connected by USB is selected automatically. For any other amp, audio interface or microphone, open **Sound, track and bar settings** on the recording page and choose it under **Audio input**. Without a Blackstar, the app shows "No amp connected" until you choose. Wear headphones when you use a microphone, otherwise the tab's sound gets into the recording.
+A Blackstar ID:Core amp connected by USB is selected automatically. For any other amp, audio interface or microphone, choose it under **Audio input** on the recording page. The app remembers your choice. Wear headphones when you use a microphone, otherwise the tab's sound gets into the recording.
 
 ## Connect your AI
 

@@ -55,7 +55,7 @@ Node.js 20 ya da daha yenisi ve Python 3.11 zaten kuruluysa ilk iki satırı atl
 
 ## Ses girişini seç
 
-USB ile bağlı Blackstar ID:Core amfi kendiliğinden seçilir. Başka amfi, ses kartı ya da mikrofon için kayıt sayfasında **Ses, kanal ve ölçü ayarları**'nı aç ve **Ses girişi**'nden seç. Blackstar yoksa sen seçene kadar "Amfi bağlı değil" yazar. Mikrofonla kaydederken kulaklık tak, yoksa tab sesi de kayda karışır.
+USB ile bağlı Blackstar ID:Core amfi kendiliğinden seçilir. Başka amfi, ses kartı ya da mikrofonu kayıt sayfasındaki **Ses girişi** listesinden seç; seçimin hatırlanır. Mikrofonla kaydederken kulaklık tak, yoksa tab sesi de kayda karışır.
 
 ## Yapay zekânı bağla
 
