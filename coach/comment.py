@@ -118,7 +118,42 @@ Karede gitar çalan biri görünmüyorsa hands ve observations boş kalsın. Sö
 """
 
 
+def _error_bars(record: dict) -> dict[str, set[int]]:
+    """Her sorun türü için, ölçümün gerçekten hata bulduğu ölçüler."""
+    results, timing = record["results"], record.get("timing") or {}
+    spans = [(d["first"], d["last"]) for d in record.get("drift") or []]
+    spans += [(t["bar"], t["bar"]) for kind in ("notes", "tempo", "pauses") for t in timing.get(kind, [])]
+    return {
+        "notes": {r["expected"]["bar"] for r in results if r["status"] in ("wrong", "missing")},
+        "palm": {results[i]["expected"]["bar"] for i in record.get("not_muted") or []},
+        "tempo": {bar for first, last in spans for bar in range(first, last + 1)},
+    }
+
+
+def _proven(comment: dict, record: dict, frames: list[str]) -> dict:
+    """Yapay zekâ uydurabilir: ölçümde karşılığı olmayan sorun atılır, olan hatanın bulunduğu ölçülere daraltılır."""
+    measured, problems = _error_bars(record), []
+    for problem in comment["problems"]:
+        first, last = sorted((problem["first"], problem["last"]))
+        bars = [bar for bar in measured[problem["kind"]] if first <= bar <= last]
+        if bars:
+            problems.append(problem | {"first": min(bars), "last": max(bars)})
+    # Gönderilenden çok karede görülen şey görülmemiştir; videoda gösterilecek an da bakılan bir kare olmalı.
+    times = [float(name[5:-4]) for name in frames]
+    hands = [hand | {"time": min(times, key=lambda time: abs(time - hand["time"]))}
+             for hand in comment["hands"] if 0 < hand["frames"] <= len(times)]
+    return comment | {"problems": problems, "hands": hands, "observations": comment["observations"] if times else []}
+
+
+def _voted(record: dict) -> dict:
+    """Çalanın "hata değil" dediği nota doğru sayılır."""
+    return record | {"results": [r | {"status": "correct"} if record["votes"].get(str(i)) is False else r
+                                 for i, r in enumerate(record["results"])]}
+
+
 def comment_on(record: dict, video: Path) -> dict:
+    record = _voted(record)
     with tempfile.TemporaryDirectory() as folder:
         frames = _frames(video, record["results"], Path(folder))
-        return ask(_prompt(record, frames), SCHEMA, [Path(folder) / name for name in frames])
+        answer = ask(_prompt(record, frames), SCHEMA, [Path(folder) / name for name in frames])
+    return _proven(answer, record, frames)

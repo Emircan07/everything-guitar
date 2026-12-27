@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from coach import ai, server
+from coach.comment import _proven
 from coach.detect import run_ffmpeg
 
 COMMENT = {"strengths": [], "problems": [], "hands": [], "observations": [], "unsure": "x", "next_recording": ""}
@@ -64,3 +65,36 @@ def test_failure_is_explained_and_keeps_analysis(client, monkeypatch, stdout):
     answer = client.post(f"/api/analyses/{ID}/comment")
     assert answer.status_code == 422 and "Claude" in answer.json()["detail"]
     assert "comment" not in client.get(f"/api/analyses/{ID}").json()
+
+
+def problem(kind, first, last):
+    return {"kind": kind, "title": "x", "first": first, "last": last, "what": "x", "fix": "x", "practice": "x"}
+
+
+def hand(time, frames):
+    return {"part": "Pena eli", "time": time, "frames": frames, "seen": "x", "certain": True, "effect": "x", "fix": "x"}
+
+
+def test_claims_without_a_measurement_are_dropped(client, monkeypatch):
+    answer = COMMENT | {"problems": [problem("notes", 1, 4), problem("notes", 5, 6), problem("tempo", 2, 2), problem("palm", 3, 1)],
+                        "hands": [hand(1.4, 2), hand(1, 9)]}
+    fake_claude(monkeypatch, json.dumps({"structured_output": answer}))
+    saved = client.post(f"/api/analyses/{ID}/comment").json()
+    assert saved["problems"] == [problem("notes", 2, 2), problem("palm", 2, 2)]
+    assert saved["hands"] == [hand(1.5, 2)]
+
+
+def test_note_the_player_defended_is_not_criticised(client, monkeypatch):
+    client.put(f"/api/analyses/{ID}/votes", json={"1": False, "2": False})
+    calls = fake_claude(monkeypatch, json.dumps({"structured_output": COMMENT | {"problems": [problem("notes", 2, 2)]}}))
+    assert client.post(f"/api/analyses/{ID}/comment").json()["problems"] == []
+    assert "||wrong|" not in calls[0][0] and "||missing|" not in calls[0][0]
+
+
+def test_tempo_claim_needs_a_measured_slip():
+    record = {"results": [], "drift": [{"first": 3, "last": 5, "change_ms": 400}],
+              "timing": {"notes": [], "tempo": [], "pauses": [{"bar": 9, "time": 1, "extra_ms": 500}]}}
+    kept = _proven(COMMENT | {"problems": [problem("tempo", 4, 7), problem("tempo", 7, 8), problem("tempo", 9, 9)],
+                              "hands": [hand(1, 1)], "observations": ["x"]}, record, [])
+    assert [(p["first"], p["last"]) for p in kept["problems"]] == [(4, 5), (9, 9)]
+    assert kept["hands"] == kept["observations"] == []  # kare gönderilmediyse el görülemez
