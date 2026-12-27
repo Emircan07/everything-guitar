@@ -4,7 +4,7 @@
 
 [English](README.md) | **Türkçe**
 
-![Sonuç sayfası: notaların %97'si doğru, kart palm mute'un eksik olduğu yeri tab üzerinde gösteriyor](docs/images/result.png)
+![Sonuç sayfası: notaların %95'i doğru, kart palm mute'un eksik olduğu yeri tab üzerinde gösteriyor](docs/images/result.png)
 
 ## Ne yapar
 

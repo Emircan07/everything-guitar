@@ -4,7 +4,7 @@ A local guitar app that listens to you play, compares it with the tab, shows you
 
 **English** | [Türkçe](README.tr.md)
 
-![Result page: 97% of the notes are correct, and a card shows on the tab where the palm mute is missing](docs/images/result.png)
+![Result page: 95% of the notes are correct, and a card shows on the tab where the palm mute is missing](docs/images/result.png)
 
 ## What it does
 
