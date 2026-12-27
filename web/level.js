@@ -30,10 +30,11 @@ planForm.addEventListener('input', () => {
   localStorage.setItem('hedef', JSON.stringify({ ...Object.fromEntries(new FormData(planForm)), techniques: new FormData(planForm).getAll('techniques') }));
 });
 
+const playPiece = piece => openRecorder(new File([piece.tab], t`Seviye testi, ${piece.title}.alphatex`), { track: 0, first: 1, last: piece.bpms.length * 3 - 1 }, piece);
+
 function pieceRow(piece, fresh, next) {
   const { result, skipped, bpms } = piece;
   const stopped = result?.steps.find(s => s.state !== 'geçti');
-  const play = () => openRecorder(new File([piece.tab], t`Seviye testi, ${piece.title}.alphatex`), { track: 0, first: 1, last: bpms.length * 3 - 1 }, piece);
   const skip = async () => {
     try {
       drawLevel(await sendJson(`level/${piece.id}/skip`, 'PUT', !skipped));
@@ -50,7 +51,7 @@ function pieceRow(piece, fresh, next) {
       result.palm_measured === false ? ' Palm mute bu kayıtta ölçülemedi.' : '', ' '].map(part => t(part)).join(''),
     result ? el('a', { href: `#calisim/${result.record}` }, 'Hatalarını gör') : undefined) : undefined,
     el('div', { class: 'actions' },
-      el('button', { type: 'button', class: next ? 'primary' : '', onclick: play }, result ? 'Tekrar çal' : 'Çal'),
+      el('button', { type: 'button', class: next ? 'primary' : '', onclick: () => playPiece(piece) }, result ? 'Tekrar çal' : 'Çal'),
       result ? undefined : el('button', { type: 'button', 'aria-pressed': String(skipped), onclick: skip }, 'Çalamıyorum')));
   return row;
 }

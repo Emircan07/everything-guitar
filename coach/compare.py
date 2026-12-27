@@ -43,6 +43,7 @@ class Expected:
     string: int | None = None
     fret: int | None = None
     palm_mute: bool = False
+    legato: bool = False  # hammer-on ya da pull-off ile gelen nota
 
 
 @dataclass

@@ -20,6 +20,7 @@ from coach.comment import comment_on
 from coach.compare import AlignmentError
 from coach.level import PIECES, level_of
 from coach.plan import make_plan
+from coach.skills import proof_of, scores
 from coach.tone import suggest_tone
 
 WEB = Path(__file__).parent.parent / "web"
@@ -106,6 +107,7 @@ def list_analyses():
 @app.delete("/api/analyses")
 def clear_analyses(keep: Annotated[int, Query(ge=0)]):
     """En yeni keep kayıt kalır. Seviye testi kayıtları silinmez, seviye onlardan bulunur."""
+    proofs()  # puan kayıtlar silinince de kalsın
     songs = [r for r in load_all("trials/*/results.json") if not r.get("test")]
     for record in songs[keep:]:
         shutil.rmtree(DATA / "trials" / record["id"])
@@ -128,6 +130,7 @@ def put_votes(record: RecordId, votes: dict[int, bool]):
     analysis = get_analysis(record)
     analysis["votes"] = votes
     save(DATA / "trials" / record / "results.json", analysis)
+    (DATA / "skills" / f"{record}.json").unlink(missing_ok=True)  # puan yeni oylarla baştan hesaplanır
     return votes
 
 
@@ -209,9 +212,28 @@ def list_tones():
     return load_all("tones/*.json")
 
 
-def level() -> dict:
+def skipped_pieces() -> dict:
     path = DATA / "skipped.json"
-    return level_of(load_all("trials/*/results.json"), load(path) if path.is_file() else {})
+    return load(path) if path.is_file() else {}
+
+
+def level() -> dict:
+    return level_of(load_all("trials/*/results.json"), skipped_pieces())
+
+
+def proofs() -> list[dict]:
+    """Şarkı kayıtlarının puana giren özeti; eksik olan kayıttan çıkarılır. Kaydı silinenlerinki durur."""
+    (DATA / "skills").mkdir(parents=True, exist_ok=True)
+    for path in DATA.glob("trials/*/results.json"):
+        kept = DATA / "skills" / f"{path.parent.name}.json"
+        if not kept.is_file() and not (record := load(path)).get("test"):
+            save(kept, proof_of(record))
+    return load_all("skills/*.json")
+
+
+@app.get("/api/skills")
+def get_skills():
+    return scores([r for r in load_all("trials/*/results.json") if r.get("test")], proofs(), skipped_pieces())
 
 
 @app.get("/api/level")
@@ -222,13 +244,12 @@ def get_level():
 @app.put("/api/level/{piece}/skip")
 def skip_piece(piece: Piece, skip: Annotated[bool, Body()]):
     """Gitarist parçayı çalamadığını söyledi ya da bundan vazgeçti."""
-    path = DATA / "skipped.json"
-    skipped = load(path) if path.is_file() else {}
+    skipped = skipped_pieces()
     skipped.pop(piece, None)
     if skip:
         skipped[piece] = datetime.now().isoformat(timespec="seconds")
     DATA.mkdir(parents=True, exist_ok=True)
-    save(path, skipped)
+    save(DATA / "skipped.json", skipped)
     return level()
 
 

@@ -10,6 +10,7 @@
 
 - **Çal:** Guitar Pro tabını seç, tab akarken ses kartından, USB'li amfiden ya da mikrofondan kaydet. **Backing track** açıkken seçtiğin gitar susar; tabdaki davul, bas ve öteki gitarlar sana eşlik eder. Hazır video da yükleyebilirsin. Yanlış ve eksik notalar, tempo kaymaları ve palm mute hataları tab üzerinde görünür.
 - **Program:** Hedefini seç, altı parçalık seviye testini çal. Sonucuna göre gün gün program hazırlanır; egzersizler YouTube derslerinden gelir ve uygulamanın içinde oynar.
+- **Puan:** Temiz çaldığın en yüksek hıza göre her beceriye puan ve Bronz'dan Usta'ya rank. Her beceri, rank'ından beklenene göre 10 üzerinden not alır; seni hangisinin aşağı çektiğini görürsün. Yeni öğrendiğin şarkıdaki hatalar puanını düşürmez.
 - **Ton:** Şarkıya, gitarına ve amfine göre başlangıç ayarı.
 - **Temeller:** Manyetikler, volume ve tone düğmeleri, çalışan bir metronom ve temel teknikler; basit anlatım ve çizimlerle. Yapay zekâ gerekmez.
 - **Teori:** Etkileşimli dersler. Yapay zekâ gerekmez.
@@ -94,6 +95,7 @@ Yapay zekâ bağlamadan kayıt, ölçüm, seviye testi ve teori çalışır.
 
 - Bend'in tam sese ulaşması, vibrato ve tını ölçülmez.
 - Kayıtta yalnızca gitar duyulmalı; arkada şarkı çalarsa ölçüm yanılır.
+- Puan basamakları ve rank'lar uygulamanın kendi ölçeğidir, başka gitaristlerle karşılaştırma değildir. Penanın yönü sesten anlaşılmaz.
 - Seviye testinin geçme sınırları yapay gitar sesiyle ayarlandı. Yanlış işaretlenen notaya "hata değil" diyebilirsin.
 
 ## Görüş bildir

@@ -43,19 +43,25 @@ def tab(piece: dict) -> str:
     return f'\\title "Seviye testi, {piece["title"]}" \\instrument 27 . ' + " | :1 r | ".join(steps)
 
 
-def step_result(piece: str, index: int, record: dict) -> dict:
-    """Bir basamak: geçti ya da neden geçmedi."""
-    bars = range(3 * index + 1, 3 * index + 3)
-    beats = []  # (tab'daki an, duyulan an, doğru mu); kulağın akorda tek teli kaçırması hata sayılmasın diye vuruş vuruş
-    inside = [(i, r) for i, r in enumerate(record["results"]) if r["expected"]["bar"] in bars]
+def beats_of(inside: list[tuple[int, dict]], votes: dict) -> list[tuple]:
+    """(tab'daki an, duyulan an, doğru mu); kulağın akorda tek teli kaçırması hata sayılmasın diye vuruş vuruş."""
+    beats = []
     for start, group in groupby(sorted(inside, key=lambda x: x[1]["expected"]["start"]), key=lambda x: x[1]["expected"]["start"]):
-        notes = [("correct" if record["votes"].get(str(i)) is False else r["status"], r) for i, r in group]
+        notes = [("correct" if votes.get(str(i)) is False else r["status"], r) for i, r in group]
         right = [r["time"] for status, r in notes if status == "correct"]
         if 2 * len(right) >= len(notes):
             beats.append((start, min(right), True))
         elif len(right) or not any(r["played_midi"] is not None and status == "unsure" for status, r in notes):
             beats.append((start, None, False))
         # Kalanlarda ses duyuldu ama hangi ses olduğu belli değil; sayılmaz.
+    return beats
+
+
+def step_result(piece: str, index: int, record: dict) -> dict:
+    """Bir basamak: geçti ya da neden geçmedi."""
+    bars = range(3 * index + 1, 3 * index + 3)
+    inside = [(i, r) for i, r in enumerate(record["results"]) if r["expected"]["bar"] in bars]
+    beats = beats_of(inside, record["votes"])
     right = [(start, time) for start, time, good in beats if good]
     result = {"bpm": PIECES[piece]["bpms"][index], "percent": round(100 * len(right) / len(beats)) if beats else 0}
     if len(right) < 4:

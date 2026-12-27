@@ -93,7 +93,7 @@ function readNotes(score, trackIndex, from, to) {
         const item = {
           bar: index + 1, start, duration: end - start, midi: note.realValue,
           string: staff.tuning.length - note.string + 1, fret: note.fret, bend: note.hasBend,
-          palm_mute: note.isPalmMute,
+          palm_mute: note.isPalmMute, legato: note.isHammerPullDestination,
         };
         notes.push(item);
         lastOnString.set(note.string, item);
