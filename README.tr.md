@@ -8,7 +8,7 @@
 
 ## Ne yapar
 
-- **Çal:** Guitar Pro tabını seç, tab akarken amfiden ya da mikrofondan kaydet. Hazır video da yükleyebilirsin. Yanlış ve eksik notalar, tempo kaymaları ve palm mute hataları tab üzerinde görünür.
+- **Çal:** Guitar Pro tabını seç, tab akarken ses kartından, USB'li amfiden ya da mikrofondan kaydet. Hazır video da yükleyebilirsin. Yanlış ve eksik notalar, tempo kaymaları ve palm mute hataları tab üzerinde görünür.
 - **Program:** Hedefini seç, altı parçalık seviye testini çal. Sonucuna göre gün gün program hazırlanır; egzersizler YouTube derslerinden gelir ve uygulamanın içinde oynar.
 - **Ton:** Şarkıya, gitarına ve amfine göre başlangıç ayarı.
 - **Temeller:** Manyetikler, volume ve tone düğmeleri, çalışan bir metronom ve temel teknikler; basit anlatım ve çizimlerle. Yapay zekâ gerekmez.
@@ -54,7 +54,15 @@ Node.js 20 ya da daha yenisi ve Python 3.11 zaten kuruluysa ilk iki satırı atl
 
 ## Ses girişini seç
 
-USB ile bağlı Blackstar ID:Core amfi kendiliğinden seçilir. Başka amfi, ses kartı ya da mikrofonu kayıt sayfasındaki **Ses girişi** listesinden seç; seçimin hatırlanır. Mikrofonla kaydederken kulaklık tak, yoksa tab sesi de kayda karışır.
+Bilgisayarının gördüğü her giriş kullanılabilir, belli bir marka ya da model gerekmez. Kayıt sayfasındaki **Ses girişi** listesinden seç; seçimin hatırlanır.
+
+| Giriş | Nasıl bağlanır | Dikkat |
+|---|---|---|
+| Ses kartı | Gitarı kartın enstrüman (Hi-Z / Inst) girişine tak | Kazancı en sert vuruşunda bile ses bozulmayacak kadar aç. Kendini duymak için kartın direct monitor özelliğini kullan |
+| USB'den ses veren amfi | Amfiyi USB kablosuyla bilgisayara bağla | Tab sesi amfiden geliyorsa **Tab nereden çalsın** listesinden başka bir çıkış seç |
+| Mikrofon | Amfinin hoparlörüne ya da akustik gitara yakın koy; dizüstünün kendi mikrofonu da olur | Kulaklık tak, yoksa tab sesi de kayda karışır. Sessiz bir odada kaydet |
+
+Ses kartı ve USB'li amfi mikrofondan daha temiz ses verir, ölçüm de daha güvenilir olur. Şimdiye kadarki denemelerin çoğu USB'li bir amfiyle yapıldı; sende bir sorun çıkarsa [bildir](https://github.com/Emircan07/riffcoach/issues/new/choose).
 
 ## Yapay zekânı bağla
 

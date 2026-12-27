@@ -21,5 +21,5 @@ body:
   - type: input
     id: sistem
     attributes:
-      label: İşletim sistemi, tarayıcı, amfi ya da mikrofon / Operating system, browser, amp or microphone
-      placeholder: Windows 11, Chrome, USB
+      label: İşletim sistemi, tarayıcı, ses girişi (ses kartı, amfi, mikrofon) / Operating system, browser, audio input (interface, amp, microphone)
+      placeholder: Windows 11, Chrome, Focusrite Scarlett Solo

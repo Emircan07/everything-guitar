@@ -27,7 +27,7 @@ def extract_audio(video: Path, wav: Path) -> None:
         raise ValueError(f"Video bulunamadı: {video}")
     done = run_ffmpeg("-i", video, "-vn", "-ac", "1", "-ar", "22050", "-c:a", "pcm_f32le", wav)
     if done.returncode == 0:
-        # Amfinin USB sesi kısık gelebiliyor; kısık seste nota tespiti değişiyor.
+        # Ses kartı, amfi ya da mikrofon kısık gelebiliyor; kısık seste nota tespiti değişiyor.
         audio, rate = soundfile.read(wav, dtype="float32")
         peak = float(np.abs(audio).max(initial=0))
         if peak:

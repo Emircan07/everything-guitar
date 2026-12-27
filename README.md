@@ -8,7 +8,7 @@ A local guitar app that listens to you play, compares it with the tab, shows you
 
 ## What it does
 
-- **Play:** Choose a Guitar Pro tab and record from your amp or microphone while the tab scrolls. You can also upload a video you already have. Wrong and missed notes, timing drift and palm mute mistakes are shown on the tab.
+- **Play:** Choose a Guitar Pro tab and record through an audio interface, a USB amp or a microphone while the tab scrolls. You can also upload a video you already have. Wrong and missed notes, timing drift and palm mute mistakes are shown on the tab.
 - **Plan:** Pick a goal and play the six-part level test. The app builds a day-by-day plan from your result; the exercises come from YouTube lessons and play inside the app.
 - **Tone:** Starting settings for your song, your guitar and your amp.
 - **Basics:** Pickups, volume and tone knobs, a working metronome and basic techniques, with simple explanations and drawings. No AI needed.
@@ -52,7 +52,15 @@ Skip the first two lines if you already have Node.js 20 or newer and Python 3.11
 
 ## Choose your audio input
 
-A Blackstar ID:Core amp connected by USB is selected automatically. For any other amp, audio interface or microphone, choose it under **Audio input** on the recording page. The app remembers your choice. Wear headphones when you use a microphone, otherwise the tab's sound gets into the recording.
+Any input your computer sees works; no particular brand or model is needed. Choose it under **Audio input** on the recording page. The app remembers your choice.
+
+| Input | How to connect | Keep in mind |
+|---|---|---|
+| Audio interface | Plug the guitar into the interface's instrument (Hi-Z / Inst) input | Set the gain so the level does not clip on your hardest strokes. Use the interface's direct monitoring to hear yourself |
+| Amp with USB audio | Connect the amp to the computer with a USB cable | If the tab plays through the amp, choose another output under **Play the tab through** |
+| Microphone | Put it close to the amp's speaker or the acoustic guitar; a laptop's built-in microphone also works | Wear headphones, otherwise the tab's sound gets into the recording. Record in a quiet room |
+
+An audio interface or USB amp gives a cleaner signal than a microphone, so the measurement is more reliable. Most testing so far was done with a USB amp; if something goes wrong with your setup, [open an issue](https://github.com/Emircan07/riffcoach/issues/new/choose).
 
 ## Connect your AI
 
