@@ -11,7 +11,7 @@ def test_detects_a4(tmp_path):
     t = np.arange(rate) / rate
     tone = 0.5 * np.sin(2 * np.pi * 440 * t) * np.exp(-2 * t)
     soundfile.write(tmp_path / "a.wav", np.concatenate([np.zeros(rate), tone, np.zeros(rate)]), rate)
-    best = max(detect_notes(tmp_path / "a.wav"), key=lambda p: p.confidence)
+    best = max(detect_notes(tmp_path / "a.wav")[0], key=lambda p: p.confidence)
     assert best.midi == 69
     assert best.start == pytest.approx(1.0, abs=0.1)
 
@@ -43,7 +43,7 @@ def test_detects_short_fast_notes(tmp_path):
     notes = [0.4 * sum(np.sin(2 * np.pi * 440 * 2 ** ((m - 69) / 12) * k * t) / k for k in (1, 2, 3))
              * np.exp(-6 * t) * np.minimum(1, (step - t) / 0.005) for m in pitches]
     soundfile.write(tmp_path / "a.wav", np.concatenate([np.zeros(rate), *notes, np.zeros(rate)]), rate)
-    found = detect_notes(tmp_path / "a.wav")
+    found, _ = detect_notes(tmp_path / "a.wav")
     missed = [i for i, m in enumerate(pitches)
               if not any(p.midi == m and abs(p.start - 1 - i * step) < 0.05 for p in found)]
     assert missed == []

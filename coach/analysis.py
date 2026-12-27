@@ -7,7 +7,7 @@ from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
-from coach.compare import AlignmentError, Expected, Played, compare
+from coach.compare import AlignmentError, Expected, Played, Result, compare, recheck
 from coach.detect import detect_notes, extract_audio, has_video, run_ffmpeg
 from coach.locate import MIN_SCORE, locate
 from coach.palm import not_muted
@@ -47,6 +47,12 @@ def find_part(tab: Path, played: list[Played]) -> tuple[int, int, int, list[Play
     return -track, place.first, place.last, near, bool(place.score >= MIN_SCORE)
 
 
+def drop_unplayed(results: list[Result]) -> list[Result]:
+    """Çalan durduktan sonraki notalar; hata da değil, belirsiz de."""
+    played = max((i + 1 for i, r in enumerate(results) if r.status != "unsure" or r.played_midi is not None), default=0)
+    return results[:played] or results
+
+
 def analyze(video: Path, tab: Path, track: int | None, first: int | None, last: int | None, title: str,
             data: Path = DATA, tempo: float | None = None, test: str | None = None) -> str:
     """Kaydın kimliğini döndürür; sonuç data/trials/<kimlik> altındadır. track None ise yer kendiliğinden bulunur."""
@@ -59,11 +65,17 @@ def analyze(video: Path, tab: Path, track: int | None, first: int | None, last: 
     out.mkdir(parents=True)
     try:
         extract_audio(video, out / "audio.wav")
-        played = detect_notes(out / "audio.wav")
+        played, scores = detect_notes(out / "audio.wav")
+        onsets = find_onsets(out / "audio.wav")
         if automatic:
             track, first, last, played, certain = find_part(tab, played)
             part = read_tab(tab, track, first, last)
         results, shift = compare([Expected(**note) for note in part["notes"]], played, tempo)
+        results = recheck(results, *scores, onsets, shift)
+        # Seviye testinde çalınmayan basamağın görülmesi gerekir.
+        heard = results if test else drop_unplayed(results)
+        if len(heard) < len(results):
+            results, last = heard, max(r.expected.bar for r in heard)
         filmed = has_video(video)
         # Telefon videosu (HEVC) tarayıcıda açılmayabilir; H.264 kopya hazırlanır. Amfi kaydında görüntü yok.
         picture = ("-vf", "scale=-2:'min(720,ih)'", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p")
@@ -79,7 +91,7 @@ def analyze(video: Path, tab: Path, track: int | None, first: int | None, last: 
             "results": [asdict(r) for r in results],
             "speed": tempo, "drift": drift(results, tempo) if tempo else None,
             "not_muted": not_muted(results, out / "audio.wav"), "sections": part["sections"],
-            "timing": measure(results, find_onsets(out / "audio.wav")),
+            "timing": measure(results, onsets),
         }
         if test:
             record["test"] = test

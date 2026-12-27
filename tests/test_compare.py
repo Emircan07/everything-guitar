@@ -3,7 +3,7 @@ import random
 import numpy as np
 import pytest
 
-from coach.compare import AlignmentError, Expected, Played, _classify, _stretch, _unrush, compare
+from coach.compare import AlignmentError, Expected, Played, _classify, _stretch, _unrush, Result, compare, recheck
 
 SCALE = [57, 60, 62, 64, 67, 69, 72, 74]
 MELODY = [SCALE[i] for i in (0, 2, 4, 1, 3, 5, 7, 6, 4, 2, 0, 3, 1, 5, 6, 2,
@@ -276,3 +276,39 @@ def test_rushing_then_waiting_does_not_shift_notes():
     assert chord(slipped).status != "correct"
     fixed = chord(_stretch(riff, heard, slipped, 0))
     assert (fixed.status, fixed.time) == ("correct", 1.68)
+
+
+def recheck_one(status, onsets, sounds=None, attacks=(), played=None):
+    """20 notalık çalışın 10. notası; ötekiler doğru. onsets: {ses: vuruş puanı}"""
+    times = np.arange(0, 11, 0.0116)
+    onset, sound = np.full((2, len(times), 88), 0.1)
+    results = []
+    for i in range(20):
+        note = Expected(i // 4 + 1, i * 0.5, 0.5, 52)
+        heard = i != 10
+        results.append(Result(note, "correct" if heard else status, i * 0.5, 52 if heard else played))
+        for midi, score in ({52: 0.6} if heard else onsets).items():
+            onset[np.abs(times - i * 0.5).argmin(), midi - 21] = score
+        for midi, score in ({52: 0.5} if heard else sounds or {}).items():
+            sound[np.abs(times - i * 0.5).argmin(), midi - 21] = score
+    checked = recheck(results, times, onset, sound, np.array(attacks), 0)
+    assert [r.status for i, r in enumerate(checked) if i != 10] == ["correct"] * 19
+    return checked[10].status, checked[10].played_midi
+
+
+def test_second_listen_settles_doubtful_notes():
+    assert recheck_one("unsure", {52: 0.55}) == ("correct", 52)
+    assert recheck_one("unsure", {54: 0.6}, attacks=[5.0]) == ("wrong", 54)
+    assert recheck_one("unsure", {}) == ("missing", None)
+
+
+def test_second_listen_does_not_accuse_without_proof():
+    assert recheck_one("missing", {}, attacks=[5.02]) == ("unsure", None)  # vurulmuş, sesi anlaşılmıyor
+    assert recheck_one("unsure", {52: 0.42})[0] == "unsure"  # beklenen ses zayıf da olsa var
+    assert recheck_one("unsure", {}, {52: 0.4})[0] == "unsure"
+    assert recheck_one("unsure", {64: 0.6}, attacks=[5.0], played=64) == ("unsure", 64)  # oktavı tespit hatası
+
+
+def test_second_listen_needs_enough_right_notes():
+    few = [Result(Expected(1, i * 0.5, 0.5, 52), "unsure", i * 0.5, None) for i in range(20)]
+    assert recheck(few, np.arange(0, 11, 0.01), *np.zeros((2, 1100, 88)), np.array([]), 0) == few

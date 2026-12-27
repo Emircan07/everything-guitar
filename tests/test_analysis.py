@@ -8,6 +8,8 @@ import soundfile
 from fastapi.testclient import TestClient
 
 from coach import ai, server
+from coach.analysis import drop_unplayed
+from coach.compare import Expected, Result
 from coach.detect import run_ffmpeg
 
 TAB = r"\tempo 100 . :4 0.1 3.1 5.1 7.1 | 3.1 0.1 7.1 5.1 | 8.1 5.1 3.1 0.1"
@@ -157,3 +159,10 @@ def test_clearing_keeps_the_newest_and_level_tests(client, tmp_path):
     assert [r["id"] for r in client.delete("/api/analyses?keep=1").json()] == [songs[2], test]
     assert [r["id"] for r in client.delete("/api/analyses?keep=0").json()] == [test]
     assert unfinished.is_dir()
+
+
+def test_notes_after_stopping_are_not_counted():
+    note = lambda status, midi=None: Result(Expected(1, 0, 1, 60), status, 0, midi)
+    played = [note("correct", 60), note("unsure"), note("missing"), note("unsure", 64)]
+    assert drop_unplayed(played + [note("unsure")] * 5) == played
+    assert len(drop_unplayed([note("unsure")] * 3)) == 3  # hiç ses yoksa sonuç boş kalmasın

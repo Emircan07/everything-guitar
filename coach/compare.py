@@ -23,6 +23,15 @@ SQUEEZE_COST = 3  # iki vuruşu tab'ın yarısından yakın saymanın bedeli
 ON_TIME = 0.08  # saniye; esnek düzeltmede sesin vuruşa yakınlığı, WINDOW komşu notaya da uzanıyor
 STROKE = 0.25  # sesi tutmayan vuruşun ağırlığı
 
+# İkinci dinleme; paylar, kaydın kendi doğru notalarının ortanca puanına göredir.
+LOWEST = 21  # modelin ilk perdesi (midi)
+LOW = 45  # bunun altı kalın tellerin pes sesleri
+MIN_GOOD = 8  # kıyaslamak için gereken doğru nota
+HEARD = 0.8
+ABSENT = 0.6
+OTHER = 0.85
+ATTACK = 0.06  # saniye
+
 
 @dataclass
 class Expected:
@@ -328,3 +337,67 @@ def _classify(expected: list[Expected], played: list[Played], times: np.ndarray,
         if result.status == "missing":
             result.status = "unsure"
     return results, not poor
+
+
+def recheck(results: list[Result], times: np.ndarray, onsets: np.ndarray, sounds: np.ndarray, attacks: np.ndarray,
+            shift: int) -> list[Result]:
+    """Doğru sayılmayan notaları, yerleri bilindikten sonra bir kez daha dinler.
+
+    onsets, sounds: modelin her an (times) ve her perde (LOWEST'ten başlayarak) için verdiği vuruş ve ses puanı.
+    attacks: seste vuruş duyulan anlar; vuruş varsa nota çalınmış ama sesi anlaşılmamıştır, eksik denmez.
+    Puanlar amfiye ve distortion'a göre değiştiğinden kayıt kendi doğru notalarıyla kıyaslanır.
+    """
+    good = [r for r in results if r.status == "correct"]
+    if len(good) < MIN_GOOD:
+        return results
+    starts, first = np.unique([r.expected.start for r in good], return_index=True)
+    due = np.interp([r.expected.start for r in results], starts, [good[i].time for i in first])
+    strokes = {}  # her vuruşun anı ve beklenen sesleri
+    for r, time in zip(results, due):
+        strokes.setdefault(r.expected.start, (float(time), []))[1].append(r.expected.midi + shift)
+    order = sorted(strokes)
+    following = {start: strokes[after][0] for start, after in zip(order, order[1:])}
+
+    def listen(note: Expected) -> tuple[np.ndarray, np.ndarray]:
+        time = strokes[note.start][0]
+        # Sık vuruşta sonraki notanın sesi buna karışmasın.
+        end = max(time + 0.04, min(time + 0.14, following.get(note.start, np.inf) - 0.03))
+        inside = (times >= time - 0.06) & (times <= end)
+        return (onsets[inside].max(0), sounds[inside].max(0)) if inside.any() else (np.zeros(onsets.shape[1]),) * 2
+
+    def usual(low: bool) -> np.ndarray | None:
+        """Doğru notaların olağan vuruş ve ses puanı; kalın teller ayrı, distortion'da puanları hep daha düşük."""
+        same = [r.expected for r in good if (r.expected.midi + shift < LOW) == low]
+        points = [[one[e.midi + shift - LOWEST] for one in listen(e)] for e in same]
+        return np.median(points, axis=0) if len(points) >= MIN_GOOD else None
+
+    levels = {low: usual(low) for low in (True, False)}
+    checked = []
+    for r, time in zip(results, due):
+        note, midi = r.expected, r.expected.midi + shift
+        level = levels[midi < LOW]
+        struck_alone = len(strokes[note.start][1]) == 1 and (np.abs(attacks - time) <= ATTACK).any()
+        if r.status == "missing" and struck_alone:
+            r = Result(note, "unsure", float(time), None)
+        if r.status == "correct" or level is None or not starts[0] <= note.start <= starts[-1]:
+            checked.append(r)
+            continue
+        onset, sound = listen(note)
+        struck, rang = onset[midi - LOWEST] / level[0], sound[midi - LOWEST] / level[1]
+        # Komşu vuruşların ve akorun öteki seslerinin kendisi ya da armoniği yanlış nota sanılmasın.
+        near = [m for time_, midis in strokes.values() if abs(time_ - time) < 0.25 for m in midis]
+        ours = {m + h for m in near for h in (0, -12, *HARMONICS)}
+        others = [m for m in range(max(LOWEST, midi - 7), min(LOWEST + len(onset), midi + 8)) if m not in ours]
+        other = max(others, key=lambda m: onset[m - LOWEST], default=None)
+        loudest = onset[other - LOWEST] / level[0] if other is not None else 0
+        if struck >= HEARD and struck >= loudest:
+            checked.append(Result(note, "correct", float(time), midi))
+        elif note.bend or struck > ABSENT or rang > ABSENT:
+            checked.append(r)
+        elif loudest >= OTHER:
+            checked.append(Result(note, "wrong", float(time), other))
+        elif struck_alone:
+            checked.append(r)
+        else:
+            checked.append(Result(note, "missing", float(time), None))
+    return checked

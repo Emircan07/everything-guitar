@@ -76,13 +76,16 @@ def drop_quiet(wav: Path, notes: list[Played]) -> list[Played]:
     return [p for p, level in zip(notes, levels) if level > np.median(levels) - QUIET]
 
 
-def detect_notes(wav: Path) -> list[Played]:
+def detect_notes(wav: Path) -> tuple[list[Played], tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    """Notalar ve modelin ham puanları: anlar, vuruş ve ses (an x perde)."""
     from basic_pitch import FilenameSuffix, build_icassp_2022_model_path
     from basic_pitch.inference import predict
+    from basic_pitch.note_creation import model_frames_to_time
 
     model = build_icassp_2022_model_path(FilenameSuffix.onnx)
     # Varsayılan 128 ms, hızlı onaltılıkları ve palm mute'u atıyor.
-    _, _, events = predict(wav, model, minimum_note_length=58,
-                           minimum_frequency=MIN_HZ, maximum_frequency=MAX_HZ)
+    scores, _, events = predict(wav, model, minimum_note_length=58,
+                                minimum_frequency=MIN_HZ, maximum_frequency=MAX_HZ)
     notes = [Played(float(s), float(e), int(midi), float(amp)) for s, e, midi, amp, _ in events]
-    return sorted(drop_quiet(wav, notes + low_strokes(wav, notes)), key=lambda p: p.start)
+    notes = sorted(drop_quiet(wav, notes + low_strokes(wav, notes)), key=lambda p: p.start)
+    return notes, (model_frames_to_time(len(scores["note"])), scores["onset"], scores["note"])

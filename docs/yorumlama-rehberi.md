@@ -24,7 +24,7 @@ Etiketler: **[A]** akademik çalışma, **[E]** eğitmen/üretici yazısı, **[G
 | Fark ±12, ±19, ±24 | Çoğunlukla tespit hatası (harmonik) | Kod bunları zaten `unsure` yapar; hata diye yazma |
 | `missing`, tek tük | Nota boğulmuş, atlanmış ya da **duyulamamış** | Hızlı pasaj, palm mute, hammer-on ve pull-off'ta tespit zayıf olabilir |
 | `missing`, art arda | Pasaj atlanmış veya hizalama kaymış | Önce o anı dinlet, sonra yorum yap |
-| `unsure` | Bilinmiyor | Hata sayma, sayısını ayrıca söyle |
+| `unsure` | Tele vurulmuş olabilir ama hangi ses olduğu seçilemedi | Hata sayma, sayısını ayrıca söyle |
 | `shift` ≠ 0 | Gitar tab'dan farklı akortlu | Hata değil; altyapıyla çalacaksa akordu hatırlat |
 
 **Şu an ölçülmeyenler:** bend'in cent farkı, vibrato, tel gürültüsü, tını. Veride yoksa bunlar hakkında ölçüm varmış gibi yazma. Nota listesindeki saniyelerden kendin ritim yorumu çıkarma; eşleşmeyen notada saniye yalnızca tahmindir. Ritim için yalnızca ritim ölçümünü kullan.
