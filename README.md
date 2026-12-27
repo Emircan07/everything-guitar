@@ -4,6 +4,8 @@ A local guitar app that listens to you play, compares it with the tab, shows you
 
 **English** | [Türkçe](README.tr.md)
 
+![Result page: 97% of the notes are correct, and a card shows on the tab where the palm mute is missing](docs/images/result.png)
+
 ## What it does
 
 - **Play:** Choose a Guitar Pro tab and record from your amp or microphone while the tab scrolls. You can also upload a video you already have. Wrong and missed notes, timing drift and palm mute mistakes are shown on the tab.
@@ -12,6 +14,18 @@ A local guitar app that listens to you play, compares it with the tab, shows you
 - **Basics:** Pickups, volume and tone knobs, a working metronome and basic techniques, with simple explanations and drawings. No AI needed.
 - **Theory:** Interactive lessons. No AI needed.
 - **Language:** English and Turkish. The first launch follows your browser's language, and you can change it in Settings. The AI also writes in the language you choose.
+
+## Screenshots
+
+**Recording:** the tab scrolls and the fretboard shows the current and the next note.
+
+![Recording page with the scrolling tab, the fretboard and the input level](docs/images/play.png)
+
+| Goal and level test | Guitar basics |
+|---|---|
+| ![New plan page with goal choices and the level test](docs/images/plan.png) | ![Pickups drawn on a guitar body, with the bridge pickup selected](docs/images/basics.png) |
+
+The riff and the recording in the screenshots are computer-made examples.
 
 ## Install
 
@@ -36,6 +50,10 @@ Skip the first two lines if you already have Node.js 20 or newer and Python 3.11
 - **"running scripts is disabled" error:** Type `npm.cmd` and `riffcoach.cmd` instead.
 - **Without a terminal:** Install Node.js and Python 3.11, download the project with Code → Download ZIP, extract it and double-click `baslat.cmd`.
 - **macOS and Linux:** With Python 3.11 and Node.js installed, the same `npm` line and `riffcoach` command should work, but this has not been tested.
+
+## Choose your audio input
+
+A Blackstar ID:Core amp connected by USB is selected automatically. For any other amp, audio interface or microphone, open **Sound, track and bar settings** on the recording page and choose it under **Audio input**. Without a Blackstar, the app shows "No amp connected" until you choose. Wear headphones when you use a microphone, otherwise the tab's sound gets into the recording.
 
 ## Connect your AI
 

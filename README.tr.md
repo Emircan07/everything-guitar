@@ -4,6 +4,8 @@
 
 [English](README.md) | **Türkçe**
 
+![Sonuç sayfası: notaların %97'si doğru, kart palm mute'un eksik olduğu yeri tab üzerinde gösteriyor](docs/images/result.png)
+
 ## Ne yapar
 
 - **Çal:** Guitar Pro tabını seç, tab akarken amfiden ya da mikrofondan kaydet. Hazır video da yükleyebilirsin. Yanlış ve eksik notalar, tempo kaymaları ve palm mute hataları tab üzerinde görünür.
@@ -12,6 +14,20 @@
 - **Temeller:** Manyetikler, volume ve tone düğmeleri, çalışan bir metronom ve temel teknikler; basit anlatım ve çizimlerle. Yapay zekâ gerekmez.
 - **Teori:** Etkileşimli dersler. Yapay zekâ gerekmez.
 - **Dil:** Türkçe ve İngilizce. İlk açılışta tarayıcının dili kullanılır, Ayarlar'dan değişir. Yapay zekâ da seçtiğin dilde yazar.
+
+## Ekran görüntüleri
+
+Görüntüler İngilizce arayüzden; uygulama Türkçe de çalışır.
+
+**Kayıt:** tab akar, gitar sapında çalınan ve sıradaki nota görünür.
+
+![Kayıt sayfası: akan tab, gitar sapı ve giriş seviyesi](docs/images/play.png)
+
+| Hedef ve seviye testi | Gitar temelleri |
+|---|---|
+| ![Hedef seçenekleri ve seviye testiyle yeni program sayfası](docs/images/plan.png) | ![Gitar gövdesinde manyetikler, köprü manyetiği seçili](docs/images/basics.png) |
+
+Görüntülerdeki riff ve kayıt bilgisayarla üretilmiş örneklerdir.
 
 ## Kurulum
 
@@ -29,13 +45,17 @@ npm install -g https://github.com/Emircan07/riffcoach/archive/refs/heads/main.ta
 riffcoach
 ```
 
-Node.js ve Python 3.11 zaten kuruluysa ilk iki satırı atla. `riffcoach` ilk açılışta gereken paketleri kurar, birkaç dakika sürer. Sonra uygulama tarayıcıda `http://127.0.0.1:8321` adresinde açılır. Sonraki açılışlarda yalnızca `riffcoach` yazman yeter.
+Node.js 20 ya da daha yenisi ve Python 3.11 zaten kuruluysa ilk iki satırı atla. `riffcoach` ilk açılışta gereken paketleri kurar, birkaç dakika sürer. Sonra uygulama tarayıcıda `http://127.0.0.1:8321` adresinde açılır. Sonraki açılışlarda yalnızca `riffcoach` yazman yeter.
 
 - **Güncelleme:** `npm install -g` satırını yeniden çalıştır. Kayıtların silinmez.
 - **Kaldırma:** `npm uninstall -g riffcoach`. Kayıtların kullanıcı klasöründeki `guitarApp-data` içinde kalır.
 - **"running scripts is disabled" hatası:** `npm.cmd` ve `riffcoach.cmd` yaz.
-- **Terminal kullanmadan:** Code → Download ZIP ile indir, klasöre çıkar, `baslat.cmd` dosyasına çift tıkla.
+- **Terminal kullanmadan:** Node.js ve Python 3.11'i kur, Code → Download ZIP ile indir, klasöre çıkar, `baslat.cmd` dosyasına çift tıkla.
 - **macOS ve Linux:** Python 3.11 ve Node.js kuruluysa aynı `npm` satırı ve `riffcoach` komutu kullanılır, ama denenmedi.
+
+## Ses girişini seç
+
+USB ile bağlı Blackstar ID:Core amfi kendiliğinden seçilir. Başka amfi, ses kartı ya da mikrofon için kayıt sayfasında **Ses, kanal ve ölçü ayarları**'nı aç ve **Ses girişi**'nden seç. Blackstar yoksa sen seçene kadar "Amfi bağlı değil" yazar. Mikrofonla kaydederken kulaklık tak, yoksa tab sesi de kayda karışır.
 
 ## Yapay zekânı bağla
 
