@@ -10,7 +10,7 @@ A local guitar app that listens to you play, compares it with the tab, shows you
 
 - **Play:** Choose a Guitar Pro tab and record through an audio interface, a USB amp or a microphone while the tab scrolls. With **Backing track** on, the guitar you picked is muted and the tab's drums, bass and other guitars play along with you. You can also upload a video you already have. Wrong and missed notes, timing drift and palm mute mistakes are shown on the tab.
 - **Plan:** Pick a goal and play the six-part level test. The app builds a day-by-day plan from your result; the exercises come from YouTube lessons and play inside the app.
-- **Rank:** Points for each skill and a rank from Bronze to Master, based on the fastest speed you have played cleanly. Each skill gets a mark out of 10 against what your rank expects, so you see which one holds you back. Mistakes in a song you are still learning do not lower it. The Ranks tab shows the whole ladder and the speed each rank asks for.
+- **Rank:** Points for each skill and a rank from Bronze to Master, based on the fastest speed you have played cleanly. Each skill gets a mark out of 10 against what your rank expects, so you see which one holds you back. Mistakes in a song you are still learning do not lower it. The page shows the whole ladder and the speed each rank asks for.
 - **Tone:** Starting settings for your song, your guitar and your amp.
 - **Basics:** Pickups, volume and tone knobs, a working metronome and basic techniques, with simple explanations and drawings. No AI needed.
 - **Theory:** Interactive lessons. No AI needed.
