@@ -35,6 +35,9 @@ function openRecorder(tabFile, again, test) {
   const speedText = el('output', {}, t`%${speed.value}`);
   const metronome = el('input', { type: 'checkbox' });
   metronome.checked = settings.metronome ?? true;
+  const backing = el('input', { type: 'checkbox' });
+  backing.checked = settings.backing ?? true;
+  const backingChoice = el('label', { class: 'check', hidden: '' }, backing, 'Backing track (kendi gitarın susar)');
   const loop = el('input', { type: 'checkbox' });
   loop.checked = !test && (settings.loop ?? false);
   const volume = el('input', { type: 'range', min: 0, max: 100, step: 5, value: settings.tabSound ?? 40 });
@@ -72,7 +75,8 @@ function openRecorder(tabFile, again, test) {
       el('label', { hidden: test && '' }, el('span', {}, 'Hız ', speedText), speed),
       el('label', { class: 'check', hidden: test && '' }, loop, 'Döngü'),
       el('label', { class: 'check' }, metronome, 'Metronom'),
-      el('label', { class: 'check' }, film, 'Ellerimi de çek')),
+      el('label', { class: 'check' }, film, 'Ellerimi de çek'),
+      backingChoice),
     inputField, soundSettings);
 
   $('#analysis').replaceChildren(...[
@@ -289,7 +293,7 @@ function openRecorder(tabFile, again, test) {
     notation: { elements: new Map([[alphaTab.NotationElement.EffectText, false], [alphaTab.NotationElement.EffectLyrics, false]]) },
     player: {
       playerMode: alphaTab.PlayerMode.EnabledSynthesizer,
-      soundFont: '/alphatab/soundfont/sonivox.sf3',
+      soundFont: '/web/soundfont/GeneralUser-GS.sf2',
       scrollElement: paper, scrollMode: alphaTab.ScrollMode.Off,
       enableUserInteraction: false,
     },
@@ -511,12 +515,16 @@ function openRecorder(tabFile, again, test) {
   const applySound = () => {
     speedText.textContent = t`%${speed.value}`;
     player.playbackSpeed = speed.value / 100;
-    player.masterVolume = 2; // kütüphanenin kendi seviyesi kulaklıkta çok kısık kalıyor
+    player.masterVolume = 4; // ses paketi kulaklıkta çok kısık kalıyor
     player.metronomeVolume = metronome.checked ? 1 : 0;
     player.countInVolume = 1;
     volumeText.textContent = t`%${volume.value}`;
-    if (score) player.changeTrackVolume(score.tracks, volume.value / 100);
-    remember({ speed: test ? settings.speed : Number(speed.value), metronome: metronome.checked, tabSound: Number(volume.value) });
+    if (score) {
+      // Çalınacak gitar susar, davul, bas ve öteki gitarlar sürer. Tek kanallı tabda ve testte eşlik yoktur.
+      const muted = !backingChoice.hidden && backing.checked;
+      for (const one of score.tracks) player.changeTrackVolume([one], muted && one.index === Number(track.value) ? 0 : volume.value / 100);
+    }
+    remember({ speed: test ? settings.speed : Number(speed.value), metronome: metronome.checked, backing: backing.checked, tabSound: Number(volume.value) });
   };
 
   const applyRange = () => {
@@ -537,6 +545,7 @@ function openRecorder(tabFile, again, test) {
     const playable = score.tracks.filter(t => !t.staves[0].isPercussion);
     track.replaceChildren(...playable.map(({ index, name }) => el('option', { value: index }, name || t`Kanal ${index + 1}`)));
     track.value = (playable.find(isGuitar) ?? playable[0])?.index;
+    backingChoice.hidden = Boolean(test) || score.tracks.length < 2;
     first.max = last.max = last.value = score.masterBars.length;
     part.replaceChildren(el('option', { value: '' }, 'Kendim seçeceğim'),
       ...score.masterBars.filter(b => b.section).map(b => el('option', { value: b.index + 1 }, t`${b.section.text || b.section.marker} (ölçü ${b.index + 1})`)));
@@ -603,6 +612,7 @@ function openRecorder(tabFile, again, test) {
   track.addEventListener('change', () => {
     if (!staffOf().bars.slice(first.value - 1, last.value).some(plays)) toFirstNote();
     newNeck();
+    applySound();
     applyRange();
     player.renderTracks([score.tracks[track.value]]);
   });
@@ -611,7 +621,7 @@ function openRecorder(tabFile, again, test) {
     applyRange();
     showFirstBar();
   }));
-  [speed, volume, metronome].forEach(field => field.addEventListener('input', applySound));
+  [speed, volume, metronome, backing].forEach(field => field.addEventListener('input', applySound));
 
   tabFile.arrayBuffer().then(data => {
     if (closed) return;

@@ -8,7 +8,7 @@ A local guitar app that listens to you play, compares it with the tab, shows you
 
 ## What it does
 
-- **Play:** Choose a Guitar Pro tab and record through an audio interface, a USB amp or a microphone while the tab scrolls. You can also upload a video you already have. Wrong and missed notes, timing drift and palm mute mistakes are shown on the tab.
+- **Play:** Choose a Guitar Pro tab and record through an audio interface, a USB amp or a microphone while the tab scrolls. With **Backing track** on, the guitar you picked is muted and the tab's drums, bass and other guitars play along with you. You can also upload a video you already have. Wrong and missed notes, timing drift and palm mute mistakes are shown on the tab.
 - **Plan:** Pick a goal and play the six-part level test. The app builds a day-by-day plan from your result; the exercises come from YouTube lessons and play inside the app.
 - **Tone:** Starting settings for your song, your guitar and your amp.
 - **Basics:** Pickups, volume and tone knobs, a working metronome and basic techniques, with simple explanations and drawings. No AI needed.
@@ -109,4 +109,4 @@ The Python code is in `coach/`, the interface in `web/`, and the AI connection i
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Tab playback uses the [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) sound pack by S. Christian Collins, under [its own license](web/soundfont/LICENSE.txt).

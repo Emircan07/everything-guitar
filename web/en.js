@@ -343,6 +343,7 @@ const EN = {
   'Çalışacağın bölüm': 'Section to practise',
   'Hız ': 'Speed ',
   'Ellerimi de çek': 'Film my hands too',
+  'Backing track (kendi gitarın susar)': 'Backing track (your guitar is muted)',
   'Ses, kanal ve ölçü ayarları': 'Sound, track and bar settings',
   'Ses girişi': 'Audio input',
   'Tab nereden çalsın': 'Play the tab through',

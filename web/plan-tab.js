@@ -40,7 +40,7 @@ function planTab(item, wantedBpm) {
       notation: { rhythmMode: alphaTab.TabRhythmMode.ShowWithBars,
         elements: new Map([[alphaTab.NotationElement.GuitarTuning, false], [alphaTab.NotationElement.TrackNames, false],
           [alphaTab.NotationElement.EffectTempo, false], [alphaTab.NotationElement.EffectDynamics, false]]) },
-      player: { playerMode: alphaTab.PlayerMode.Disabled, soundFont: '/alphatab/soundfont/sonivox.sf3',
+      player: { playerMode: alphaTab.PlayerMode.Disabled, soundFont: '/web/soundfont/GeneralUser-GS.sf2',
         scrollMode: alphaTab.ScrollMode.Off, enableUserInteraction: false },
     });
     player.error.on(() => { paper.textContent = t('Tab çizilemedi.'); });
@@ -68,6 +68,7 @@ function planTab(item, wantedBpm) {
     if (!on) return; // ses yüklenirken durduruldu
     player.playbackSpeed = Math.min(8, Math.max(.125, wantedBpm() / tempo));
     player.isLooping = true;
+    player.masterVolume = 2; // ses paketinin kendi seviyesi kısık
     player.metronomeVolume = .6;
     player.play();
     paper.classList.add('playing');

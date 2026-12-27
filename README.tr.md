@@ -8,7 +8,7 @@
 
 ## Ne yapar
 
-- **Çal:** Guitar Pro tabını seç, tab akarken ses kartından, USB'li amfiden ya da mikrofondan kaydet. Hazır video da yükleyebilirsin. Yanlış ve eksik notalar, tempo kaymaları ve palm mute hataları tab üzerinde görünür.
+- **Çal:** Guitar Pro tabını seç, tab akarken ses kartından, USB'li amfiden ya da mikrofondan kaydet. **Backing track** açıkken seçtiğin gitar susar; tabdaki davul, bas ve öteki gitarlar sana eşlik eder. Hazır video da yükleyebilirsin. Yanlış ve eksik notalar, tempo kaymaları ve palm mute hataları tab üzerinde görünür.
 - **Program:** Hedefini seç, altı parçalık seviye testini çal. Sonucuna göre gün gün program hazırlanır; egzersizler YouTube derslerinden gelir ve uygulamanın içinde oynar.
 - **Ton:** Şarkıya, gitarına ve amfine göre başlangıç ayarı.
 - **Temeller:** Manyetikler, volume ve tone düğmeleri, çalışan bir metronom ve temel teknikler; basit anlatım ve çizimlerle. Yapay zekâ gerekmez.
@@ -111,4 +111,4 @@ Python kodu `coach/`, arayüz `web/`, yapay zekâ bağlantısı `coach/ai.py` i�
 
 ## Lisans
 
-[MIT](LICENSE)
+[MIT](LICENSE). Tab sesleri S. Christian Collins'in [GeneralUser GS](https://github.com/mrbumpy409/GeneralUser-GS) ses paketiyle çalar; paketin [kendi lisansı](web/soundfont/LICENSE.txt) vardır.
