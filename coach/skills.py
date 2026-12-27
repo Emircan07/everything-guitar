@@ -146,12 +146,14 @@ def scores(tests: list[dict], proofs: list[dict], skipped: dict[str, str]) -> di
         skills.append({
             "id": key, "title": piece["title"], "tests": piece["tests"], "unit": "bpm",
             "value": None if value is None else round(value), "points": None if value is None else points_of(value, piece["bpms"]),
+            # Gümüş'ten Usta'ya her rank'ın istediği hız.
+            "needs": [*piece["bpms"], 2 * piece["bpms"][-1] - piece["bpms"][-2]],
             "limit": round(min(above)) if value is not None and (above := [b for b in broke if b > value]) else None,
             # Yalnızca kolay şeyler çaldıysa sınırı bilinmez; düşük puan sayılıp ortalamayı bozmasın.
             "sure": value is not None and bool(graded or broke or key in skipped),
         })
     timed = _second([p["on_time"] for p in proofs if p["on_time"] is not None])
-    skills.append({"id": "zaman", "title": "Zamanlama", "tests": "Notaları vuruşun üstüne koymak", "unit": "percent", "value": timed,
+    skills.append({"id": "zaman", "title": "Zamanlama", "tests": "Notaları vuruşun üstüne koymak", "unit": "percent", "value": timed, "needs": [*ON_TIME, None],
                    "points": None if timed is None else min(STEP * len(ON_TIME), points_of(timed, ON_TIME)), "limit": None, "sure": timed is not None})
 
     counted = [s for s in skills if s["sure"]]

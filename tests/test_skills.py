@@ -41,6 +41,11 @@ def test_technique_and_speed_are_read_from_the_tab(key, tmp_path):
     assert all(p["bpm"] == pytest.approx(PIECES[key]["bpms"][2], rel=.02) for p in parts)
 
 
+def test_each_rank_lists_the_speed_it_asks_for():
+    for skill in scores([], [], {})["skills"][:-1]:
+        assert [points_of(need, PIECES[skill["id"]]["bpms"]) for need in skill["needs"]] == [250, 500, 750, 1000, 1250]
+
+
 def test_new_song_mistakes_do_not_lower_the_score():
     clean, _ = pena(song(90))
     after, made = pena(song(90), song(110, wrong=40, day=2, fret=3))

@@ -1,6 +1,6 @@
-/* ---------- Bölümler ve adresler: #calisim, #calisim/kayit, #calisim/<kayıt>, #program, #program/yeni, #puan, #ton, #teori, #ayarlar ---------- */
+/* ---------- Bölümler ve adresler: #calisim, #calisim/kayit, #calisim/<kayıt>, #program, #program/yeni, #rank, #ton, #teori, #ayarlar ---------- */
 
-const SECTIONS = ['calisim', 'program', 'puan', 'ton', 'temel', 'teori', 'ayarlar'];
+const SECTIONS = ['calisim', 'program', 'rank', 'ton', 'temel', 'teori', 'ayarlar'];
 let shown; // açık olan kaydın kimliği
 
 function route() {
@@ -27,7 +27,7 @@ function route() {
     $('#plan-home').hidden = item === 'yeni';
     $('#plan-form').hidden = item !== 'yeni';
   }
-  if (name === 'puan') openScores();
+  if (name === 'rank') openScores();
   if (name === 'temel') openBasics();
   const theory = $('#teori iframe');
   if (name === 'teori') theory.src ||= '/web/teori.html';
