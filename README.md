@@ -48,7 +48,6 @@ Skip the first two lines if you already have Node.js 20 or newer and Python 3.11
 - **Update:** Run the `npm install -g` line again. Your recordings are kept.
 - **Uninstall:** `npm uninstall -g riffcoach`. Your recordings stay in the `guitarApp-data` folder in your user folder.
 - **"running scripts is disabled" error:** Type `npm.cmd` and `riffcoach.cmd` instead.
-- **Without a terminal:** Install Node.js and Python 3.11, download the project with Code → Download ZIP, extract it and double-click `baslat.cmd`.
 - **macOS and Linux:** With Python 3.11 and Node.js installed, the same `npm` line and `riffcoach` command should work, but this has not been tested.
 
 ## Choose your audio input

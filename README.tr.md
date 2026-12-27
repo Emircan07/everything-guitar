@@ -50,7 +50,6 @@ Node.js 20 ya da daha yenisi ve Python 3.11 zaten kuruluysa ilk iki satırı atl
 - **Güncelleme:** `npm install -g` satırını yeniden çalıştır. Kayıtların silinmez.
 - **Kaldırma:** `npm uninstall -g riffcoach`. Kayıtların kullanıcı klasöründeki `guitarApp-data` içinde kalır.
 - **"running scripts is disabled" hatası:** `npm.cmd` ve `riffcoach.cmd` yaz.
-- **Terminal kullanmadan:** Node.js ve Python 3.11'i kur, Code → Download ZIP ile indir, klasöre çıkar, `baslat.cmd` dosyasına çift tıkla.
 - **macOS ve Linux:** Python 3.11 ve Node.js kuruluysa aynı `npm` satırı ve `riffcoach` komutu kullanılır, ama denenmedi.
 
 ## Ses girişini seç
