@@ -24,11 +24,15 @@ Görüntüler İngilizce arayüzden; uygulama Türkçe de çalışır.
 
 ![Kayıt sayfası: akan tab, gitar sapı ve giriş seviyesi](docs/images/play.png)
 
+**Rank:** rank'ın, bütün merdiven ve her becerinin notu.
+
+![Rank sayfası: 625 puanla Altın rank, Bronz'dan Usta'ya merdiven ve beceri kartları](docs/images/rank.png)
+
 | Hedef ve seviye testi | Gitar temelleri |
 |---|---|
 | ![Hedef seçenekleri ve seviye testiyle yeni program sayfası](docs/images/plan.png) | ![Gitar gövdesinde manyetikler, köprü manyetiği seçili](docs/images/basics.png) |
 
-Görüntülerdeki riff ve kayıt bilgisayarla üretilmiş örneklerdir.
+Görüntülerdeki riff, kayıt ve puanlar bilgisayarla üretilmiş örneklerdir.
 
 ## Kurulum
 

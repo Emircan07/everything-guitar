@@ -22,11 +22,15 @@ A local guitar app that listens to you play, compares it with the tab, shows you
 
 ![Recording page with the scrolling tab, the fretboard and the input level](docs/images/play.png)
 
+**Rank:** your rank, the whole ladder and a mark for each skill.
+
+![Rank page: Gold rank with 625 points, the rank ladder from Bronze to Master and skill cards](docs/images/rank.png)
+
 | Goal and level test | Guitar basics |
 |---|---|
 | ![New plan page with goal choices and the level test](docs/images/plan.png) | ![Pickups drawn on a guitar body, with the bridge pickup selected](docs/images/basics.png) |
 
-The riff and the recording in the screenshots are computer-made examples.
+The riff, the recording and the scores in the screenshots are computer-made examples.
 
 ## Install
 
