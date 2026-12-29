@@ -12,10 +12,11 @@
 - **Program:** Hedefini seç, altı parçalık seviye testini çal. Sonucuna göre gün gün program hazırlanır; egzersizler YouTube derslerinden gelir ve uygulamanın içinde oynar.
 - **Rank:** Temiz çaldığın en yüksek hıza göre her beceriye puan ve Bronz'dan Usta'ya rank. Her beceri, rank'ından beklenene göre 10 üzerinden not alır; seni hangisinin aşağı çektiğini görürsün. Yeni öğrendiğin şarkıdaki hatalar puanını düşürmez. Sayfada bütün rank'lar ve her birinin istediği hız görünür.
 - **Araçlar:** Yedi düzenli akort aleti, davul ritimli ve kendiliğinden hızlanabilen metronom, çaldığın notayı sapta yakan akor ve gam sayfası, bir dakikalık nota bulma ve kulak dersleri. Kulak dersleri nota, aralık, akor, akor dizisi ve gamı gerçek gitar kayıtlarıyla çalıştırır, karıştırdıklarını daha sık sorar. Yapay zekâ gerekmez. **Koça sor** ise sorunu, ölçülen becerilerini ve son kayıtlarını bilerek senin yapay zekânla yanıtlar.
-- **Yazılım amfisi:** Gitarını tak, uygulamanın içindeki gürültü kapısı, kompresör, wah, drive, amfi, kabin, modülasyon, delay ve reverb'den canlı çal. Düğmeleri çevir, hazır ton seç ya da istediğin tonu yaz, yapay zekân ayarlasın. Eklenti kurman gerekmez.
+- **Yazılım amfisi:** Gitarını tak, kablolarını kendin bağladığın pedal panosundan canlı çal: bir pedaldan ötekine kablo çekince sıra değişir. Bilinen ekipmanlar örnek alınarak yapılmış 12 amfi, 5 kabin ve 9 drive pedalı; yanında modülasyon, delay ve reverb. Hazır ton seç ya da istediğin tonu yaz, yapay zekân ayarlasın. Eklenti kurman gerekmez.
+- **Kendi amfinle pedallar:** USB'li amfinin tonunu koru, pedalları arkasına ekle; ya da amfinin hoparlörü çalsın, bilgisayar yalnızca chorus, delay ve reverb eklesin.
 - **Ton:** Kendi gitarına ve amfine göre ayar; şarkının riffi, temiz bölümü ve solosu için ayrı ayrı. Yalnızca amfinde olan düğmeler gösterilir, kayıttaki ekipman ve kaynaklar yazılır. Nasıl duyulduğunu yaz ("çok bulanık"), yapay zekân düğmeleri düzeltsin. Araştırılmış şarkı ve amfi yeniden aranmaz.
 - **Temeller:** Manyetikler, volume ve tone düğmeleri, çalışan bir metronom ve temel teknikler; basit anlatım ve çizimlerle. Yapay zekâ gerekmez.
-- **Teori:** Etkileşimli dersler. Yapay zekâ gerekmez.
+- **Teori:** 12 etkileşimli ders, dersi unutmadan yeniden soran günlük tekrar ve hangi nota ile aralıkları bildiğini gösteren sap oyunu. Gitarınla çalarak yanıtlayabilirsin. Yapay zekâ gerekmez.
 - **Dil:** Türkçe ve İngilizce. İlk açılışta tarayıcının dili kullanılır, Ayarlar'dan değişir. Yapay zekâ da seçtiğin dilde yazar.
 
 ## Ekran görüntüleri
@@ -34,9 +35,9 @@ Görüntüler İngilizce arayüzden; uygulama Türkçe de çalışır.
 
 ![Araçlar sayfası: sapta La minör pentatonik, üstte akort, ritim, nota bulma, kulak ve koç sekmeleri](docs/images/tools.png)
 
-**Yazılım amfisi:** bütün pedallar ve düğmeler canlıdır.
+**Yazılım amfisi:** pedallar, kablolar ve düğmeler canlıdır.
 
-![Yazılım amfisi sayfası: drive, amfi, kabin ve efektler düğmeleriyle](docs/images/amp.png)
+![Yazılım amfisi sayfası: kablolarla bağlı pedallar, amfi ve kabin](docs/images/amp.png)
 
 | Hedef ve seviye testi | Gitar temelleri |
 |---|---|
@@ -110,6 +111,7 @@ Yapay zekâ bağlamadan kayıt, ölçüm, seviye testi, öteki araçlar ve teori
 
 - Bend'in tam sese ulaşması, vibrato ve tını ölçülmez.
 - Akort aleti ve dinleyen sap aynı anda tek nota duyar, akoru tanımaz; hangi telde çaldığını da ayırt edemez.
+- Amfiler ve pedallar bilinen ekipmanların kopyası değil, bizim yaptığımız benzerleridir. Marka adları sahiplerine aittir, bu projeyle bağlantıları yoktur.
 - Yazılım amfisinin gecikmesi ses kartına ve sürücüsüne bağlıdır, uygulama yaklaşık değerini gösterir. Kablolu kulaklık kullan.
 - Kayıtta yalnızca gitar duyulmalı; arkada şarkı çalarsa ölçüm yanılır.
 - Puan basamakları ve rank'lar uygulamanın kendi ölçeğidir, başka gitaristlerle karşılaştırma değildir. Penanın yönü sesten anlaşılmaz.

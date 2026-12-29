@@ -30,3 +30,16 @@ def test_bad_requests_are_rejected(client, body):
 
 def test_unusable_numbers_fall_back():
     assert rig.fit({"amp": {"gain": float("nan"), "mid": "yüksek"}, "delay": None})["amp"]["gain"] == 5
+
+
+def test_order_keeps_known_units_and_adds_the_ones_switched_on():
+    made = rig.fit({"order": ["mod", "yok", 3, "amp", "mod"], "gate": {"on": True}, "delay": {"on": True}})
+    assert made["order"] == ["gate", "mod", "amp", "delay"]
+    assert rig.fit({"drive": {"on": True}})["order"] == ["drive", "amp"]
+
+
+def test_own_amp_is_told_to_the_ai(client, monkeypatch):
+    asked = []
+    monkeypatch.setattr(rig, "ask", lambda prompt, schema, **_: asked.append(prompt) or {"title": "a", "why": "b", "rig": {"order": ["delay"], "delay": {"on": True}}})
+    made = client.post("/api/rigs", json={"text": "geniş", "own": True}).json()
+    assert '"own": true' in asked[0] and made["rig"]["order"] == ["delay"]

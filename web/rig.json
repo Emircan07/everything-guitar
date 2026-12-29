@@ -1,12 +1,14 @@
 {
   "gate": { "name": "Gürültü kapısı", "knobs": { "level": ["Eşik", 3] } },
   "comp": { "name": "Kompresör", "knobs": { "amount": ["Sıkıştırma", 4], "level": ["Seviye", 5] } },
-  "wah": { "name": "Wah", "models": { "touch": "Vuruşa duyarlı", "fixed": "Sabit" }, "knobs": { "position": ["Konum", 5], "depth": ["Duyarlılık", 6] } },
-  "drive": { "name": "Drive", "models": { "overdrive": "Overdrive", "distortion": "Distortion", "fuzz": "Fuzz" }, "knobs": { "gain": ["Gain", 4], "tone": ["Tone", 5], "level": ["Seviye", 5] } },
-  "amp": { "name": "Amfi", "fixed": true, "models": { "clean": "Temiz (Amerikan tarzı)", "edge": "Kırılma sınırı (tweed tarzı)", "crunch": "Crunch (İngiliz tarzı)", "lead": "Lead (sıcak, uzun)", "modern": "Modern metal (sıkı)" },
+  "wah": { "name": "Wah", "models": { "touch": "Vuruşa duyarlı", "fixed": "Sabit (yarı açık Cry Baby tarzı)" }, "knobs": { "position": ["Konum", 5], "depth": ["Duyarlılık", 6] } },
+  "boost": { "name": "Boost", "models": { "boost": "Temiz boost", "overdrive": "Tube Screamer tarzı", "klon": "Klon Centaur tarzı", "blues": "Boss BD-2 tarzı", "distortion": "Boss DS-1 tarzı", "rat": "ProCo RAT tarzı", "hm2": "Boss HM-2 tarzı", "metal": "Boss Metal Zone tarzı", "fuzz": "Fuzz Face tarzı", "muff": "Big Muff tarzı" }, "knobs": { "gain": ["Gain", 2], "tone": ["Tone", 5], "level": ["Seviye", 6] } },
+  "drive": { "name": "Drive", "models": { "overdrive": "Tube Screamer tarzı", "klon": "Klon Centaur tarzı", "blues": "Boss BD-2 tarzı", "distortion": "Boss DS-1 tarzı", "rat": "ProCo RAT tarzı", "hm2": "Boss HM-2 tarzı", "metal": "Boss Metal Zone tarzı", "fuzz": "Fuzz Face tarzı", "muff": "Big Muff tarzı", "boost": "Temiz boost" }, "knobs": { "gain": ["Gain", 4], "tone": ["Tone", 5], "level": ["Seviye", 5] } },
+  "amp": { "name": "Amfi", "fixed": true, "models": { "clean": "Fender Twin Reverb tarzı (temiz)", "jazz": "Roland JC-120 tarzı (temiz)", "chime": "Vox AC30 tarzı", "edge": "Fender Tweed Deluxe tarzı", "hiwatt": "Hiwatt DR103 tarzı", "crunch": "Marshall Plexi tarzı", "orange": "Orange OR120 tarzı", "jcm": "Marshall JCM800 tarzı", "lead": "Soldano SLO-100 tarzı", "mark": "Mesa Mark IIC+ tarzı", "recto": "Mesa Dual Rectifier tarzı", "modern": "Peavey 5150 tarzı" },
     "knobs": { "gain": ["Gain", 5], "bass": ["Bass", 5], "mid": ["Middle", 5], "treble": ["Treble", 5], "presence": ["Presence", 5], "volume": ["Volume", 5] } },
-  "cab": { "name": "Kabin", "models": { "1x12": "1x12 açık arka", "2x12": "2x12", "4x12": "4x12 kapalı", "4x12v": "4x12 karanlık" }, "knobs": { "mic": ["Mikrofon: parlaklık", 5] } },
-  "mod": { "name": "Modülasyon", "models": { "chorus": "Chorus", "phaser": "Phaser", "tremolo": "Tremolo" }, "knobs": { "rate": ["Hız", 3], "depth": ["Derinlik", 5] } },
-  "delay": { "name": "Delay", "knobs": { "time": ["Süre", 4], "repeats": ["Tekrar", 3], "mix": ["Karışım", 3] } },
-  "reverb": { "name": "Reverb", "knobs": { "size": ["Oda", 4], "mix": ["Karışım", 3] } }
+  "cab": { "name": "Kabin", "models": { "1x12": "1x12 açık arka", "2x12": "2x12", "4x10": "4x10 Bassman tarzı", "4x12": "4x12 Celestion V30 tarzı", "4x12v": "4x12 Greenback tarzı" }, "knobs": { "mic": ["Mikrofon: parlaklık", 5] } },
+  "eq": { "name": "Ekolayzer", "knobs": { "bass": ["Bass", 5], "mid": ["Middle", 5], "treble": ["Treble", 5], "level": ["Seviye", 5] } },
+  "mod": { "name": "Modülasyon", "models": { "chorus": "Boss CE-2 tarzı chorus", "phaser": "MXR Phase 90 tarzı", "tremolo": "Tremolo", "flanger": "Electric Mistress tarzı flanger", "vibe": "Uni-Vibe tarzı", "vibrato": "Vibrato" }, "knobs": { "rate": ["Hız", 3], "depth": ["Derinlik", 5] } },
+  "delay": { "name": "Delay", "models": { "analog": "MXR Carbon Copy tarzı (analog)", "digital": "Dijital", "tape": "Echoplex tarzı (bant)" }, "knobs": { "time": ["Süre", 4], "repeats": ["Tekrar", 3], "mix": ["Karışım", 3] } },
+  "reverb": { "name": "Reverb", "models": { "room": "Oda", "hall": "Salon", "plate": "Plaka", "spring": "Fender yay tarzı" }, "knobs": { "size": ["Boyut", 4], "mix": ["Karışım", 3] } }
 }

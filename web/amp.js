@@ -1,9 +1,9 @@
 /* Yazılım amfisi: gitarın sesi rig-dsp.js'ten geçip çalınır. Ses kaydedilmez, bilgisayardan çıkmaz. */
 
-const CHAIN = ['gate', 'comp', 'wah', 'drive', 'amp', 'cab', 'mod', 'delay', 'reverb'];
+const CHAIN = ['gate', 'comp', 'wah', 'boost', 'drive', 'amp', 'cab', 'eq', 'mod', 'delay', 'reverb']; // alışılmış sıra
 const NOMINAL = 0.35; // düğmelerin göre ayarlandığı giriş tepesi
 
-// Yazılmayan her şey rig.json'daki başlangıç değerinde ve kapalıdır.
+// Yazılmayan her şey rig.json'daki başlangıç değerinde ve takılı değildir. order yoksa sıra CHAIN'deki gibidir.
 const PRESETS = [
   ['Temiz, ferah', { comp: { on: true }, amp: { model: 'clean', gain: 4, treble: 6 }, cab: { model: '2x12' }, mod: { on: true, model: 'chorus', depth: 3 }, reverb: { on: true, size: 5, mix: 4 } }],
   ['Funk ritim', { comp: { on: true, amount: 6 }, amp: { model: 'clean', gain: 4, bass: 4, mid: 6, treble: 6 }, cab: { model: '1x12', mic: 6 }, reverb: { on: true, size: 2, mix: 2 } }],
@@ -14,6 +14,11 @@ const PRESETS = [
   ['Modern metal, sıkı', { gate: { on: true, level: 6 }, drive: { on: true, model: 'overdrive', gain: 1, tone: 6, level: 8 }, amp: { model: 'modern', gain: 6, bass: 5, mid: 5, treble: 6 }, cab: { model: '4x12' } }],
   ['Grunge duvarı', { gate: { on: true }, drive: { on: true, model: 'distortion', gain: 6, tone: 5 }, amp: { model: 'edge', gain: 4, mid: 4 }, cab: { model: '4x12' }, mod: { on: true, model: 'chorus', rate: 2, depth: 2 } }],
   ['Fuzz, stoner', { gate: { on: true }, drive: { on: true, model: 'fuzz', gain: 6, tone: 4 }, amp: { model: 'crunch', gain: 3, bass: 7 }, cab: { model: '4x12v' } }],
+  ['Van Halen tarzı, phaser önde', { mod: { on: true, model: 'phaser', rate: 2, depth: 6 }, amp: { model: 'crunch', gain: 8, mid: 6, treble: 6 }, cab: { model: '4x12v' }, delay: { on: true, model: 'tape', time: 3, repeats: 2, mix: 2 }, reverb: { on: true, model: 'plate', size: 4, mix: 3 }, order: ['mod', 'amp', 'cab', 'delay', 'reverb'] }],
+  ['Pink Floyd tarzı solo', { comp: { on: true }, drive: { on: true, model: 'muff', gain: 5, tone: 5 }, amp: { model: 'hiwatt', gain: 4, mid: 6 }, cab: { model: '4x12v' }, delay: { on: true, model: 'digital', time: 4, repeats: 4, mix: 4 }, reverb: { on: true, model: 'hall', size: 6, mix: 3 } }],
+  ['İsveç death metali', { gate: { on: true, level: 6 }, drive: { on: true, model: 'hm2', gain: 9, tone: 7, level: 6 }, amp: { model: 'jcm', gain: 4, mid: 6 }, cab: { model: '4x12' } }],
+  ['Parlak İngiliz çınlaması', { comp: { on: true, amount: 3 }, amp: { model: 'chime', gain: 5, treble: 6 }, cab: { model: '2x12' }, delay: { on: true, time: 3, repeats: 4, mix: 4 }, reverb: { on: true, model: 'plate', size: 4, mix: 3 } }],
+  ['Surf', { amp: { model: 'clean', gain: 4, treble: 7 }, cab: { model: '1x12' }, mod: { on: true, model: 'tremolo', rate: 6, depth: 4 }, reverb: { on: true, model: 'spring', size: 6, mix: 7 } }],
   ['Uzay, ambient', { comp: { on: true }, amp: { model: 'clean', gain: 4 }, cab: { model: '2x12' }, mod: { on: true, model: 'phaser', rate: 1, depth: 6 }, delay: { on: true, time: 5, repeats: 6, mix: 5 }, reverb: { on: true, size: 9, mix: 7 } }],
 ];
 
@@ -28,7 +33,7 @@ const DEMOS = {
 
 // Eksik ya da bozuk ayarı geçerli hale getirir.
 function fitRig(spec, wanted = {}) {
-  return Object.fromEntries(CHAIN.map(id => {
+  const rig = Object.fromEntries(CHAIN.map(id => {
     const { fixed, models, knobs } = spec[id];
     const given = wanted?.[id] ?? {};
     const stage = { on: Boolean(fixed || given.on) };
@@ -36,6 +41,17 @@ function fitRig(spec, wanted = {}) {
     for (const [name, [, normal]] of Object.entries(knobs)) stage[name] = Number.isFinite(given[name]) ? Math.min(10, Math.max(0, given[name])) : normal;
     return [id, stage];
   }));
+  rig.order = Array.isArray(wanted?.order) ? [...new Set(wanted.order)].filter(id => CHAIN.includes(id)) : CHAIN.filter(id => rig[id].on);
+  rig.wet = wanted?.wet === true && !rig.order.includes('amp');
+  rig.out = Number.isFinite(wanted?.out) ? Math.min(10, Math.max(0, wanted.out)) : 5;
+  return rig;
+}
+// Ton nereden geliyor: 'panel' buradaki amfi, 'usb' kendi amfin (bütün ses buradan), 'wet' kendi amfin (buradan yalnızca efekt).
+const sourceOf = rig => (rig.order.includes('amp') ? 'panel' : rig.wet ? 'wet' : 'usb');
+function withSource(rig, source) {
+  if (source === sourceOf(rig)) return rig;
+  const order = source === 'panel' ? placed(placed(rig.order, 'amp'), 'cab') : rig.order.filter(id => !['amp', 'cab'].includes(id));
+  return { ...rig, order, wet: source === 'wet', cab: { ...rig.cab, on: source === 'panel' || rig.cab.on } };
 }
 const presetRig = (spec, preset) => fitRig(spec, { cab: { on: true }, ...preset, ...(preset.cab && { cab: { on: true, ...preset.cab } }) });
 
@@ -73,10 +89,11 @@ async function ampView() {
   const kept = read('amfi', {});
   let rig = kept.rig ? fitRig(spec, kept.rig) : presetRig(spec, PRESETS[3][1]);
   let trims = kept.trims ?? {}; // girişin adı -> kazanç
+  const channels = kept.channels ?? {}; // girişin adı -> yalnızca bu kanal
   const own = read('tonlarim', {});
-  let context, node, stream, inputName, demo;
+  let context, node, stream, inputName, demo, plug;
 
-  const remember = () => localStorage.setItem('amfi', JSON.stringify({ rig, trims, output: output.value }));
+  const remember = () => localStorage.setItem('amfi', JSON.stringify({ rig, trims, output: output.value, channels }));
   const send = () => { node?.port.postMessage({ rig }); remember(); };
 
   /* Ses */
@@ -94,7 +111,9 @@ async function ampView() {
   const level = el('meter', { min: -60, max: 0, low: -30, high: -4, optimum: -12, value: -60, 'aria-label': 'Giriş seviyesi' });
   const calibrate = el('button', { type: 'button' }, 'Giriş seviyesini ölç');
   const delayText = el('span', { class: 'muted' });
-  const lively = el('div', { class: 'actions', hidden: '' }, level, calibrate, delayText);
+  const channel = picker([['', 'Hepsi karışık']], () => { tap(); remember(); });
+  channel.setAttribute('aria-label', t('Giriş kanalı'));
+  const lively = el('div', { class: 'actions', hidden: '' }, level, channel, calibrate, delayText);
   let heard = () => {};
 
   const open = async () => {
@@ -133,14 +152,28 @@ async function ampView() {
   };
   output.addEventListener('change', () => { useOutput(); remember(); });
 
+  // USB'li amfi ham ve işlenmiş sesi ayrı kanallardan verebilir; seçilen kanal çalınır.
+  const tap = () => {
+    if (!stream) return;
+    plug?.disconnect();
+    plug = context.createMediaStreamSource(stream);
+    const wanted = channel.value;
+    channels[inputName] = wanted;
+    if (wanted === '') { plug.connect(node); return; }
+    const split = context.createChannelSplitter(channel.options.length - 1);
+    plug.connect(split);
+    split.connect(node, Number(wanted));
+  };
   const mark = () => {
     live.textContent = t(stream ? '■ Gitarı kapat' : 'Gitarını bağla');
     lively.hidden = !stream;
+    pedals.box.classList.toggle('playing', Boolean(stream || demo));
     $('.rail a[href="#ton"]').classList.toggle('live', Boolean(stream));
   };
   const disconnect = () => {
     stream?.getTracks().forEach(track => track.stop());
     stream = undefined;
+    plug?.disconnect();
     heard = () => {};
     mark();
     rest();
@@ -151,7 +184,7 @@ async function ampView() {
     say(status, 'Ses girişi açılıyor');
     try {
       await open();
-      const { stream: opened, inputs, chosen } = await openChosen(deviceId, { latency: { ideal: 0 } });
+      const { stream: opened, inputs, chosen } = await openChosen(deviceId, { latency: { ideal: 0 }, channelCount: { ideal: 8 } });
       stream = opened;
       const track = stream.getAudioTracks()[0];
       track.addEventListener('ended', () => {
@@ -163,7 +196,11 @@ async function ampView() {
       input.value = chosen.deviceId;
       inputField.hidden = false;
       inputName = chosen.label;
-      context.createMediaStreamSource(stream).connect(node);
+      const count = track.getSettings().channelCount ?? 1;
+      channel.replaceChildren(el('option', { value: '' }, 'Hepsi karışık'), ...Array.from({ length: count }, (_, i) => el('option', { value: i }, t`Yalnızca ${i + 1}. kanal`)));
+      channel.value = Number(channels[inputName]) < count ? channels[inputName] : '';
+      channel.hidden = count < 2;
+      tap();
       node.port.postMessage({ trim: trims[inputName] ?? 1 });
       await listOutputs();
       mark();
@@ -209,12 +246,14 @@ async function ampView() {
     demo?.sources.forEach(s => s.stop());
     demo = undefined;
     demoButton.textContent = t('▶ Örnek çal');
+    mark();
     rest();
   };
   const playDemo = async () => {
     stopDemo();
     const mine = demo = { sources: [] };
     demoButton.textContent = t('■ Örneği durdur');
+    mark();
     try {
       await open();
       if (!recordings.elektro) await loadGuitars();
@@ -240,29 +279,24 @@ async function ampView() {
 
   /* Düğmeler */
 
-  const board = el('div', { class: 'rig' });
-  const draw = () => {
-    board.replaceChildren(...CHAIN.map(id => {
-      const { name, fixed, models, knobs } = spec[id];
-      const stage = rig[id];
-      const foot = el('button', { type: 'button', class: 'foot', 'aria-pressed': String(stage.on), onclick: () => {
-        stage.on = !stage.on;
-        foot.setAttribute('aria-pressed', String(stage.on));
-        box.classList.toggle('off', !stage.on);
-        send();
-      } }, name);
-      const model = models && picker(Object.entries(models), () => { stage.model = model.value; send(); });
-      if (model) {
-        model.value = stage.model;
-        model.setAttribute('aria-label', `${t(name)}: ${t('Model')}`);
-      }
-      const box = el('section', { class: `unit ${id}${stage.on ? '' : ' off'}` },
-        el('header', {}, fixed ? el('h3', {}, name) : foot, model),
-        el('div', { class: 'dials' }, Object.entries(knobs).map(([key, [label]]) => dial(label, stage[key], value => { stage[key] = value; send(); }))));
-      return box;
-    }));
+  const source = picker([['panel', 'Buradaki amfi'], ['usb', 'Kendi amfim, bütün ses buradan duyulsun'], ['wet', 'Kendi amfim çalsın, buradan yalnızca efekt gelsin']],
+    () => use(rig, source.value));
+  const guide = el('p', { class: 'muted' });
+  const GUIDES = {
+    panel: 'Gitarın sesi temiz gelmeli. USB\'li amfi kullanıyorsan amfiyi temiz kanala al ve efektlerini kapat.',
+    usb: 'Tonu amfinde ya da onun programında kur, USB\'den bağla. Pedallar amfiden sonra gelir: delay, reverb, chorus ve ekolayzer iyi gider. Drive pedalları amfinin önüne geçemez, temiz tonda dene. Kulaklığı bilgisayara tak ve amfinin hoparlörünü kıs.',
+    wet: 'Amfinin hoparlörü asıl sesi gecikmeden verir, bilgisayar yalnızca chorus, delay ve reverb\'ü ekler. Bilgisayarın sesini ayrı bir hoparlöre ver. Ses büyüyüp dönmeye başlarsa çıkışı kıs ve amfini çıkış olarak seçme.',
   };
-  const use = next => { rig = fitRig(spec, next); draw(); send(); };
+  const pedals = pedalBoard({ spec, get: () => rig, change: send, reorder: order => { rig = { ...rig, order }; for (const id of order) if (!plugged.includes(id)) rig[id].on = true; draw(); send(); } });
+  let plugged;
+  const draw = () => {
+    plugged = rig.order;
+    source.value = sourceOf(rig);
+    guide.textContent = t(GUIDES[source.value]);
+    pedals.draw();
+  };
+  // Hazır ton ve yapay zekâ, seçili ton kaynağını değiştirmez.
+  const use = (next, from = sourceOf(rig)) => { rig = withSource(fitRig(spec, next), from); draw(); send(); };
 
   /* Hazır ve kayıtlı tonlar */
 
@@ -279,7 +313,9 @@ async function ampView() {
   list.addEventListener('change', () => {
     remove.hidden = !list.value.startsWith('own:');
     if (list.value === '') return;
-    use(list.value.startsWith('own:') ? own[list.value.slice(4)] : presetRig(spec, PRESETS[list.value][1]));
+    if (!list.value.startsWith('own:')) { use(presetRig(spec, PRESETS[list.value][1])); return; }
+    const mine = fitRig(spec, own[list.value.slice(4)]);
+    use(mine, sourceOf(mine));
   });
   const title = el('input', { maxlength: 60, placeholder: 'Tonun adı', 'aria-label': 'Tonun adı' });
   const saver = el('form', { class: 'actions' }, title, el('button', {}, 'Bu tonu kaydet'));
@@ -301,13 +337,13 @@ async function ampView() {
   const reason = el('p', { hidden: '' });
   const asking = el('p', { class: 'status', role: 'status' });
   let before;
-  const undo = el('button', { type: 'button', hidden: '', onclick: () => { use(before); fill(); undo.hidden = reason.hidden = true; } }, 'Geri al');
+  const undo = el('button', { type: 'button', hidden: '', onclick: () => { use(before, sourceOf(before)); fill(); undo.hidden = reason.hidden = true; } }, 'Geri al');
   const asked = el('form', { class: 'cards' }, field('Nasıl bir ton istiyorsun?', words),
     el('div', { class: 'actions' }, el('button', { class: 'primary', value: 'new' }, 'Tonu kur'), el('button', { value: 'change' }, 'Şu anki tonu buna göre değiştir'), undo), asking, reason);
   const make = async (text, change) => {
     asked.inert = true;
     await wait(asking, 'Yapay zekâ düğmeleri ayarlıyor', async () => {
-      const made = await sendJson('rigs', 'POST', { text, rig: change ? rig : null });
+      const made = await sendJson('rigs', 'POST', { text, rig: change ? rig : null, own: sourceOf(rig) !== 'panel' });
       before = structuredClone(rig);
       use(made.rig);
       fill();
@@ -330,12 +366,13 @@ async function ampView() {
     el('p', { class: 'lead' }, 'Amfin ve pedalların bilgisayarın içinde. Gitarını ses kartına ya da USB\'li amfine tak, bu tonla çal.'),
     el('div', { class: 'actions' }, live, demoButton, demoKind),
     el('div', { class: 'pair' }, inputField, outputField), lively, status,
-    asked,
+    field('Ton nereden gelsin?', source), guide,
     el('div', { class: 'actions tones' }, field('Tonlar', list), remove, saver),
-    board,
+    pedals.box,
+    asked,
     el('details', {}, el('summary', {}, 'Ses gecikiyor, ötüyor ya da çift duyuluyor'), el('ul', {},
       el('li', {}, 'Kulaklık tak. Mikrofonla ve hoparlörle çalarsan ses döner, öter.'),
-      el('li', {}, 'USB\'li amfiden bağlanıyorsan amfiyi temiz kanala al ve efektlerini kapat; yoksa iki amfi üst üste biner.'),
+      el('li', {}, 'Buradaki amfiyi seçtiysen USB\'li amfini temiz kanala al ve efektlerini kapat; yoksa iki amfi üst üste biner.'),
       el('li', {}, 'Bluetooth kulaklık sesi çok geciktirir, kablolu kullan. En düşük gecikme için girişi ve çıkışı aynı ses kartından seç.'),
       el('li', {}, 'Amfi açıkken başka sayfaya geçebilirsin; tab çalışırken de bu tonu duyarsın. Kayda gitarının işlenmemiş sesi girer.'))));
 }

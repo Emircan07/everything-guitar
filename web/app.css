@@ -395,20 +395,62 @@ div:has(> .tries) { margin-top: 1.5rem }
 .tones label { flex: 1 1 14rem }
 .tones form { flex: 1 1 20rem; flex-wrap: nowrap }
 .tones form button { flex: none }
-.rig { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .75rem; color-scheme: dark; color: var(--stage-text) }
-.unit { --edge: #8b93a1; grid-column: span 3; display: grid; align-content: start; gap: .75rem; padding: 1rem; border-radius: var(--round); border-top: 6px solid var(--edge); background: var(--stage) }
-.unit header { display: grid; gap: .5rem }
+.pedalboard { color-scheme: dark; color: var(--stage-text) }
+.pedalboard > * { min-width: 0 }
+.pedalboard .muted { color: var(--soft) }
+.stage-floor { position: relative; border-radius: var(--round); background: var(--stage); overflow: hidden }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.pulling .wires { z-index: 2 }
+.wires path { fill: none; stroke-linecap: round }
+.cord { stroke: #0c0d0f; stroke-width: 7 }
+.signal { stroke: #6d7480; stroke-width: 3 }
+.playing .signal { stroke: var(--now); stroke-dasharray: 10 8 }
+@media (prefers-reduced-motion: no-preference) {
+  .playing .signal { animation: signal .7s linear infinite }
+  @keyframes signal { to { stroke-dashoffset: -18 } }
+}
+.floor { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2.5rem; padding: 2.5rem }
+.pedal { position: relative; width: 7rem }
+.pedal.amp { width: 14rem }
+.pedal.cab { width: 10rem }
+.pedal.end { width: 8rem }
+.case { display: grid; align-content: start; justify-items: center; gap: .375rem; width: 100%; min-height: 10.5rem; padding: .75rem .5rem 3.5rem; border: 2px solid rgb(255 255 255 / .18); border-radius: .625rem; background: var(--paint); color: var(--ink); text-align: center }
+.case[draggable] { cursor: grab }
+.case[aria-pressed=true] { background: var(--paint); color: var(--ink); border-color: var(--now); box-shadow: 0 0 0 2px var(--now) }
+.case b { font: 600 1rem/1.15 var(--display); overflow-wrap: anywhere }
+.case small { font-size: .75rem; line-height: 1.25 }
+.amp .case, .cab .case { min-height: 8rem; padding-bottom: .75rem; align-content: center }
+.cab .case { background: repeating-linear-gradient(45deg, rgb(255 255 255 / .06) 0 2px, transparent 2px 7px), var(--paint) }
+.end .case { min-height: 5rem; padding-bottom: .75rem; align-content: center; border-style: dashed; color: var(--stage-text) }
+.minis { display: flex; flex-wrap: wrap; justify-content: center; gap: .375rem }
+.minis i { width: 1.375rem; height: 1.375rem; border-radius: 50%; background: linear-gradient(#fff, #fff) center 2px / 2px 8px no-repeat, #101113; border: 1px solid rgb(255 255 255 / .35) }
+.stomp { position: absolute; left: 50%; bottom: .625rem; width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; translate: -50% 0; border: 3px solid #83888f; border-radius: 50%; background: #c9ccd1 }
+.stomp::before { content: ''; position: absolute; left: 50%; top: -.875rem; width: .5rem; height: .5rem; translate: -50% 0; border-radius: 50%; background: #3b0f0d }
+.stomp[aria-pressed=true] { background: #c9ccd1; border-color: #83888f }
+.stomp[aria-pressed=true]::before { background: #ff4a3d; box-shadow: 0 0 8px #ff4a3d }
+.pedal.off .case { filter: saturate(.35) brightness(.72) }
+.jack { position: absolute; z-index: 1; top: 50%; width: 1.5rem; height: 1.5rem; min-height: 0; padding: 0; translate: 0 -50%; border: 4px solid #a7acb4; border-radius: 50%; background: #0c0d0f; touch-action: none }
+.jack::after { content: ''; position: absolute; inset: -.75rem } /* parmakla da tutulsun */
+.plug-in { left: -.875rem }
+.plug-out { right: -.875rem; cursor: grab }
+.waiting .plug-in { border-color: var(--now) }
+.shelf { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem }
+.shelf .pedal { width: auto }
+.shelf .case { display: block; min-height: 2.75rem; padding: .5rem .875rem }
+.shelf .case :is(.minis, small) { display: none }
+.hint { margin: 0 }
+.unit { --edge: #8b93a1; display: grid; align-content: start; gap: .75rem; padding: 1rem; border-radius: var(--round); border-top: 6px solid var(--edge); background: var(--stage) }
+.unit header { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); align-items: center; gap: .5rem }
 .unit select { background: #1b1e23 }
-.unit.gate { grid-column: span 2 }
 .unit.comp, .unit.wah { --edge: #82b8ff }
-.unit.drive { --edge: #58c987; grid-column: span 4 }
-.unit.amp { --edge: var(--now); grid-column: span 9 }
-.unit.mod { --edge: #c49bff; grid-column: span 4 }
-.unit.delay { --edge: #ff8f85; grid-column: span 5 }
+.unit.drive, .unit.boost { --edge: #58c987 }
+.unit.amp { --edge: var(--now) }
+.unit.mod { --edge: #c49bff }
+.unit.delay { --edge: #ff8f85 }
 .unit.reverb { --edge: #62d6c4 }
 .unit.off { border-top-color: #343942 }
 .unit.off .dials { opacity: .45 }
-.unit h3 { min-height: 2.75rem; display: flex; align-items: center }
+.unit .actions button { background: #1b1e23; color: var(--stage-text); border-color: #343942 }
 .foot { display: flex; align-items: center; gap: .625rem; width: 100%; padding: .5rem .75rem; border-color: #343942; background: #1b1e23; color: var(--stage-text); text-align: left }
 .foot::before { content: ''; flex: none; width: .75rem; height: .75rem; border-radius: 50%; background: #3a3f48 }
 .foot[aria-pressed=true] { background: #1b1e23; color: var(--stage-text); border-color: var(--edge) }
@@ -421,13 +463,8 @@ div:has(> .tries) { margin-top: 1.5rem }
 .dial .hand { stroke: var(--now); stroke-width: 4; stroke-linecap: round }
 .dial output { font: 600 1rem/1 var(--display); font-variant-numeric: tabular-nums }
 .dial input { min-height: 1.5rem }
-@media (max-width: 70rem) {
-  .rig { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .unit, .unit:is(.gate, .drive, .mod, .delay) { grid-column: span 1 }
-  .unit.amp { grid-column: 1 / -1 }
-}
 @media (max-width: 40rem) {
-  .rig { grid-template-columns: minmax(0, 1fr) }
+  .floor { gap: 2.25rem 2rem; padding: 2rem 1.5rem }
   .tones form { flex-wrap: wrap }
 }
 

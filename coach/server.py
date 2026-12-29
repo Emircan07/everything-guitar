@@ -254,11 +254,12 @@ def delete_tone(record: RecordId):
 class RigRequest(BaseModel):
     text: Annotated[str, Field(min_length=1, max_length=400)]
     rig: dict | None = None
+    own: bool = False
 
 
 @app.post("/api/rigs")
 def create_rig(request: RigRequest):
-    return build_rig(request.text, request.rig)
+    return build_rig(request.text, request.rig, request.own)
 
 
 def skipped_pieces() -> dict:
