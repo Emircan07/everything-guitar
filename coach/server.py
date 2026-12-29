@@ -333,7 +333,7 @@ class Progress(BaseModel):
 def create_plan(request: PlanRequest):
     songs = [r for r in load_all("trials/*/results.json") if not r.get("test")]
     tested = level()
-    plan = make_plan(request.model_dump(), songs, next(iter(list_plans()), None), tested)
+    plan = make_plan(request.model_dump(), songs, next(iter(list_plans()), None), tested, get_skills()["skills"])
     return store_new("plans", {"request": request.model_dump(), "recordings": len(songs), "tested": tested["done"],
                                "plan": plan, "progress": {}})
 

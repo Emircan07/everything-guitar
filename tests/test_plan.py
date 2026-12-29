@@ -14,11 +14,11 @@ PROFILE = {"level": "orta", "minutes": 30, "days": 4, "genres": "rock", "goals":
 VIDEO = {"url": "https://www.youtube.com/watch?v=abcdefghijk", "title": "Ders", "channel": "Kanal"}
 STAGES = [{"title": "Temiz ses", "status": "şimdi", "videos": [VIDEO]}]
 PLAN = {"summary": "ok", "target": {"artist": "Megadeth", "title": "Tornado of Souls"}, "stages": STAGES, "days": [{"items": [{"title": "Bend", "start_bpm": 60, "minutes": 10, "tab": None, "video": VIDEO},
-                                            {"title": "Gam", "start_bpm": 70, "minutes": 20, "tab": None, "video": VIDEO}]}]}
+                                            {"title": "Gam", "start_bpm": 70, "minutes": 20, "tab": None, "video": VIDEO}]}], "songs": []}
 
 
 def note(bar, status, played=None):
-    return {"expected": {"bar": bar, "midi": 60, "string": 2, "fret": 1}, "status": status, "time": 1.0,
+    return {"expected": {"bar": bar, "start": 2 * bar, "midi": 60, "string": 2, "fret": 1}, "status": status, "time": 1.0,
             "played_midi": played}
 
 
@@ -137,7 +137,7 @@ def test_bad_progress(client, prompts):
 
 def sounding(bar, start, duration, string=6, fret=0):
     return {"expected": {"bar": bar, "start": start, "duration": duration, "midi": 40, "string": string, "fret": fret,
-                         "bend": False}, "status": "correct", "played_midi": 40}
+                         "bend": False}, "status": "correct", "time": start, "played_midi": 40}
 
 
 def shape(bar):
@@ -186,6 +186,27 @@ def test_video_is_shown_only_if_youtube_knows_it(monkeypatch):
     assert tabs.video_of("https://www.youtube.com/watch?v=deaddeaddea") is None
     assert tabs.video_of("https://example.com/watch?v=abcdefghijk") is None
     assert len(asked) == 3
+
+
+def test_songs_are_split_into_library_parts_from_easy_to_hard(client, prompts, monkeypatch):
+    part = lambda id: {"id": id, "title": id, "steps": ["a", "b", "c"]}
+    chosen = [{"id": "tornado", "why": "hedef", "parts": [part("tornado-4b"), part("tornado-1a"), part("nothing-1a")]},
+              {"id": "nothing", "why": "ilk", "parts": [part("nothing-1b")]}, {"id": "hail", "why": "x", "parts": [part("seven-1a")]}]
+    monkeypatch.setitem(PLAN, "songs", chosen)
+    first, last = client.post("/api/plans", json=PROFILE).json()["plan"]["songs"]
+    assert (first["title"], first["why"], first["bpm"]) == ("Nothing Else Matters", "ilk", 46)
+    assert [(p["id"], p["section"]) for p in last["parts"]] == [("tornado-1a", 1), ("tornado-4b", 4)]
+    assert last["parts"][1]["video"]["url"].endswith("&t=878") and last["parts"][1]["steps"] == ["a", "b", "c"]
+    assert {s["id"] for s in data_in(prompts[0])["skills"]} == {*PIECES, "zaman"}
+
+
+def test_song_library_is_usable():
+    parts = [part for solo in plan_module.SOLOS for section in solo["sections"] for part in section]
+    assert len({part["id"] for part in parts}) == len(parts)
+    assert {skill for part in parts for skill in part["skills"]} <= {*PIECES, "zaman", "bend", "vibrato"}
+    for solo in plan_module.SOLOS:
+        times = [part["t"] for section in solo["sections"] for part in section]
+        assert times == sorted(times) and len(solo["video"]) == 11
 
 
 def test_exercise_without_a_working_video_is_dropped(client, monkeypatch):

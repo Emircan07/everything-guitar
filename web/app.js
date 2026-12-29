@@ -460,9 +460,20 @@ function showPlan({ id, plan, progress, recordings, tested }) {
     plan.focus.map(f => card({ group: 'odak', badge: '!', title: f.title, meta: '' }, el('p', {}, f.evidence), el('p', { class: 'muted' }, t`Dayanak: ${f.basis}`))),
     el('section', {}, el('h3', {}, 'Hafta sonu kaydı'), el('p', {}, plan.next_recording)),
     plan.sources.length ? el('details', { class: 'more' }, el('summary', {}, 'Kaynaklar'), el('ul', {}, plan.sources.map(s => el('li', {}, sourceLink(s))))) : undefined);
-  const songs = el('div', { class: 'cards' }, plan.songs.map((s, i) => card({ group: 'sarki', open: i === 0, badge: '♪', title: `${s.artist}, ${s.title}`, meta: s.difficulty },
-    labelled('Çalacağın yer', s.part), labelled('Geliştirdiği', s.trains),
-    s.confirmed ? undefined : el('p', { class: 'muted' }, 'Bu tekniği içerdiği doğrulanamadı, tab\'ından kontrol et.'))));
+  const songPart = (s, p, i) => card({ group: `parca-${s.id}`, open: i === 0, badge: String(i + 1), title: p.title, meta: s.sections > 1 ? t`${s.sections} bölümün ${p.section}. bölümü` : '' },
+    videoLink(p.video), el('p', {}, p.what), labelled('Sana neden lazım', p.gap), el('p', { class: 'muted' }, t`Dayanak: ${p.basis}`), labelled('Takılacağın yer', p.trap),
+    el('ol', {}, p.steps.map(step => el('li', {}, step))),
+    labelled('Hedef', p.goal), p.start_bpm ? labelled('Başlangıç hızı', `${p.start_bpm} bpm`) : undefined);
+  const songs = el('div', { class: 'cards' },
+    plan.songs.some(s => s.parts) ? el('p', { class: 'muted' }, 'Kolaydan zora sıralı. Bir şarkının parçalarını bitirmeden sonrakine geçme.') : undefined,
+    based ? undefined : el('p', { class: 'muted' }, 'Test ve kayıt olmadığı için yalnızca yazdıklarına göre hazırlandı.'),
+    plan.songs.map((s, i) => (s.parts
+      ? card({ group: 'sarki', open: i === 0, badge: String(i + 1), title: `${s.artist}, ${s.title}`, meta: [t`${s.parts.length} parça`, s.bpm && t`yaklaşık ${s.bpm} bpm`].filter(Boolean).join(', ') },
+        el('p', {}, s.why), labelled('En zor yeri', s.hard), s.tuning ? labelled('Dersteki akort', s.tuning) : undefined,
+        el('div', { class: 'cards' }, s.parts.map((p, n) => songPart(s, p, n))))
+      : card({ group: 'sarki', open: i === 0, badge: '♪', title: `${s.artist}, ${s.title}`, meta: s.difficulty }, // eski programlar
+        labelled('Çalacağın yer', s.part), labelled('Geliştirdiği', s.trains),
+        s.confirmed ? undefined : el('p', { class: 'muted' }, 'Bu tekniği içerdiği doğrulanamadı, tab\'ından kontrol et.')))));
   const road = stages && el('div', { class: 'cards' }, target ? el('p', { class: 'lead' }, t`Hedef: ${target.artist}, ${target.title}`) : undefined,
     stages.map((s, i) => card({ group: 'yol', open: s.status === 'şimdi', badge: String(i + 1), kind: s.status === 'şimdi' ? 'now' : '', title: s.title, meta: s.status },
       el('p', {}, s.skills), labelled('Şarkıda', s.song_part), labelled('Geçme ölçütü', s.test), (s.videos ?? []).map(videoLink))));
