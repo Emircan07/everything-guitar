@@ -59,9 +59,9 @@ Bölüm sınırları ve içerik ders videosundan: https://www.youtube.com/watch?
 
 ## 5. Başka bir hedef şarkı
 
-Şarkı önerileri `coach/solos.json` kütüphanesinden gelir: kolaydan zora sıralı şarkılar, bölümleri, parçaların ders saniyeleri ve çalıştırdığı beceriler. Kolaylık sırası bizim yargımızdır **[Ö]**. Hedef oradaysa bölümleri oradan al.
+Önerilecek şarkıların sabit listesi yoktur: hangi şarkının hangi tekniği geliştirdiği web'de araştırılır, sıra ve parçalar gitaristin eksiklerine göre kurulur. Hazır "sırayla şunları çal" listeleri kullanılmaz.
 
-Ne bu dosyada ne kütüphanede olan hedefte şarkının tekniklerini, temposunu ve bölüm bölüm anlatan bir dersi web'de ara; aşamaları 3. başlıktaki sıraya göre kur. Bulamadığın bilgiyi uydurma, aşamayı genel teknikle yaz. Hedef şarkı yoksa aşamalar seviyeye ve sevdiği türe göre kurulur.
+Bu dosyada olmayan hedefte şarkının tekniklerini, temposunu ve bölüm bölüm anlatan bir dersi web'de ara; aşamaları 3. başlıktaki sıraya göre kur. Bulamadığın bilgiyi uydurma, aşamayı genel teknikle yaz. Hedef şarkı yoksa aşamalar seviyeye ve sevdiği türe göre kurulur.
 
 ## 6. YouTube egzersizleri
 

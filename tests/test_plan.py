@@ -188,25 +188,13 @@ def test_video_is_shown_only_if_youtube_knows_it(monkeypatch):
     assert len(asked) == 3
 
 
-def test_songs_are_split_into_library_parts_from_easy_to_hard(client, prompts, monkeypatch):
-    part = lambda id: {"id": id, "title": id, "steps": ["a", "b", "c"]}
-    chosen = [{"id": "tornado", "why": "hedef", "parts": [part("tornado-4b"), part("tornado-1a"), part("nothing-1a")]},
-              {"id": "nothing", "why": "ilk", "parts": [part("nothing-1b")]}, {"id": "hail", "why": "x", "parts": [part("seven-1a")]}]
-    monkeypatch.setitem(PLAN, "songs", chosen)
-    first, last = client.post("/api/plans", json=PROFILE).json()["plan"]["songs"]
-    assert (first["title"], first["why"], first["bpm"]) == ("Nothing Else Matters", "ilk", 46)
-    assert [(p["id"], p["section"]) for p in last["parts"]] == [("tornado-1a", 1), ("tornado-4b", 4)]
-    assert last["parts"][1]["video"]["url"].endswith("&t=878") and last["parts"][1]["steps"] == ["a", "b", "c"]
+def test_song_parts_keep_their_order_and_lose_dead_videos(client, prompts, monkeypatch):
+    songs = [{"title": name, "parts": [{"title": "a", "video": "canlı"}, {"title": "b", "video": "ölü"}]} for name in ("kolay", "zor")]
+    monkeypatch.setitem(PLAN, "songs", songs)
+    made = client.post("/api/plans", json=PROFILE).json()["plan"]["songs"]
+    assert [song["title"] for song in made] == ["kolay", "zor"]
+    assert [part["video"] for part in made[0]["parts"]] == [VIDEO, None]
     assert {s["id"] for s in data_in(prompts[0])["skills"]} == {*PIECES, "zaman"}
-
-
-def test_song_library_is_usable():
-    parts = [part for solo in plan_module.SOLOS for section in solo["sections"] for part in section]
-    assert len({part["id"] for part in parts}) == len(parts)
-    assert {skill for part in parts for skill in part["skills"]} <= {*PIECES, "zaman", "bend", "vibrato"}
-    for solo in plan_module.SOLOS:
-        times = [part["t"] for section in solo["sections"] for part in section]
-        assert times == sorted(times) and len(solo["video"]) == 11
 
 
 def test_exercise_without_a_working_video_is_dropped(client, monkeypatch):
