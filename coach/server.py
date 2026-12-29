@@ -20,6 +20,7 @@ from coach.comment import comment_on
 from coach.compare import AlignmentError
 from coach.level import PIECES, level_of
 from coach.plan import make_plan
+from coach.question import answer_question
 from coach.skills import proof_of, scores
 from coach.tone import suggest_tone
 
@@ -101,7 +102,7 @@ def list_analyses():
     records = load_all("trials/*/results.json")
     heard = lambda r, *skip: sum(x["status"] not in skip for x in r["results"])
     return [{k: r[k] for k in ("id", "title", "created", "first", "last")}
-            | {"test": bool(r.get("test")), "right": heard(r, "wrong", "missing", "unsure"), "judged": heard(r, "unsure")} for r in records]
+            | {"test": bool(r.get("test")), "speed": r.get("speed"), "right": heard(r, "wrong", "missing", "unsure"), "judged": heard(r, "unsure")} for r in records]
 
 
 @app.delete("/api/analyses")
@@ -301,6 +302,22 @@ def put_progress(record: RecordId, progress: dict[Annotated[str, Field(pattern=r
     plan["progress"] = {key: value.model_dump() for key, value in progress.items()}
     save(path, plan)
     return plan["progress"]
+
+
+class Said(BaseModel):
+    question: str = Field(max_length=600)
+    answer: str = Field(max_length=8000)
+
+
+class Question(BaseModel):
+    question: Annotated[str, Field(min_length=1, max_length=600)]
+    history: list[Said] = Field([], max_length=4)
+
+
+@app.post("/api/questions")
+def ask_coach(request: Question):
+    songs = [r for r in load_all("trials/*/results.json") if not r.get("test")]
+    return answer_question(request.question, [h.model_dump() for h in request.history], get_skills(), songs, next(iter(list_plans()), None))
 
 
 @app.get("/")

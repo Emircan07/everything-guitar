@@ -8,9 +8,10 @@ A local guitar app that listens to you play, compares it with the tab, shows you
 
 ## What it does
 
-- **Play:** Choose a Guitar Pro tab and record through an audio interface, a USB amp or a microphone while the tab scrolls. With **Backing track** on, the guitar you picked is muted and the tab's drums, bass and other guitars play along with you. You can also upload a video you already have. Wrong and missed notes, timing drift and palm mute mistakes are shown on the tab.
+- **Play:** Choose a Guitar Pro tab and record through an audio interface, a USB amp or a microphone while the tab scrolls. With **Backing track** on, the guitar you picked is muted and the tab's drums, bass and other guitars play along with you. You can also upload a video you already have. Loop a hard part and it can get 5% faster each time around. Wrong and missed notes, timing drift and palm mute mistakes are shown on the tab, next to your earlier tries of the same part.
 - **Plan:** Pick a goal and play the six-part level test. The app builds a day-by-day plan from your result; the exercises come from YouTube lessons and play inside the app.
 - **Rank:** Points for each skill and a rank from Bronze to Master, based on the fastest speed you have played cleanly. Each skill gets a mark out of 10 against what your rank expects, so you see which one holds you back. Mistakes in a song you are still learning do not lower it. The page shows the whole ladder and the speed each rank asks for.
+- **Tools:** A tuner with seven tunings, a metronome with drum grooves that can speed up by itself, chords and scales on a neck that lights up the note you play, a one-minute find-the-note drill and ear training. No AI needed. **Ask the coach** answers your questions through your AI, knowing your measured skills and latest recordings.
 - **Tone:** Starting settings for your song, your guitar and your amp.
 - **Basics:** Pickups, volume and tone knobs, a working metronome and basic techniques, with simple explanations and drawings. No AI needed.
 - **Theory:** Interactive lessons. No AI needed.
@@ -25,6 +26,10 @@ A local guitar app that listens to you play, compares it with the tab, shows you
 **Rank:** your rank, the whole ladder and a mark for each skill.
 
 ![Rank page: Gold rank with 625 points, the rank ladder from Bronze to Master and skill cards](docs/images/rank.png)
+
+**Tools:** the notes of a scale or chord on the neck; start listening and the note you play lights up.
+
+![Tools page: A minor pentatonic on the fretboard, with tabs for the tuner, rhythm, find the note, ear training and the coach](docs/images/tools.png)
 
 | Goal and level test | Guitar basics |
 |---|---|
@@ -83,19 +88,20 @@ Open **Settings** in the app, choose one and press **Save and test**.
 - The plan request is long. A local model needs a context window of at least 32 thousand tokens; in Ollama, set `OLLAMA_CONTEXT_LENGTH=32768`. Small models may fail to follow the expected format.
 - For comments on your hands and posture, the model must be able to read images.
 
-Recording, measurement, the level test and theory work without an AI.
+Recording, measurement, the level test, the other tools and theory work without an AI.
 
 ## Your data
 
 - Recordings, plans and settings are stored only on your computer, in the `guitarApp-data` folder in your user folder.
 - Your API key is stored unencrypted in the `ai.json` file in the same place. Do not share this file.
-- The AI receives your measurement results, what you write and, if you recorded with a camera, frames from the video. Audio and video files are not sent.
+- The AI receives your measurement results, what you write and, if you recorded with a camera, frames from the video. When you ask the coach, it also receives your question and a summary of your skills, latest recordings and plan. Audio and video files are not sent.
 - The app has no user login and opens only from your own computer. Do not expose it to the internet.
 - On a shared computer: while the app is running, other accounts signed in to the same computer can see your recordings and use the AI you connected. Close it when you are done.
 
 ## Limits
 
 - It does not measure whether a bend reaches full pitch, vibrato or tone quality.
+- The tuner and the listening neck hear one note at a time, not chords, and cannot tell which string you played.
 - Only the guitar should be heard in the recording. A song playing in the background throws off the measurement.
 - The score steps and ranks are the app's own scale, not a comparison with other guitarists. Pick direction cannot be heard.
 - The pass marks of the level test were set with synthetic guitar sound. You can mark a wrongly flagged note as **Not a mistake**.

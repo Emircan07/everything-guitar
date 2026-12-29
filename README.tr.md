@@ -8,9 +8,10 @@
 
 ## Ne yapar
 
-- **Çal:** Guitar Pro tabını seç, tab akarken ses kartından, USB'li amfiden ya da mikrofondan kaydet. **Backing track** açıkken seçtiğin gitar susar; tabdaki davul, bas ve öteki gitarlar sana eşlik eder. Hazır video da yükleyebilirsin. Yanlış ve eksik notalar, tempo kaymaları ve palm mute hataları tab üzerinde görünür.
+- **Çal:** Guitar Pro tabını seç, tab akarken ses kartından, USB'li amfiden ya da mikrofondan kaydet. **Backing track** açıkken seçtiğin gitar susar; tabdaki davul, bas ve öteki gitarlar sana eşlik eder. Zor yeri döngüye alınca her turda %5 hızlanabilir. Hazır video da yükleyebilirsin. Yanlış ve eksik notalar, tempo kaymaları ve palm mute hataları tab üzerinde, aynı yerdeki önceki denemelerinin yanında görünür.
 - **Program:** Hedefini seç, altı parçalık seviye testini çal. Sonucuna göre gün gün program hazırlanır; egzersizler YouTube derslerinden gelir ve uygulamanın içinde oynar.
 - **Rank:** Temiz çaldığın en yüksek hıza göre her beceriye puan ve Bronz'dan Usta'ya rank. Her beceri, rank'ından beklenene göre 10 üzerinden not alır; seni hangisinin aşağı çektiğini görürsün. Yeni öğrendiğin şarkıdaki hatalar puanını düşürmez. Sayfada bütün rank'lar ve her birinin istediği hız görünür.
+- **Araçlar:** Yedi düzenli akort aleti, davul ritimli ve kendiliğinden hızlanabilen metronom, çaldığın notayı sapta yakan akor ve gam sayfası, bir dakikalık nota bulma ve kulak çalışması. Yapay zekâ gerekmez. **Koça sor** ise sorunu, ölçülen becerilerini ve son kayıtlarını bilerek senin yapay zekânla yanıtlar.
 - **Ton:** Şarkıya, gitarına ve amfine göre başlangıç ayarı.
 - **Temeller:** Manyetikler, volume ve tone düğmeleri, çalışan bir metronom ve temel teknikler; basit anlatım ve çizimlerle. Yapay zekâ gerekmez.
 - **Teori:** Etkileşimli dersler. Yapay zekâ gerekmez.
@@ -27,6 +28,10 @@ Görüntüler İngilizce arayüzden; uygulama Türkçe de çalışır.
 **Rank:** rank'ın, bütün merdiven ve her becerinin notu.
 
 ![Rank sayfası: 625 puanla Altın rank, Bronz'dan Usta'ya merdiven ve beceri kartları](docs/images/rank.png)
+
+**Araçlar:** seçtiğin gamın ya da akorun saptaki sesleri; dinlemeyi başlatınca çaldığın nota yanar.
+
+![Araçlar sayfası: sapta La minör pentatonik, üstte akort, ritim, nota bulma, kulak ve koç sekmeleri](docs/images/tools.png)
 
 | Hedef ve seviye testi | Gitar temelleri |
 |---|---|
@@ -85,19 +90,20 @@ Uygulamada **Ayarlar**'ı aç, birini seç ve **Kaydet ve dene**'ye bas.
 - Program isteği uzundur. Yerel modelin bağlam penceresi en az 32 bin token olmalı; Ollama'da `OLLAMA_CONTEXT_LENGTH=32768` ile açılır. Küçük modeller beklenen biçimi tutturamayabilir.
 - El ve duruş yorumu için modelin görüntü okuyabilmesi gerekir.
 
-Yapay zekâ bağlamadan kayıt, ölçüm, seviye testi ve teori çalışır.
+Yapay zekâ bağlamadan kayıt, ölçüm, seviye testi, öteki araçlar ve teori çalışır.
 
 ## Verilerin
 
 - Kayıtlar, programlar ve ayarlar yalnızca bilgisayarındaki `guitarApp-data` klasöründe (kullanıcı klasöründe) durur.
 - API anahtarı aynı yerdeki `ai.json` dosyasında şifrelenmeden saklanır. Bu dosyayı paylaşma.
-- Yapay zekâya ölçüm sonuçları, yazdıkların ve kamerayla kaydettiysen videodan alınan kareler gider. Ses ve video dosyası gitmez.
+- Yapay zekâya ölçüm sonuçları, yazdıkların ve kamerayla kaydettiysen videodan alınan kareler gider. Koça sorunca sorun ile becerilerinin, son kayıtlarının ve programının özeti de gider. Ses ve video dosyası gitmez.
 - Uygulamanın kullanıcı girişi yoktur ve yalnızca kendi bilgisayarından açılır. İnternete açma.
 - Ortak bilgisayarda dikkat: uygulama açıkken aynı bilgisayarda oturumu olan başka hesaplar kayıtlarını görebilir ve bağladığın yapay zekâyı kullanabilir. İşin bitince kapat.
 
 ## Sınırları
 
 - Bend'in tam sese ulaşması, vibrato ve tını ölçülmez.
+- Akort aleti ve dinleyen sap aynı anda tek nota duyar, akoru tanımaz; hangi telde çaldığını da ayırt edemez.
 - Kayıtta yalnızca gitar duyulmalı; arkada şarkı çalarsa ölçüm yanılır.
 - Puan basamakları ve rank'lar uygulamanın kendi ölçeğidir, başka gitaristlerle karşılaştırma değildir. Penanın yönü sesten anlaşılmaz.
 - Seviye testinin geçme sınırları yapay gitar sesiyle ayarlandı. Yanlış işaretlenen notaya "hata değil" diyebilirsin.

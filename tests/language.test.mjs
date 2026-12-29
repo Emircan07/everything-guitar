@@ -98,7 +98,7 @@ test('index.html ve teori.html çevrildi', () => {
 // Teori dersleri iki dilde de sorunsuz çizilir; bölüm, örnek ve ses sayıları aynıdır.
 test('teori dersleri iki dilde aynı yapıda', () => {
   const lessons = language => {
-    const files = ['en.js', 'dil.js', 'theory.js', 'visuals.js', 'texts.js', 'texts.en.js'].map(read);
+    const files = ['en.js', 'dil.js', 'theory.js', 'sound.js', 'visuals.js', 'texts.js', 'texts.en.js'].map(read);
     const helpers = read('lessons.js').split('const RHYTHMS')[0]; // sayfa çizimi tarayıcı ister, yalnızca yardımcılar
     const page = { addEventListener() {} };
     return JSON.parse(vm.runInNewContext(`${files.join('\n')}\n${helpers}

@@ -1,6 +1,6 @@
-/* ---------- Bölümler ve adresler: #calisim, #calisim/kayit, #calisim/<kayıt>, #program, #program/yeni, #rank, #ton, #teori, #ayarlar ---------- */
+/* ---------- Bölümler ve adresler: #calisim, #calisim/kayit, #calisim/<kayıt>, #program, #program/yeni, #rank, #ton, #araclar, #temel, #teori, #ayarlar ---------- */
 
-const SECTIONS = ['calisim', 'program', 'rank', 'ton', 'temel', 'teori', 'ayarlar'];
+const SECTIONS = ['calisim', 'program', 'rank', 'ton', 'araclar', 'temel', 'teori', 'ayarlar'];
 let shown; // açık olan kaydın kimliği
 
 function route() {
@@ -28,6 +28,7 @@ function route() {
     $('#plan-form').hidden = item !== 'yeni';
   }
   if (name === 'rank') openScores();
+  if (name === 'araclar') openTools();
   if (name === 'temel') openBasics();
   const theory = $('#teori iframe');
   if (name === 'teori') theory.src ||= '/web/teori.html';
@@ -273,6 +274,15 @@ function voteRows({ id, results, shift, votes }, indexes, listen) {
         vote(index, true), vote(index, false))))), status);
 }
 
+// Aynı şarkıda aynı ölçüden başlayan kayıtlar, eskiden yeniye: ilerleme görünsün.
+async function showEarlier({ id, title, first }, box) {
+  const same = (await api('analyses').catch(() => [])).filter(r => !r.test && r.title === title && r.first === first && r.judged).slice(0, 6).reverse();
+  if (same.length < 2) return;
+  box.append(el('h2', {}, 'Bu yerdeki denemelerin'), el('ol', { class: 'tries' }, same.map(r => el('li', {},
+    el('a', { href: `#calisim/${r.id}`, 'aria-current': r.id === id && 'true' }, el('b', { class: 'percent' }, t`%${Math.round(100 * r.right / r.judged)}`),
+      el('small', {}, r.speed ? t`Ölçü ${r.first}-${r.last}, hız %${Math.round(100 * r.speed)}` : t`Ölçü ${r.first}-${r.last}`), el('small', {}, day(r.created)))))));
+}
+
 function showAnalysis(record) {
   shown = record.id;
   const { results, id } = record;
@@ -287,12 +297,15 @@ function showAnalysis(record) {
   el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => listen(place.time) }, t`▶ Burayı dinle (${clock(place.time)})`)),
   place.notes.length ? voteRows(record, place.notes, listen) : undefined);
   const SHOWN = 6;
+  const earlier = el('div');
+  if (!record.test) showEarlier(record, earlier);
 
   $('#analysis').replaceChildren(
     back('Kayıtlar'),
     el('h1', {}, record.title),
     el('p', { class: 'muted' }, t`Ölçü ${record.first}-${record.last}${record.speed ? t`, hız %${Math.round(100 * record.speed)}` : ''}, ${day(record.created)}`),
     summary(record, places),
+    earlier,
     el('div', { class: 'review' },
       el('aside', { class: 'player' }, media, timeline(results, media), resultNeck(record, media)),
       tabs('Sonuç', [

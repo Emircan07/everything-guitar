@@ -125,6 +125,15 @@ addEventListener('hashchange', () => stopMetronome());
 // Hangi vuruşların duyulacağı: ders videosundaki gibi azaltılarak tempoyu içinde tutman istenir.
 const CLICKS = { hepsi: () => true, 'iki-dört': beat => beat % 2 === 1, bir: beat => beat === 0 };
 
+// Birer ölçü; x vuruş. each: vuruş başına adım.
+const GROOVES = {
+  rock: { name: 'Rock', each: 4, kick: 'x.......x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.' },
+  metal: { name: 'Metal', each: 4, kick: 'x.xxx.xxx.xxx.xx', snare: '....x.......x...', hat: 'x...x...x...x...' },
+  blues: { name: 'Blues (shuffle)', each: 3, kick: 'x.....x.x...', snare: '...x.....x..', hat: 'x.xx.xx.xx.x' },
+  funk: { name: 'Funk', each: 4, kick: 'x.x.......x..x..', snare: '....x..x.x..x...', hat: 'xxxxxxxxxxxxxxxx' },
+  balad: { name: 'Yavaş balad', each: 4, kick: 'x.........x.....', snare: '........x.......', hat: 'x.x.x.x.x.x.x.x.' },
+};
+
 function metronome() {
   const pick = (name, options) => el('select', { 'aria-label': name }, options.map(([value, text]) => el('option', { value }, text)));
   const bpm = el('input', { type: 'number', min: 30, max: 240, value: 80, 'aria-label': 'Tempo, BPM' });
@@ -132,9 +141,12 @@ function metronome() {
   const beats = pick('Ölçüdeki vuruş', [[4, '4/4'], [3, '3/4'], [2, '2/4']]);
   const parts = pick('Vuruş başına nota', [[1, '1 (dörtlük)'], [2, '2 (sekizlik)'], [3, '3 (üçleme)'], [4, '4 (on altılık)']]);
   const clicks = pick('Duyulan vuruşlar', [['hepsi', 'Hepsi'], ['iki-dört', 'Yalnızca 2 ve 4'], ['bir', 'Yalnızca 1']]);
+  const groove = pick('Çalan ses', [['', 'Metronom tıkı'], ...Object.entries(GROOVES).map(([key, { name }]) => [key, name])]);
+  const ramp = pick('Kendiliğinden hızlan', [[0, 'Kapalı'], [2, '2 ölçüde bir 5 BPM'], [4, '4 ölçüde bir 5 BPM'], [8, '8 ölçüde bir 5 BPM']]);
+  const top = el('input', { type: 'number', min: 30, max: 240, value: 120, 'aria-label': 'En çok, BPM' });
   const lights = el('div', { class: 'lights', 'aria-hidden': 'true' });
   const button = el('button', { type: 'button', class: 'primary' }, '▶ Başlat');
-  let sound, timer, step, next;
+  let sound, timer, step, next, noise;
 
   const tempo = () => Math.min(240, Math.max(30, Number(bpm.value) || 80));
   const drawLights = () => lights.replaceChildren(...Array.from({ length: Number(beats.value) }, (_, i) => el('i', {}, i + 1)));
@@ -147,16 +159,52 @@ function metronome() {
     tone.start(when);
     tone.stop(when + .06);
   };
+  const drum = {
+    kick: when => {
+      const tone = sound.createOscillator(), gain = sound.createGain();
+      tone.frequency.setValueAtTime(150, when);
+      tone.frequency.exponentialRampToValueAtTime(45, when + .12);
+      gain.gain.setValueAtTime(.9, when);
+      gain.gain.exponentialRampToValueAtTime(.001, when + .25);
+      tone.connect(gain).connect(sound.destination);
+      tone.start(when);
+      tone.stop(when + .26);
+    },
+    snare: when => { hiss(when, 1500, .45, .16); click(when, 190, .35); },
+    hat: when => hiss(when, 8000, .15, .05),
+  };
+  const hiss = (when, above, volume, length) => {
+    if (!noise) {
+      noise = sound.createBuffer(1, sound.sampleRate / 4, sound.sampleRate);
+      noise.getChannelData(0).forEach((_, i, data) => { data[i] = Math.random() * 2 - 1; });
+    }
+    const source = new AudioBufferSourceNode(sound, { buffer: noise });
+    const gain = sound.createGain();
+    gain.gain.setValueAtTime(volume, when);
+    gain.gain.exponentialRampToValueAtTime(.001, when + length);
+    source.connect(new BiquadFilterNode(sound, { type: 'highpass', frequency: above })).connect(gain).connect(sound.destination);
+    source.start(when);
+    source.stop(when + length);
+  };
+  const speedUp = () => {
+    const most = Math.min(240, Number(top.value) || 0);
+    if (tempo() >= most) return;
+    bpm.value = slide.value = Math.min(most, tempo() + 5);
+  };
   // Vuruşlar ses kartının saatine önceden yazılır; sayfa takılsa da tempo kaymaz.
   const plan = () => {
     while (next < sound.currentTime + .15) {
-      const each = Number(parts.value);
+      const drums = GROOVES[groove.value];
+      const each = drums?.each ?? Number(parts.value);
+      const bar = each * Number(beats.value);
+      if (step && step % (bar * (Number(ramp.value) || Infinity)) === 0) speedUp();
+      if (drums) Object.entries(drum).forEach(([name, hit]) => { if (drums[name][step % bar] === 'x') hit(next); });
       const beat = Math.floor(step / each) % Number(beats.value);
       const main = step % each === 0;
       if (main) {
-        if (CLICKS[clicks.value](beat)) click(next, beat ? 1000 : 1500, .5);
+        if (!drums && CLICKS[clicks.value](beat)) click(next, beat ? 1000 : 1500, .5);
         setTimeout(() => [...lights.children].forEach((light, i) => light.classList.toggle('on', Boolean(timer) && i === beat)), (next - sound.currentTime) * 1000);
-      } else if (clicks.value === 'hepsi') click(next, 700, .15);
+      } else if (!drums && clicks.value === 'hepsi') click(next, 700, .15);
       next += 60 / tempo() / each;
       step += 1;
     }
@@ -171,6 +219,7 @@ function metronome() {
   };
   button.addEventListener('click', async () => {
     if (timer) { stop(); return; }
+    stopMetronome(); // iki sayfadaki metronom birlikte çalmasın
     sound ??= new AudioContext();
     await sound.resume();
     step = 0;
@@ -184,10 +233,17 @@ function metronome() {
   bpm.addEventListener('change', () => { bpm.value = tempo(); });
   beats.addEventListener('change', () => { step = 0; drawLights(); });
   parts.addEventListener('change', () => { step = 0; });
+  groove.addEventListener('change', () => {
+    step = 0;
+    // Davul ritimleri 4/4'tür ve kendi bölünmelerini çalar.
+    if (groove.value) beats.value = 4;
+    [beats, parts, clicks].forEach(field => { field.disabled = Boolean(groove.value); });
+    drawLights();
+  });
   drawLights();
   return el('div', { class: 'stage metronome' }, lights,
     el('div', { class: 'tempo' }, bpm, el('span', {}, 'BPM'), slide, button),
-    el('div', { class: 'choices' }, ...[['Ölçüdeki vuruş', beats], ['Vuruş başına nota', parts], ['Duyulan vuruşlar', clicks]].map(([name, field]) => el('label', {}, el('span', {}, name), field))));
+    el('div', { class: 'choices' }, ...[['Çalan ses', groove], ['Kendiliğinden hızlan', ramp], ['En çok, BPM', top], ['Ölçüdeki vuruş', beats], ['Vuruş başına nota', parts], ['Duyulan vuruşlar', clicks]].map(([name, field]) => el('label', {}, el('span', {}, name), field))));
 }
 
 function metronomeView() {

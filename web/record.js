@@ -14,6 +14,9 @@ const openInput = deviceId => navigator.mediaDevices.getUserMedia({
   },
 });
 
+const listInputs = async () => (await navigator.mediaDevices.enumerateDevices())
+  .filter(d => d.kind === 'audioinput' && !['default', 'communications'].includes(d.deviceId));
+
 let closeRecorder = () => {};
 let pressRecord; // boşluk tuşunun yapacağı iş; yoksa tuş sayfayı kaydırır
 
@@ -40,6 +43,9 @@ function openRecorder(tabFile, again, test) {
   const backingChoice = el('label', { class: 'check', hidden: '' }, backing, 'Backing track (kendi gitarın susar)');
   const loop = el('input', { type: 'checkbox' });
   loop.checked = !test && (settings.loop ?? false);
+  const faster = el('input', { type: 'checkbox' });
+  faster.checked = settings.faster ?? false;
+  const fasterChoice = el('label', { class: 'check', hidden: !loop.checked && '' }, faster, 'Her turda %5 hızlan');
   const volume = el('input', { type: 'range', min: 0, max: 100, step: 5, value: settings.tabSound ?? 40 });
   const output = el('select', {});
   const film = el('input', { type: 'checkbox' });
@@ -74,6 +80,7 @@ function openRecorder(tabFile, again, test) {
       el('label', { hidden: test && '' }, 'Çalışacağın bölüm', part),
       el('label', { hidden: test && '' }, el('span', {}, 'Hız ', speedText), speed),
       el('label', { class: 'check', hidden: test && '' }, loop, 'Döngü'),
+      fasterChoice,
       el('label', { class: 'check' }, metronome, 'Metronom'),
       el('label', { class: 'check' }, film, 'Ellerimi de çek'),
       backingChoice),
@@ -207,9 +214,6 @@ function openRecorder(tabFile, again, test) {
     }
   });
   camera.addEventListener('change', () => openCamera(camera.value));
-
-  const listInputs = async () => (await navigator.mediaDevices.enumerateDevices())
-    .filter(d => d.kind === 'audioinput' && !['default', 'communications'].includes(d.deviceId));
 
   // Son seçilen giriş hatırlanır. O takılı değilse başkasına sessizce geçilmez; ilk açılışta tek giriş varsa o seçilir.
   async function connect() {
@@ -441,6 +445,7 @@ function openRecorder(tabFile, again, test) {
   });
   loop.addEventListener('change', () => {
     remember({ loop: loop.checked });
+    fasterChoice.hidden = !loop.checked;
     if (!score) return;
     const at = player.tickPosition;
     setEnd();
@@ -586,7 +591,15 @@ function openRecorder(tabFile, again, test) {
     if (counting) counting.beat = beat;
     else showBeat(beat);
   });
-  player.playerFinished.on(() => { if (recorder) finish(); });
+  player.playerFinished.on(() => {
+    if (recorder) finish();
+    // Döngüde her turun sonunda da bildirilir. Şarkının kendi hızında durur.
+    else if (player.isLooping && faster.checked && speed.value < 100) {
+      speed.value = Number(speed.value) + 5;
+      applySound();
+    }
+  });
+  faster.addEventListener('change', () => remember({ faster: faster.checked }));
   player.playerStateChanged.on(({ state }) => {
     const on = state === alphaTab.synth.PlayerState.Playing;
     // "Çalıyor" iki kez bildirilir: sayım başlarken ve sayım bitip tab başlarken.
@@ -646,6 +659,7 @@ function openRecorder(tabFile, again, test) {
     // Döngü yalnızca dinlemek içindir; kayıt bölüm sonunda kesilmez, "Bitir"e kadar sürer.
     if (loop.checked) {
       loop.checked = false;
+      fasterChoice.hidden = true;
       setEnd();
     }
     applyRange();
