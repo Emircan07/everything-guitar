@@ -101,8 +101,10 @@ def test_other_sites_are_refused(client):
 REQUEST = {"song": "Şarkı", "artist": "Grup", "guitar": "Strat", "amp": "Katana"}
 
 
-TONE = {"summary": "ok", "original_gear": "", "pickup": "", "guitar_controls": [], "channel": "", "amp_controls": [],
-        "effects": [], "adjustments": [], "assumptions": [], "confidence": "orta", "sources": []}
+SECTION = {"name": "Riff", "character": "", "pickup": "", "guitar_controls": [], "channel": "", "amp_controls": [], "switches": [], "effects": [], "playing": []}
+TONE = {"summary": "ok", "sections": [SECTION], "missing": [], "adjustments": [], "assumptions": [], "confidence": "orta", "sources": [],
+        "original": {"documented": False, "guitar": "", "amp": "", "effects": "", "note": "", "controls_documented": False, "controls": []},
+        "panel": {"verified": False, "controls": []}}
 
 
 def fake_claude(monkeypatch, stdout):

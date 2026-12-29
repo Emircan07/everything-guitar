@@ -23,7 +23,7 @@ from coach.plan import make_plan
 from coach.question import answer_question
 from coach.skills import proof_of, scores
 from coach.rig import build_rig
-from coach.tone import suggest_tone
+from coach.tone import confirm_panel, refine_tone, suggest_tone, upgrade
 
 WEB = Path(__file__).parent.parent / "web"
 PORT = 8321
@@ -202,16 +202,53 @@ class ToneRequest(BaseModel):
     guitar: Name
     amp: Name
     pedals: str = Field("", max_length=400)
+    fresh: bool = False
+
+
+class Heard(BaseModel):
+    section: Annotated[int, Field(ge=0)]
+    heard: Annotated[str, Field(min_length=1, max_length=300)]
 
 
 @app.post("/api/tones")
 def create_tone(request: ToneRequest):
-    return store_new("tones", {"request": request.model_dump(), "tone": suggest_tone(request.model_dump())})
+    asked = request.model_dump(exclude={"fresh"})
+    return store_new("tones", {"request": asked, "tone": suggest_tone(asked, [] if request.fresh else list_tones())})
 
 
 @app.get("/api/tones")
 def list_tones():
-    return load_all("tones/*.json")
+    return [record | {"tone": upgrade(record["tone"])} for record in load_all("tones/*.json")]
+
+
+@app.post("/api/tones/{record}/refine")
+def refine(record: RecordId, request: Heard):
+    """Eski ayar durur, düzeltilmişi yeni kayıt olur."""
+    old = load(DATA / "tones" / f"{record}.json")
+    tone = upgrade(old["tone"])
+    if request.section >= len(tone["sections"]):
+        raise HTTPException(404, "Kayıt bulunamadı.")
+    return store_new("tones", {"request": old["request"], "tone": refine_tone(old["request"], tone, request.section, request.heard)})
+
+
+class Panel(BaseModel):
+    controls: Annotated[list[Annotated[str, Field(max_length=60)]], Field(min_length=1, max_length=40)]
+
+
+@app.put("/api/tones/{record}/panel")
+def set_panel(record: RecordId, panel: Panel):
+    path = DATA / "tones" / f"{record}.json"
+    old = load(path)
+    save(path, old | {"tone": confirm_panel(upgrade(old["tone"]), panel.controls)})
+    return {}
+
+
+@app.delete("/api/tones/{record}")
+def delete_tone(record: RecordId):
+    path = DATA / "tones" / f"{record}.json"
+    load(path)
+    path.unlink()
+    return {}
 
 
 class RigRequest(BaseModel):

@@ -26,6 +26,7 @@
 <script src="/web/skills.js" defer></script>
 <script src="/web/tools.js" defer></script>
 <script src="/web/amp.js" defer></script>
+<script src="/web/tone.js" defer></script>
 <script src="/web/settings.js" defer></script>
 </head>
 <body>
@@ -190,15 +191,17 @@
     <form id="tone-form">
       <h2 id="tone-title">Yeni ton ayarı</h2>
       <div class="pair">
-        <label>Şarkı <input name="song" required maxlength="120" autocomplete="off"></label>
-        <label>Sanatçı <input name="artist" required maxlength="120" autocomplete="off"></label>
+        <label>Şarkı <input name="song" required maxlength="120" autocomplete="off" list="names-song"></label>
+        <label>Sanatçı <input name="artist" required maxlength="120" autocomplete="off" list="names-artist"></label>
       </div>
-      <label>Bölüm (isteğe bağlı) <input name="part" maxlength="120" placeholder="Solo, nakarat, temiz giriş" autocomplete="off"></label>
-      <label>Gitarın <input name="guitar" required maxlength="120" placeholder="Squier Stratocaster, SSS"></label>
-      <label>Amfin <input name="amp" required maxlength="120" placeholder="Boss Katana 50 MkII"></label>
-      <label>Pedalların (isteğe bağlı) <input name="pedals" maxlength="400"></label>
+      <label>Bölüm (boşsa ana bölümlerin hepsi) <input name="part" maxlength="120" placeholder="Solo, nakarat, temiz giriş" autocomplete="off"></label>
+      <label>Gitarın <input name="guitar" required maxlength="120" placeholder="Squier Stratocaster, SSS" autocomplete="off" list="names-guitar"></label>
+      <label>Amfin <input name="amp" required maxlength="120" placeholder="Boss Katana 50 MkII" autocomplete="off" list="names-amp"></label>
+      <label>Pedalların (isteğe bağlı) <input name="pedals" maxlength="400" autocomplete="off" list="names-pedals"></label>
+      <label class="check"><input type="checkbox" name="fresh" value="true"> Bildiklerini kullanma, baştan araştır</label>
       <div class="actions"><button class="primary">Hazırla</button><button type="button" data-close>Vazgeç</button></div>
     </form>
+    <datalist id="names-song"></datalist><datalist id="names-artist"></datalist><datalist id="names-guitar"></datalist><datalist id="names-amp"></datalist><datalist id="names-pedals"></datalist>
   </dialog>
   </div>
 </main>

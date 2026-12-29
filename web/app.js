@@ -485,26 +485,6 @@ function knobFace(value) {
 }
 const knob = ({ name, value, note }) => el('li', { title: note }, knobFace(value), el('b', {}, decimal(value)), el('span', {}, name));
 
-function showTone({ request, tone }) {
-  const panel = (name, setting, controls) => el('section', { class: 'panel' }, el('h2', {}, name), el('p', {}, setting), el('ul', { class: 'knobs' }, controls.map(knob)));
-  const named = (name, text) => el('span', {}, el('b', {}, name + ': '), text);
-  $('#tone').replaceChildren(
-    el('p', { class: 'lead' }, tone.summary),
-    el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => {
-      $('#tone-tabs [role=tab]').click();
-      buildTone([request.artist, request.song, request.part].filter(Boolean).join(', '));
-    } }, 'Bu tonu yazılım amfisinde kur')),
-    panel(request.amp, tone.channel, tone.amp_controls),
-    panel(request.guitar, tone.pickup, tone.guitar_controls),
-    el('div', { class: 'columns' }, ...[
-      bullets('Beğenmezsen', tone.adjustments.map(a => named(a.problem, a.fix))),
-      bullets('Efektler', tone.effects.map(e => named(e.name, e.setting)))].filter(Boolean)),
-    el('details', { class: 'more' }, el('summary', {}, t`Neden bu değerler (güven: ${tone.confidence})`),
-      bullets('Düğmeler', tone.amp_controls.filter(c => c.note).map(c => named(c.name, c.note))),
-      el('h3', {}, 'Özgün kayıttaki ekipman'), el('p', {}, tone.original_gear),
-      bullets('Varsayımlar', tone.assumptions), bullets('Kaynaklar', tone.sources.map(sourceLink))));
-}
-
 /* ---------- Program ve Ton'un ortak düzeni: liste, pencere, bekleme ---------- */
 
 function maker({ page, path, waiting, name, show, empty, before, open, close }) {
@@ -549,18 +529,6 @@ const plans = maker({
   open: () => go('#program/yeni'), close: () => go('#program'),
   before: request => { request.techniques = new FormData($('#plan-form')).getAll('techniques'); },
 });
-const GEAR = ['guitar', 'amp', 'pedals'];
-const toneDialog = $('#tone-dialog');
-$('[data-close]', toneDialog).addEventListener('click', () => toneDialog.close());
-const tones = maker({
-  page: $('#ton'), path: 'tones', show: showTone,
-  name: ({ request: r }) => `${r.artist}, ${r.song}${r.part ? ` (${r.part})` : ''}`,
-  waiting: 'Yapay zekâ amfini ve şarkıyı araştırıyor, yaklaşık 1 dakika',
-  empty: 'Şarkıyı, gitarını ve amfini yaz. Amfindeki düğmelere göre başlangıç ayarı hazırlanır.',
-  open: () => toneDialog.showModal(), close: () => toneDialog.close(),
-  before: request => GEAR.forEach(name => localStorage.setItem('gear.' + name, request[name])),
-});
-GEAR.forEach(name => { tones.form[name].value = localStorage.getItem('gear.' + name) ?? ''; });
 
 async function openPlans() {
   const [last] = await plans.refresh();
@@ -572,5 +540,4 @@ async function openPlans() {
 
 addEventListener('hashchange', route);
 addEventListener('DOMContentLoaded', route);
-[[refreshAnalyses, analysisForm], [tones.refresh, $('#song-tone')]]
-  .forEach(([load, page]) => load().catch(error => say($('.status', page), error.message, true)));
+refreshAnalyses().catch(error => say($('.status', analysisForm), error.message, true));

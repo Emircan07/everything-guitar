@@ -13,7 +13,7 @@
 - **Rank:** Temiz çaldığın en yüksek hıza göre her beceriye puan ve Bronz'dan Usta'ya rank. Her beceri, rank'ından beklenene göre 10 üzerinden not alır; seni hangisinin aşağı çektiğini görürsün. Yeni öğrendiğin şarkıdaki hatalar puanını düşürmez. Sayfada bütün rank'lar ve her birinin istediği hız görünür.
 - **Araçlar:** Yedi düzenli akort aleti, davul ritimli ve kendiliğinden hızlanabilen metronom, çaldığın notayı sapta yakan akor ve gam sayfası, bir dakikalık nota bulma ve kulak dersleri. Kulak dersleri nota, aralık, akor, akor dizisi ve gamı gerçek gitar kayıtlarıyla çalıştırır, karıştırdıklarını daha sık sorar. Yapay zekâ gerekmez. **Koça sor** ise sorunu, ölçülen becerilerini ve son kayıtlarını bilerek senin yapay zekânla yanıtlar.
 - **Yazılım amfisi:** Gitarını tak, uygulamanın içindeki gürültü kapısı, kompresör, wah, drive, amfi, kabin, modülasyon, delay ve reverb'den canlı çal. Düğmeleri çevir, hazır ton seç ya da istediğin tonu yaz, yapay zekân ayarlasın. Eklenti kurman gerekmez.
-- **Ton:** Şarkıya, gitarına ve amfine göre başlangıç ayarı.
+- **Ton:** Kendi gitarına ve amfine göre ayar; şarkının riffi, temiz bölümü ve solosu için ayrı ayrı. Yalnızca amfinde olan düğmeler gösterilir, kayıttaki ekipman ve kaynaklar yazılır. Nasıl duyulduğunu yaz ("çok bulanık"), yapay zekân düğmeleri düzeltsin. Araştırılmış şarkı ve amfi yeniden aranmaz.
 - **Temeller:** Manyetikler, volume ve tone düğmeleri, çalışan bir metronom ve temel teknikler; basit anlatım ve çizimlerle. Yapay zekâ gerekmez.
 - **Teori:** Etkileşimli dersler. Yapay zekâ gerekmez.
 - **Dil:** Türkçe ve İngilizce. İlk açılışta tarayıcının dili kullanılır, Ayarlar'dan değişir. Yapay zekâ da seçtiğin dilde yazar.

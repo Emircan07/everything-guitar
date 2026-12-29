@@ -431,6 +431,23 @@ div:has(> .tries) { margin-top: 1.5rem }
   .tones form { flex-wrap: wrap }
 }
 
+/* Kendi amfine ayar */
+.chain { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none }
+.chain li { display: flex; align-items: center; gap: .5rem; padding: .375rem .75rem; border: 1px solid var(--line); border-radius: 8px; overflow-wrap: anywhere }
+.chain li:not(:last-child)::after { content: '→' / ''; margin-right: -.25rem }
+#tone { display: grid; gap: var(--gap) }
+#tone > * { min-width: 0; margin-block: 0 }
+#tone .panel { margin: 0; padding: 1.25rem 1.5rem 1.5rem }
+#tone .check { display: flex; align-items: center; gap: .5rem }
+#tone .check input { width: 1.25rem; min-height: 1.25rem }
+.switches { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: 1rem; padding: 0; list-style: none }
+.hear { align-items: end }
+.hear label { flex: 1 1 18rem }
+.fixed { padding: 1rem 1.25rem; border-left: 4px solid var(--good); background: var(--surface) }
+.fixes { padding: 0; list-style: none }
+.fixes li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line) }
+.fixes button { flex: none }
+
 /* Rank. Amblemlerin zemini iki temada da koyu, metal renkler öyle seçildi. */
 #rank { max-width: 60rem }
 .t0 { --tier: #c98352; --deep: #7a4526 }
