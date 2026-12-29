@@ -1,4 +1,4 @@
-# RiffCoach
+# Everything Guitar
 
 A local guitar app that listens to you play, compares it with the tab, shows your mistakes and builds a practice plan for you. You bring your own AI: Claude Code, Codex, an API key, or a model on your own computer.
 
@@ -54,16 +54,17 @@ winget install Python.Python.3.11
 Close PowerShell and open it again so it can see the new programs, then:
 
 ```powershell
-npm install -g https://github.com/Emircan07/riffcoach/archive/refs/heads/main.tar.gz
-riffcoach
+npm install -g https://github.com/Emircan07/everything-guitar/archive/refs/heads/main.tar.gz
+guitar
 ```
 
-Skip the first two lines if you already have Node.js 20 or newer and Python 3.11. The first time you run `riffcoach` it installs the packages it needs, which takes a few minutes. The app then opens in your browser at `http://127.0.0.1:8321`. After that, typing `riffcoach` is enough.
+Skip the first two lines if you already have Node.js 20 or newer and Python 3.11. The first time you run `guitar` it installs the packages it needs, which takes a few minutes. The app then opens in your browser at `http://127.0.0.1:8321`. After that, typing `guitar` is enough.
 
 - **Update:** Run the `npm install -g` line again. Your recordings are kept.
-- **Uninstall:** `npm uninstall -g riffcoach`. Your recordings stay in the `guitarApp-data` folder in your user folder.
-- **"running scripts is disabled" error:** Type `npm.cmd` and `riffcoach.cmd` instead.
-- **macOS and Linux:** With Python 3.11 and Node.js installed, the same `npm` line and `riffcoach` command should work, but this has not been tested.
+- **Installed it as RiffCoach?** Run `npm uninstall -g riffcoach` once, then the `npm install -g` line above. Your recordings are kept.
+- **Uninstall:** `npm uninstall -g everything-guitar`. Your recordings stay in the `guitarApp-data` folder in your user folder.
+- **"running scripts is disabled" error:** Type `npm.cmd` and `guitar.cmd` instead.
+- **macOS and Linux:** With Python 3.11 and Node.js installed, the same `npm` line and `guitar` command should work, but this has not been tested.
 
 ## Choose your audio input
 
@@ -75,7 +76,7 @@ Any input your computer sees works; no particular brand or model is needed. Choo
 | Amp with USB audio | Connect the amp to the computer with a USB cable | If the tab plays through the amp, choose another output under **Play the tab through** |
 | Microphone | Put it close to the amp's speaker or the acoustic guitar; a laptop's built-in microphone also works | Wear headphones, otherwise the tab's sound gets into the recording. Record in a quiet room |
 
-An audio interface or USB amp gives a cleaner signal than a microphone, so the measurement is more reliable. Most testing so far was done with a USB amp; if something goes wrong with your setup, [open an issue](https://github.com/Emircan07/riffcoach/issues/new/choose).
+An audio interface or USB amp gives a cleaner signal than a microphone, so the measurement is more reliable. Most testing so far was done with a USB amp; if something goes wrong with your setup, [open an issue](https://github.com/Emircan07/everything-guitar/issues/new/choose).
 
 ## Connect your AI
 
@@ -114,7 +115,7 @@ Recording, measurement, the level test, the other tools and theory work without 
 
 ## Feedback
 
-Found a bug, or have an idea? [Open an issue](https://github.com/Emircan07/riffcoach/issues/new/choose), in English or Turkish. In the app, **Settings → Send feedback** leads to the same place.
+Found a bug, or have an idea? [Open an issue](https://github.com/Emircan07/everything-guitar/issues/new/choose), in English or Turkish. In the app, **Settings → Send feedback** leads to the same place.
 
 ## Development
 

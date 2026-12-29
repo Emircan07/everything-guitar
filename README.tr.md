@@ -1,4 +1,4 @@
-# RiffCoach
+# Everything Guitar
 
 Çaldığını dinleyip tab ile karşılaştıran, hatalarını gösteren ve sana göre program hazırlayan yerel bir gitar uygulaması. Kendi yapay zekânı bağlarsın: Claude Code, Codex, bir API anahtarı ya da bilgisayarındaki model.
 
@@ -56,16 +56,17 @@ winget install Python.Python.3.11
 PowerShell'i kapatıp yeniden aç (yeni programları görsün), sonra:
 
 ```powershell
-npm install -g https://github.com/Emircan07/riffcoach/archive/refs/heads/main.tar.gz
-riffcoach
+npm install -g https://github.com/Emircan07/everything-guitar/archive/refs/heads/main.tar.gz
+guitar
 ```
 
-Node.js 20 ya da daha yenisi ve Python 3.11 zaten kuruluysa ilk iki satırı atla. `riffcoach` ilk açılışta gereken paketleri kurar, birkaç dakika sürer. Sonra uygulama tarayıcıda `http://127.0.0.1:8321` adresinde açılır. Sonraki açılışlarda yalnızca `riffcoach` yazman yeter.
+Node.js 20 ya da daha yenisi ve Python 3.11 zaten kuruluysa ilk iki satırı atla. `guitar` ilk açılışta gereken paketleri kurar, birkaç dakika sürer. Sonra uygulama tarayıcıda `http://127.0.0.1:8321` adresinde açılır. Sonraki açılışlarda yalnızca `guitar` yazman yeter.
 
 - **Güncelleme:** `npm install -g` satırını yeniden çalıştır. Kayıtların silinmez.
-- **Kaldırma:** `npm uninstall -g riffcoach`. Kayıtların kullanıcı klasöründeki `guitarApp-data` içinde kalır.
-- **"running scripts is disabled" hatası:** `npm.cmd` ve `riffcoach.cmd` yaz.
-- **macOS ve Linux:** Python 3.11 ve Node.js kuruluysa aynı `npm` satırı ve `riffcoach` komutu kullanılır, ama denenmedi.
+- **RiffCoach adıyla mı kurmuştun?** Bir kez `npm uninstall -g riffcoach` yaz, sonra yukarıdaki `npm install -g` satırını çalıştır. Kayıtların durur.
+- **Kaldırma:** `npm uninstall -g everything-guitar`. Kayıtların kullanıcı klasöründeki `guitarApp-data` içinde kalır.
+- **"running scripts is disabled" hatası:** `npm.cmd` ve `guitar.cmd` yaz.
+- **macOS ve Linux:** Python 3.11 ve Node.js kuruluysa aynı `npm` satırı ve `guitar` komutu kullanılır, ama denenmedi.
 
 ## Ses girişini seç
 
@@ -77,7 +78,7 @@ Bilgisayarının gördüğü her giriş kullanılabilir, belli bir marka ya da m
 | USB'den ses veren amfi | Amfiyi USB kablosuyla bilgisayara bağla | Tab sesi amfiden geliyorsa **Tab nereden çalsın** listesinden başka bir çıkış seç |
 | Mikrofon | Amfinin hoparlörüne ya da akustik gitara yakın koy; dizüstünün kendi mikrofonu da olur | Kulaklık tak, yoksa tab sesi de kayda karışır. Sessiz bir odada kaydet |
 
-Ses kartı ve USB'li amfi mikrofondan daha temiz ses verir, ölçüm de daha güvenilir olur. Şimdiye kadarki denemelerin çoğu USB'li bir amfiyle yapıldı; sende bir sorun çıkarsa [bildir](https://github.com/Emircan07/riffcoach/issues/new/choose).
+Ses kartı ve USB'li amfi mikrofondan daha temiz ses verir, ölçüm de daha güvenilir olur. Şimdiye kadarki denemelerin çoğu USB'li bir amfiyle yapıldı; sende bir sorun çıkarsa [bildir](https://github.com/Emircan07/everything-guitar/issues/new/choose).
 
 ## Yapay zekânı bağla
 
@@ -116,7 +117,7 @@ Yapay zekâ bağlamadan kayıt, ölçüm, seviye testi, öteki araçlar ve teori
 
 ## Görüş bildir
 
-Hata, eksik ya da fikir için [GitHub'da yaz](https://github.com/Emircan07/riffcoach/issues/new/choose); Türkçe ya da İngilizce olabilir. Uygulamada **Ayarlar → Görüş bildir** aynı yere götürür.
+Hata, eksik ya da fikir için [GitHub'da yaz](https://github.com/Emircan07/everything-guitar/issues/new/choose); Türkçe ya da İngilizce olabilir. Uygulamada **Ayarlar → Görüş bildir** aynı yere götürür.
 
 ## Geliştirme
 

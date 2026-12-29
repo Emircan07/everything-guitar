@@ -39,6 +39,6 @@ function install() {
 }
 
 if (!existsSync(marker) || readFileSync(marker, 'utf8') !== wanted) install();
-console.log(say('RiffCoach çalışıyor: http://127.0.0.1:8321\nKapatmak için Ctrl+C.', 'RiffCoach is running: http://127.0.0.1:8321\nPress Ctrl+C to stop.'));
+console.log(say('Everything Guitar çalışıyor: http://127.0.0.1:8321\nKapatmak için Ctrl+C.', 'Everything Guitar is running: http://127.0.0.1:8321\nPress Ctrl+C to stop.'));
 process.on('SIGINT', () => {}); // Ctrl+C'de önce sunucu kapansın
 run(python, ['-m', 'coach.server']);

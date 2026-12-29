@@ -1,12 +1,12 @@
 {
-  "name": "riffcoach",
+  "name": "everything-guitar",
   "version": "1.0.0",
   "description": "Local guitar coach: compares your playing with a tab and builds a practice plan with your own AI (English, Türkçe)",
   "license": "PolyForm-Noncommercial-1.0.0",
   "private": true,
   "type": "module",
-  "repository": "github:Emircan07/riffcoach",
-  "bin": { "riffcoach": "bin/riffcoach.mjs" },
+  "repository": "github:Emircan07/everything-guitar",
+  "bin": { "guitar": "bin/guitar.mjs" },
   "files": ["bin", "coach/*.py", "docs", "tools", "web", "requirements.txt"],
   "engines": { "node": ">=20" },
   "dependencies": { "@coderline/alphatab": "1.9.0" }

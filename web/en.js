@@ -576,7 +576,7 @@ const EN = {
 
   /* Teori: ortak */
   'Müzik teorisi': 'Music theory',
-  'RiffCoach: Müzik teorisi': 'RiffCoach: Music theory',
+  'Everything Guitar: Müzik teorisi': 'Everything Guitar: Music theory',
   '{0} | Müzik teorisi': '{0} | Music theory',
   Dersler: 'Lessons',
   'Nota adları': 'Note names',

@@ -1,4 +1,4 @@
-# Denenmiş sürümler. basic-pitch ayrıca kurulur (bin/riffcoach.mjs): --no-deps ile, TensorFlow gelmesin diye.
+# Denenmiş sürümler. basic-pitch ayrıca kurulur (bin/guitar.mjs): --no-deps ile, TensorFlow gelmesin diye.
 librosa==0.11.0
 imageio-ffmpeg==0.8.2
 onnxruntime==1.32.0
