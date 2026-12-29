@@ -5,7 +5,7 @@ const TEXTS_EN = {
     before: () => [
       step('What is theory for, and how do you use these lessons?', `
         <p>Music theory is not a rule book. Music came first; people wondered why the things they liked sounded good, and gave those things names. Theory is the collection of those names. It does not tell you what to play, it tells you <strong>what you are playing</strong>. Once you know that, you memorise riffs faster, you can play a song in another position, and in a solo you choose where to go instead of guessing.</p>
-        <p>The lessons build on each other. In this first one we are after a single thing: <strong>what is sound, and why does the guitar have exactly 12 different notes?</strong> The ten lessons that follow all use the "half step" you meet here, so do not rush.</p>
+        <p>The lessons build on each other. In this first one we are after a single thing: <strong>what is sound, and why does the guitar have exactly 12 different notes?</strong> The lessons that follow all use the "half step" you meet here, so do not rush.</p>
         <p>Work like this: read a section, press the listen buttons, then pick up your guitar and do the same on your own strings. If something is unclear, do not move on, go back to the start of the section. Spreading one lesson over two or three days is perfectly normal. There are quiz questions at the end; five correct answers complete the lesson.</p>`),
       step('Sound is vibration', `
         <p>When you pick a string it swings back and forth, pushes the air, and your ear hears that as sound. The number of vibrations per second is called <dfn>frequency</dfn>, measured in hertz (Hz). The rule is simple: <strong>fast vibration sounds high, slow vibration sounds low.</strong></p>
@@ -979,6 +979,77 @@ E|--5--8--</pre>
       'Go back to natural minor and play fret 9 instead of fret 8: Dorian. Hear it open up.',
     ],
     summary: () => ['A mode: the same seven notes, another home.', 'Think of it as changing one note in a scale you know.', 'That one note gives the colour; it is heard when a chord supports it.', 'Take your time: get the pentatonic and chord tones solid first.'],
+  },
+  caged: {
+    goals: ['Find one chord in five places on the neck', 'Change chords with small three-string shapes without moving your hand', 'See which chord sits inside a pentatonic box'],
+    before: () => [
+      step('Why is half of your neck unused?', `
+        <p>Most guitarists know ${chordName('C', 'maj')} in two places: the open chord and the barre at fret 3. But the notes ${list('C', 'E', 'G')} are in every area of the neck. So the same chord can be played in every area; you only need the shape that lives there.</p>
+        <p>The good news: you will not memorise new shapes. The five open chords from your first weeks are enough: <strong>C, A, G, E, D</strong>. The order reads like a word, <dfn>CAGED</dfn>. In this lesson the letters say two different things: the <em>name</em> of the chord and the <em>shape</em> of your hand. "${chordName('C', 'maj')} in the E shape" means a ${chordName('C', 'maj')} played with a hand that looks like an open E chord.</p>
+        ${warn('<p>Taking the letter of the shape for the name of the chord. The shape only says what your hand looks like. The name always comes from <strong>which note the root lands on</strong>.</p>')}`),
+      step('How does an open chord move?', `
+        <p>You already did this with barre chords: you moved the open E shape and your index finger replaced the nut. The same is true for all five shapes. Put a finger where the open strings were and the shape can move to any fret.</p>
+        ${figure(`<div class="boxes">${cagedShapes(0, 'maj').map(s => chordBox({ name: t`${s.key} biçimi`, frets: s.frets }, noteMap(chordOf(0, 'maj'), 'degree'))).join('')}</div>`, `All five are ${chordName('C', 'maj')}. The number on the left is the fret the shape starts at. Press a diagram to hear it.`)}
+        <p>Each contains only 1, 3 and 5. The colour of the chord changes as it gets higher, its name does not.</p>`),
+      step('The roots that join the shapes', `
+        <p>Memorised one by one, the five shapes stay five strangers. What joins them is the roots. Every shape has its roots on certain strings:</p>
+        ${table(['Shape', 'Strings with the root', 'Root shared with the next shape'], [['C', '5 and 2', 'string 5'], ['A', '5 and 3', 'string 3'], ['G', '6, 3 and 1', 'strings 6 and 1'], ['E', '6, 4 and 1', 'string 4'], ['D', '4 and 2', 'string 2']])}
+        <p>Read the last column: a root of one shape is also a root of the next. Keep the string 5 root of the C shape and open your hand towards the higher frets: that is the A shape. The string 3 root of the A shape also belongs to the G shape. So the order never breaks: <strong>C → A → G → E → D → C again</strong>, one octave higher.</p>
+        ${example(`<p>For ${chordName('C', 'maj')}: the C shape is open, the A shape starts at fret 3, the G shape at fret 5, the E shape at fret 8 and the D shape at fret 10. At fret 12 the C shape comes back.</p>`)}
+        ${think(`Which shape does the order start with for ${chordName('G', 'maj')}?`, 'The G shape, because that is the open one. Then come E (fret 3), D (fret 5), C (fret 7) and A (fret 10). Same order, different start.')}
+        <p>Pick a root below and press the shapes one after another. The faded dots are the other places of the chord; watch how each shape locks into its neighbour.</p>`),
+    ],
+    after: () => [
+      step('You will not use them all equally', `
+        <p>Let's be honest: the E and A shapes are the comfortable barre chords and you will play those most. The full G and D shapes are hard to hold, and the C shape needs a wide stretch. The real value of CAGED is not holding down six strings but <strong>seeing where the chord's notes are</strong>.</p>
+        <p>So you mostly play parts of the shapes: three or four strings are enough. Single notes are enough too; this is how the notes of the A and E shapes sound one by one:</p>
+        ${riff('A walk through the A shape', '5.3 4.5 3.5 2.5 | 1.3 2.5 3.5 4.5')}
+        ${riff('A walk through the E shape', '6.8 5.10 4.10 3.9 | 2.8 1.8 2.8 3.9')}
+        <p>Both contain the same three notes. Landing on a chord tone in a solo means seeing the shape under your hand and stopping on one of these notes.</p>`),
+      step('Minor: only the 3rd moves', `
+        <p>The minor version of each shape is its 3rd moved one fret lower. There is no new system to learn; you only need to know which finger holds the 3rd.</p>
+        ${figure(`<div class="boxes">${cagedShapes(9, 'min').map(s => chordBox({ name: t`${s.key} biçimi`, frets: s.frets }, noteMap(chordOf(9, 'min'), 'degree'))).join('')}</div>`, `Five places for ${chordName('A', 'min')}. Find the ♭3: it is the only difference from major.`)}
+        <p>The minor G and C shapes are rarely held in full, but knowing where their notes are is very useful in a solo.</p>`),
+      step('Triad: three strings, three notes', `
+        <p>A whole chord is three notes. Play one of each on three neighbouring strings and you have a <dfn>triad</dfn>: nothing doubled, nothing extra. With two guitars in a band, two six-string chords smother each other; if one plays low and the other plays triads on the three thin strings, both are heard.</p>
+        <p>Three notes can be stacked in three orders. With the root lowest it is called <strong>root position</strong>, with the 3rd lowest <strong>1st inversion</strong>, with the 5th lowest <strong>2nd inversion</strong>:</p>
+        ${figure(`<div class="boxes">${triadShapes(0, 'maj', 0).map(s => chordBox({ name: ['Kök durumu', '1. çevrim', '2. çevrim'][s.inversion], frets: s.frets }, noteMap(chordOf(0, 'maj'), 'degree'))).join('')}</div>`, `The three positions of the ${chordName('C', 'maj')} triad on the first three strings.`)}
+        <p>These are the thin-string ends of the CAGED shapes. Not something new, just a small piece of a shape you know.</p>`),
+      step('Changing chords without moving your hand', `
+        <p>This is where triads shine. Play ${chordName('C', 'maj')} – ${chordName('G', 'maj')} – ${chordName('A', 'min')} – ${chordName('F', 'maj')} with barre chords and your hand runs up and down the neck. On the first three strings all four chords sit within a few frets:</p>
+        ${riff('Four chords in one spot', '3.5+2.5+1.3/2 3.5+2.5+1.3/2 | 3.4+2.3+1.3/2 3.4+2.3+1.3/2 | 3.5+2.5+1.5/2 3.5+2.5+1.5/2 | 3.5+2.6+1.5/2 3.5+2.6+1.5/2')}
+        <p>At every change most notes stay or move a fret or two. This is called <dfn>voice leading</dfn>: the chords sound like three melodies walking together, not like blocks placed in a row. From ${chordName('A', 'min')} to ${chordName('F', 'maj')} a single finger moves a single fret.</p>
+        <p>The rule is simple: <strong>choose the position of the next chord that is closest to what is under your hand now.</strong></p>
+        ${think(`Which notes stay in place between ${chordName('C', 'maj')} and ${chordName('A', 'min')}?`, `${n('C')} and ${n('E')}. ${n('G')} rises two frets to become ${n('A')}. In the tab only string 1 changes, from 3 to 5.`)}`),
+      step('The pentatonic box and the chord share a place', `
+        <p>The five pentatonic boxes from lesson 6 and the five CAGED shapes are two views of one map. Every box has a shape inside it. Look at box 1 of ${chordName('A', 'min')} pentatonic (frets 5–8):</p>
+        ${figure(fretboard(noteMap(scaleOf(9, 'minorPent'), 'degree'), { span: [5, 8] }), `${n('A')} minor pentatonic, box 1. The dots marked 1, ♭3 and 5 are the ${chordName('A', 'min')} chord in the E shape.`)}
+        <p>Join the three coloured degrees and the ${chordName('A', 'min')} barre chord in the E shape appears. The other two notes (4 and ♭7) are passing notes between them. Once you see the chord inside the box, a solo stops being a walk around five random notes.</p>
+        ${riff('Start on a chord tone, end on a chord tone', '3.7/0.5 3.5/0.5 4.7 3.5/0.5 3.7/0.5 2.5 | 1.5 2.8 2.5 3.5')}
+        <p>The same box works for ${chordName('C', 'maj')}, because ${n('C')} major pentatonic is the same five notes. Then the shape inside it is the G shape.</p>`),
+      step('How to practise this', `
+        <p>Do not try to memorise five shapes, two types and twelve roots at once. Go in this order and give each step a few days:</p>
+        <ol>
+          <li><strong>One chord, two shapes.</strong> Play ${chordName('C', 'maj')} in the A and E shapes and say the roots.</li>
+          <li><strong>Put the G shape between them.</strong> Do not hold it all, play only strings 3, 2 and 4. See how the two shapes meet.</li>
+          <li><strong>Add the D and C shapes.</strong> Now the 12-fret tour is complete.</li>
+          <li><strong>Change the root.</strong> Do the same tour for ${n('G')} and ${n('A')}.</li>
+          <li><strong>Move on to triads.</strong> Play the chords of a song you know on the first three strings only, moving your hand as little as possible.</li>
+        </ol>
+        <p>If you cannot find the root within a second, the problem is not the shape but knowing the notes. Work on strings 6 and 5 in the <a href="#sap">Neck game</a>, then come back.</p>`),
+      step('Check yourself', review(
+        ['Which shape comes after E in the CAGED order?', 'The D shape. They share the root on string 4.'],
+        [`At which fret do you play ${chordName('D', 'maj')} with the A shape?`, `Fret 5: string 5, fret 5 is ${n('D')}.`],
+        ['How do you turn a major shape into minor?', 'Lower the 3rd by one fret. The root and the 5th stay.'],
+        [`${list('E', 'G', 'C')} from low to high: which chord, which position?`, `${chordName('C', 'maj')}, 1st inversion. The 3rd is lowest.`],
+        [`Which chord shape sits in box 1 of ${n('A')} minor pentatonic?`, `${chordName('A', 'min')} in the E shape.`])),
+    ],
+    practice: () => [
+      `Play ${chordName('C', 'maj')} in five places along the neck. In each place find the root first and say its name.`,
+      'Set the metronome slow and play the four-chord triad progression. Keep your hand in one spot.',
+      `Play a phrase in the ${n('A')} minor pentatonic box and end only on a note that is 1, ♭3 or 5.`,
+    ],
+    summary: () => ['The five open chord shapes cover the whole neck in the order C, A, G, E, D.', 'The shapes are joined by shared roots; the root names the chord.', 'A triad is the bare chord on three strings; it has three positions.', 'Choose the closest position and your hand stays put while the chords move like melodies.'],
   },
 };
 

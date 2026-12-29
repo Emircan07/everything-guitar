@@ -74,6 +74,7 @@ button { cursor: pointer }
 button:hover { border-color: var(--accent) }
 button.play { background: var(--accent); color: var(--on-accent); border-color: transparent; min-width: 8rem }
 button:disabled { cursor: default }
+[hidden] { display: none !important }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
 .bar { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: end; margin: 0 0 1rem }
 .bar label, aside label { display: grid; gap: .2rem; font-size: .9rem; color: var(--muted) }
@@ -132,6 +133,13 @@ svg [data-midi], svg [data-key], svg [data-chord] { cursor: pointer }
 .options button.wrong { border: 2px solid var(--bad); color: var(--bad) }
 .answer { min-height: 1.7em }
 .good { color: var(--good) } .bad { color: var(--bad) }
+.listen-bar { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin: 0 0 1rem }
+.listen-bar .status { margin: 0; color: var(--muted) } .listen-bar .error { color: var(--bad) }
+.game .q { font: 600 1.5rem var(--head); margin-bottom: .3rem } .game .answer { margin-bottom: .6rem }
+/* Harita: kırmızı takılıyorsun, sarı oturuyor, yeşil biliyorsun. Renk tek işaret olmasın diye çerçeve de değişir. */
+.m0 { --f: #c4473a; --t: #fff } .m1 { --f: var(--d1); --t: #1a120c } .m2 { --f: #4fa866; --t: #0a1a0f } .mx { --f: #57483f; --t: #efe6dc }
+.dot.m0 circle { stroke: #fff; stroke-width: 2; stroke-dasharray: 3 3 } .dot.m2 circle { stroke: #fff; stroke-width: 2 }
+.chips .m0 { border-top-style: dashed }
 .next { display: flex; justify-content: space-between; margin-top: 2rem }
 @media (max-width: 1000px) {
   body { display: block }
@@ -145,7 +153,7 @@ svg [data-midi], svg [data-key], svg [data-chord] { cursor: pointer }
 <body>
 <aside>
   <h2>Müzik teorisi</h2>
-  <nav aria-label="Dersler"><ol id="nav"></ol></nav>
+  <nav aria-label="Dersler"><ol id="practice"></ol><ol id="nav"></ol></nav>
   <label>Nota adları
     <select id="naming"><option value="letters">C D E F G A B</option><option value="solfege">Do Re Mi Fa Sol La Si</option></select>
   </label>
@@ -153,11 +161,14 @@ svg [data-midi], svg [data-key], svg [data-chord] { cursor: pointer }
 <main id="main" tabindex="-1"></main>
 <script src="en.js"></script>
 <script src="dil.js"></script>
+<script src="ui.js"></script>
 <script src="theory.js"></script>
 <script src="sound.js"></script>
+<script src="listen.js"></script>
 <script src="visuals.js"></script>
 <script src="texts.js"></script>
 <script src="texts.en.js"></script>
+<script src="practice.js"></script>
 <script src="lessons.js"></script>
 </body>
 </html>

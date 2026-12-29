@@ -93,6 +93,35 @@ function chordShapes(pc, type) {
   if (A_SHAPES[type]) shapes.push({ name: 'Kökü 5. telde', frets: move(A_SHAPES[type], mod12(pc - 9)) });
   return shapes;
 }
+// Beş açık akor biçimi, sapta bu sırayla birbirine eklenir. root: biçimin açık halinin kökü.
+const CAGED = {
+  C: { root: 0, maj: [X, 3, 2, 0, 1, 0], min: [X, 3, 1, 0, 1, X] },
+  A: { root: 9, maj: [X, 0, 2, 2, 2, 0], min: [X, 0, 2, 2, 1, 0] },
+  G: { root: 7, maj: [3, 2, 0, 0, 0, 3], min: [3, 1, 0, 0, 3, 3] },
+  E: { root: 4, maj: [0, 2, 2, 1, 0, 0], min: [0, 2, 2, 0, 0, 0] },
+  D: { root: 2, maj: [X, X, 0, 2, 3, 2], min: [X, X, 0, 2, 3, 1] },
+};
+const cagedShapes = (pc, type) => Object.entries(CAGED)
+  .map(([key, shape]) => ({ key, by: mod12(pc - shape.root), frets: shape[type].map(f => (f === null ? null : f + mod12(pc - shape.root))) }))
+  .sort((a, b) => a.by - b.by);
+
+// Yan yana üç telde kapalı üçlüler: kök, 1. ve 2. çevrim. top: en ince telin sırası (0 = 1. tel).
+function triadShapes(pc, type, top) {
+  const tones = parseFormula(CHORDS[type].formula).map(s => mod12(pc + s.semis));
+  return [0, 1, 2].map(inversion => {
+    const strings = [top + 2, top + 1, top];
+    let last = -1;
+    let midis = strings.map((s, i) => {
+      const tone = tones[(inversion + i) % 3];
+      last = i ? last + 1 + mod12(tone - last - 1) : TUNING[s] + mod12(tone - TUNING[s]);
+      return last;
+    });
+    if (midis.some((m, i) => m < TUNING[strings[i]])) midis = midis.map(m => m + 12);
+    const frets = Array(6).fill(null);
+    strings.forEach((s, i) => { frets[5 - s] = midis[i] - TUNING[s]; });
+    return { inversion, frets };
+  });
+}
 const shapeMidis = frets => frets.flatMap((f, i) => (f === null ? [] : [TUNING[5 - i] + f]));
 
 // Gamın her sesinden birer atlayarak üst üste üç ses.

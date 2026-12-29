@@ -24,6 +24,17 @@ function pitchOf(samples, rate) {
   return rate / (lag + (bend > 0 ? (before - after) / (2 * bend) : 0));
 }
 
+// Ses işleme kapalı olmalı: tarayıcının gürültü engelleme ve otomatik seviyesi gitarı bozar.
+const openInput = (deviceId, more) => navigator.mediaDevices.getUserMedia({
+  audio: {
+    deviceId: deviceId ? { exact: deviceId } : undefined,
+    echoCancellation: false, noiseSuppression: false, autoGainControl: false, ...more,
+  },
+});
+
+const listInputs = async () => (await navigator.mediaDevices.enumerateDevices())
+  .filter(d => d.kind === 'audioinput' && !['default', 'communications'].includes(d.deviceId));
+
 const midiOf = hertz => 69 + 12 * Math.log2(hertz / 440);
 
 let stopListening = () => {};

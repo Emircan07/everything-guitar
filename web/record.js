@@ -6,17 +6,6 @@ const EDGE = 48; // piksel; başlangıç ölçüsünün solunda kalan pay
 
 const isGuitar = track => !track.staves[0].isPercussion && track.playbackInfo.program >= 24 && track.playbackInfo.program <= 31;
 
-// Ses işleme kapalı olmalı: tarayıcının gürültü engelleme ve otomatik seviyesi gitarı bozar.
-const openInput = (deviceId, more) => navigator.mediaDevices.getUserMedia({
-  audio: {
-    deviceId: deviceId ? { exact: deviceId } : undefined,
-    echoCancellation: false, noiseSuppression: false, autoGainControl: false, ...more,
-  },
-});
-
-const listInputs = async () => (await navigator.mediaDevices.enumerateDevices())
-  .filter(d => d.kind === 'audioinput' && !['default', 'communications'].includes(d.deviceId));
-
 let closeRecorder = () => {};
 let pressRecord; // boşluk tuşunun yapacağı iş; yoksa tuş sayfayı kaydırır
 

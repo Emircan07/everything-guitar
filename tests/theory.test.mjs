@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('../web/theory.js', import.meta.url), 'utf8');
 const t = vm.runInNewContext(`${source}
-({ spellSet, spellFrom, SCALES, MODES, CHORDS, chordShapes, shapeMidis, diatonicChords, pitchClass, showNote, mod12 })`);
+({ spellSet, spellFrom, SCALES, MODES, CHORDS, chordShapes, shapeMidis, diatonicChords, pitchClass, showNote, mod12, cagedShapes, triadShapes, TUNING })`);
 const names = notes => [...notes].map(n => n.name).join(' ');
 const scale = (root, key) => names(t.spellSet(t.pitchClass(root), t.SCALES[key].formula));
 
@@ -62,4 +62,44 @@ test('her akor şeması yalnızca akorun seslerini içerir, kök en kalın sesti
 test('nota adları iki yazımla gösterilir', () => {
   assert.equal(t.showNote('Bb', false), 'B♭');
   assert.equal(t.showNote('F#', true), 'Fa♯');
+});
+
+test('CAGED biçimleri ve üçlüler yalnızca akorun seslerinden oluşur ve sapa sığar', () => {
+  for (const type of ['maj', 'min']) {
+    for (let pc = 0; pc < 12; pc++) {
+      const tones = [...t.spellSet(pc, t.CHORDS[type].formula)].map(n => n.pc);
+      const shapes = [...t.cagedShapes(pc, type)];
+      // Sıra hangi biçimle başlarsa başlasın C, A, G, E, D döngüsüdür.
+      assert.ok('CAGEDCAGED'.includes(shapes.map(s => s.key).join('')), `${pc} ${type}`);
+      const triads = [0, 1, 2, 3].flatMap(top => [...t.triadShapes(pc, type, top)]);
+      for (const { key, inversion, frets } of [...shapes, ...triads]) {
+        const name = `${pc} ${type} ${key ?? inversion}`;
+        const played = [...t.shapeMidis(frets)];
+        const pressed = [...frets].filter(f => f !== null);
+        assert.deepEqual([...new Set(played.map(t.mod12))].sort(), [...tones].sort(), name);
+        assert.ok(Math.min(...pressed) >= 0 && Math.max(...pressed) <= 15, `${name}: ${pressed}`);
+        assert.ok(Math.max(...pressed) - Math.min(...pressed) <= 4, name);
+        assert.equal(t.mod12(played[0]), tones[inversion ?? 0], name);
+        assert.deepEqual(played, [...played].sort((a, b) => a - b), name);
+      }
+    }
+  }
+});
+
+test('günlük tekrar: bilinen seyrekleşir, takılınan ertesi gün gelir', () => {
+  const p = vm.runInNewContext(`${readFileSync(new URL('../web/practice.js', import.meta.url), 'utf8')}
+({ reschedule, dueLessons, nextLevel, pickWeak })`);
+  let entry = p.reschedule(undefined, false, 100);
+  assert.equal(entry.due, 101);
+  const waits = [1, 2, 3, 4, 5, 6].map(() => { const day = entry.due; entry = p.reschedule(entry, true, day); return entry.due - day; });
+  assert.deepEqual(waits, [3, 7, 14, 30, 60, 60]);
+  assert.equal(p.reschedule(entry, false, 500).due, 501);
+  // Yeni sistemden önce tamamlanan ders hemen, yarım kalan ders hiç sorulmaz.
+  const state = { done: { a: 9, b: 5, c: 4, d: 5 }, review: { b: { box: 0, due: 99 }, d: { box: 1, due: 102 } } };
+  assert.deepEqual([...p.dueLessons(['a', 'b', 'c', 'd'], state, 100)], ['a', 'b']);
+  assert.equal(p.nextLevel(undefined, true, 1), 1);
+  assert.equal(p.nextLevel(3, true, 10), 3); // yavaş yanıt en üst düzeye çıkarmaz
+  assert.equal(p.nextLevel(5, true, 10), 5);
+  assert.equal(p.nextLevel(1, false, 1), 0);
+  assert.equal(p.pickWeak(['x', 'y'], { x: 5, y: 0 }, () => 0.5), 'y');
 });

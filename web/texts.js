@@ -53,7 +53,7 @@ const TEXTS = {
     before: () => [
       step('Teori ne işe yarar, bu derslere nasıl çalışılır?', `
         <p>Müzik teorisi bir kurallar kitabı değildir. Önce müzik vardı; insanlar hoşlarına giden şeyin neden hoş duyulduğunu merak etti ve ona adlar verdi. Teori bu adların toplamıdır. Sana ne çalacağını söylemez, <strong>çaldığın şeyin ne olduğunu</strong> söyler. Bunu bilince bir riffi daha çabuk ezberler, bir şarkıyı başka yerden çalabilir, soloda nereye basacağını tahmin etmek yerine seçersin.</p>
-        <p>Dersler birbirinin üstüne kurulu. Bu ilk derste tek bir şeyin peşindeyiz: <strong>ses nedir ve gitarda neden tam 12 farklı nota var?</strong> Sonraki on dersin hepsi buradaki "yarım ses" kavramını kullanacak, o yüzden acele etme.</p>
+        <p>Dersler birbirinin üstüne kurulu. Bu ilk derste tek bir şeyin peşindeyiz: <strong>ses nedir ve gitarda neden tam 12 farklı nota var?</strong> Sonraki derslerin hepsi buradaki "yarım ses" kavramını kullanacak, o yüzden acele etme.</p>
         <p>Şöyle çalış: bir bölümü oku, dinleme düğmelerine bas, sonra gitarını alıp aynısını kendi tellerinde yap. Anlamadığın yerde ilerleme, başa dön. Bir dersi iki üç güne bölmek gayet normaldir. En sonda alıştırma soruları var; beş doğru yapınca ders tamamlanmış sayılır.</p>`),
       step('Ses titreşimdir', `
         <p>Tele vurduğunda tel ileri geri titrer, havayı iter ve kulağın bunu ses olarak duyar. Saniyedeki titreşim sayısına <dfn>frekans</dfn> denir, birimi hertz'dir (Hz). Kural basit: <strong>hızlı titreşim ince, yavaş titreşim kalın ses verir.</strong></p>
@@ -1027,5 +1027,76 @@ E|--5--8--</pre>
       'Doğal minöre dön, 8. perde yerine 9. perdeyi çal: doryen. Açılmayı duy.',
     ],
     summary: () => ['Mod: aynı yedi nota, başka bir ev.', 'Bildiğin gamda tek notayı değiştirerek düşün.', 'Rengi o tek nota verir; akorla desteklenirse duyulur.', 'Acele etme: önce pentatonik ve akor sesleri otursun.'],
+  },
+  caged: {
+    goals: ['Bir akoru sapta beş ayrı yerde bulmak', 'Üç telli küçük akorlarla elini kaydırmadan akor değiştirmek', 'Pentatonik kutunun içinde hangi akorun durduğunu görmek'],
+    before: () => [
+      step('Sapın yarısı neden boş duruyor?', `
+        <p>Çoğu gitarist ${chordName('C', 'maj')} akorunu iki yerde bilir: açık hali ve 3. perdedeki barre. Oysa ${list('C', 'E', 'G')} notaları sapın her bölgesinde var. Demek ki aynı akor her bölgede çalınabilir, yalnızca oradaki biçimi bilmek gerekir.</p>
+        <p>İyi haber: yeni biçim ezberlemeyeceksin. İlk günlerde öğrendiğin beş açık akor yeter: <strong>C, A, G, E, D</strong>. Bu sıra bir kelime gibi okunur, <dfn>CAGED</dfn>. Bu derste harfler iki ayrı şey söyleyecek: akorun <em>adı</em> ve elin <em>biçimi</em>. "E biçiminde ${chordName('C', 'maj')}", açık E akoruna benzeyen bir el duruşuyla çalınan ${chordName('C', 'maj')} demektir.</p>
+        ${warn('<p>Biçimin harfini akorun adı sanmak. Biçim yalnızca elinin nasıl durduğunu söyler. Akorun adını her zaman <strong>kökün hangi notaya geldiği</strong> belirler.</p>')}`),
+      step('Açık akor nasıl kayar?', `
+        <p>Barre akorda bunu zaten yaptın: açık E biçimini kaydırdın, işaret parmağın üst eşiğin yerine geçti. Aynı şey beş biçimin hepsinde geçerlidir. Açık akordaki boş tellerin yerine parmak koyarsan biçim artık her perdeye taşınabilir.</p>
+        ${figure(`<div class="boxes">${cagedShapes(0, 'maj').map(s => chordBox({ name: t`${s.key} biçimi`, frets: s.frets }, noteMap(chordOf(0, 'maj'), 'degree'))).join('')}</div>`, `Beşi de ${chordName('C', 'maj')} akoru. Soldaki sayı kaçıncı perdeden başlandığını gösterir. Şemaya basıp dinle.`)}
+        <p>Hepsinde yalnızca 1, 3 ve 5 var. Ses inceldikçe akorun rengi değişir, adı değişmez.</p>`),
+      step('Biçimleri birbirine bağlayan kökler', `
+        <p>Beş biçimi ayrı ayrı ezberlersen beş yabancı şekil olur. Onları bağlayan şey köklerdir. Her biçimin kökleri belli tellerdedir:</p>
+        ${table(['Biçim', 'Kökün olduğu teller', 'Sonraki biçimle ortak kök'], [['C', '5 ve 2', '5. tel'], ['A', '5 ve 3', '3. tel'], ['G', '6, 3 ve 1', '6. ve 1. tel'], ['E', '6, 4 ve 1', '4. tel'], ['D', '4 ve 2', '2. tel']])}
+        <p>Son sütunu oku: bir biçimin kökü, sonraki biçimin de köküdür. C biçiminin 5. teldeki kökünü yerinde bırak, elini üst tarafına aç: A biçimi oldu. A biçiminin 3. teldeki kökü G biçiminin de köküdür. Böylece sıra hiç bozulmaz: <strong>C → A → G → E → D → yine C</strong>, bir oktav yukarıda.</p>
+        ${example(`<p>${chordName('C', 'maj')} için: C biçimi açık, A biçimi 3. perdede, G biçimi 5. perdede, E biçimi 8. perdede, D biçimi 10. perdede başlar. 12. perdede yeniden C biçimi gelir.</p>`)}
+        ${think(`${chordName('G', 'maj')} akorunda sıra hangi biçimle başlar?`, 'G biçimiyle, çünkü açık çalınan odur. Ardından E (3. perde), D (5. perde), C (7. perde) ve A (10. perde) gelir. Sıra aynı, yalnızca başlangıç değişti.')}
+        <p>Aşağıda bir kök seç, biçimlere sırayla bas. Soluk noktalar akorun öteki yerleridir; her biçimin yanındakine nasıl yapıştığını izle.</p>`),
+    ],
+    after: () => [
+      step('Hepsini aynı güçte kullanmayacaksın', `
+        <p>Dürüst olalım: E ve A biçimleri elin rahat ettiği barre akorlardır, en çok onları basarsın. G ve D biçimlerini tam basmak zordur, C biçimi de geniş açılma ister. CAGED'in asıl değeri altı teli birden basmak değil, <strong>akorun seslerinin nerede olduğunu görmek</strong>tir.</p>
+        <p>Bu yüzden biçimleri çoğu zaman parça parça çalarsın: üç dört tel yeter. Tek tek çalmak da yeter; A ve E biçimlerinin sesleri sırayla çalınınca şöyle duyulur:</p>
+        ${riff('A biçiminde gezinti', '5.3 4.5 3.5 2.5 | 1.3 2.5 3.5 4.5')}
+        ${riff('E biçiminde gezinti', '6.8 5.10 4.10 3.9 | 2.8 1.8 2.8 3.9')}
+        <p>İkisinde de aynı üç nota var. Solo çalarken "akor sesine inmek" dediğimiz şey, elinin altındaki biçimi görüp bu notalardan birinde durmaktır.</p>`),
+      step('Minör: yalnızca 3. ses iner', `
+        <p>Her biçimin minörü, içindeki 3. sesin bir perde kalına kaymasıdır. Yeni bir sistem öğrenmene gerek yok; hangi parmağın 3. sesi tuttuğunu bilmen yeter.</p>
+        ${figure(`<div class="boxes">${cagedShapes(9, 'min').map(s => chordBox({ name: t`${s.key} biçimi`, frets: s.frets }, noteMap(chordOf(9, 'min'), 'degree'))).join('')}</div>`, `${chordName('A', 'min')} akorunun beş yeri. ♭3 olan noktayı bul: majörden tek fark odur.`)}
+        <p>Minör G ve C biçimleri tam halleriyle pek basılmaz, ama notalarının yeri soloda çok işe yarar.</p>`),
+      step('Üçlü: üç tel, üç nota', `
+        <p>Bir akorun tamamı üç notadır. Yan yana üç telde birer tanesini çalarsan <dfn>üçlü</dfn> (triad) elde edersin: ne tekrar var ne fazlalık. Grupta iki gitar varsa altı telli iki akor birbirini boğar; biri altta kalın çalarken öteki ince üç telde üçlü çalarsa ikisi de duyulur.</p>
+        <p>Üç nota üç farklı sırada dizilebilir. En kalında kök varsa <strong>kök durumu</strong>, 3. ses varsa <strong>1. çevrim</strong>, 5. ses varsa <strong>2. çevrim</strong> denir:</p>
+        ${figure(`<div class="boxes">${triadShapes(0, 'maj', 0).map(s => chordBox({ name: ['Kök durumu', '1. çevrim', '2. çevrim'][s.inversion], frets: s.frets }, noteMap(chordOf(0, 'maj'), 'degree'))).join('')}</div>`, `${chordName('C', 'maj')} üçlüsünün ilk üç teldeki üç duruşu.`)}
+        <p>Bunlar CAGED biçimlerinin ince tellerdeki uçlarıdır. Yeni bir bilgi değil, bildiğin biçimin küçük bir parçası.</p>`),
+      step('Elini kaydırmadan akor değiştirmek', `
+        <p>Üçlülerin asıl gücü buradadır. ${chordName('C', 'maj')} – ${chordName('G', 'maj')} – ${chordName('A', 'min')} – ${chordName('F', 'maj')} yürüyüşünü barre akorlarla çalarsan elin sapta gidip gelir. İlk üç telde ise dört akor da aynı dört perdenin içindedir:</p>
+        ${riff('Dört akor, dört perde', '3.5+2.5+1.3/2 3.5+2.5+1.3/2 | 3.4+2.3+1.3/2 3.4+2.3+1.3/2 | 3.5+2.5+1.5/2 3.5+2.5+1.5/2 | 3.5+2.6+1.5/2 3.5+2.6+1.5/2')}
+        <p>Her geçişte notaların çoğu yerinde kalır ya da bir iki perde oynar. Buna <dfn>ses yürütme</dfn> denir: akorlar art arda konmuş bloklar gibi değil, birlikte yürüyen üç melodi gibi duyulur. ${chordName('A', 'min')} akorundan ${chordName('F', 'maj')} akoruna geçerken yalnızca tek bir parmak, tek bir perde oynuyor.</p>
+        <p>Kural basit: <strong>sonraki akorun, şu an elinin altındakine en yakın duruşunu seç.</strong></p>
+        ${think(`${chordName('C', 'maj')} ile ${chordName('A', 'min')} arasında hangi notalar yerinde kalır?`, `${n('C')} ve ${n('E')}. ${n('G')} iki perde yükselip ${n('A')} olur. Tab'da yalnızca 1. telin 3'ten 5'e çıktığını görebilirsin.`)}`),
+      step('Pentatonik kutu ile akor aynı yerdedir', `
+        <p>6. dersteki beş pentatonik kutu ile beş CAGED biçimi aynı haritanın iki görünüşüdür. Her kutunun içinde bir biçim durur. ${chordName('A', 'min')} pentatoniğin 1. kutusuna (5–8. perdeler) bak:</p>
+        ${figure(fretboard(noteMap(scaleOf(9, 'minorPent'), 'degree'), { span: [5, 8] }), `${n('A')} minör pentatonik, 1. kutu. 1, ♭3 ve 5 olan noktalar E biçimindeki ${chordName('A', 'min')} akorudur.`)}
+        <p>Renkli üç dereceyi birleştir: E biçimindeki ${chordName('A', 'min')} barre akoru çıktı. Kalan iki nota (4 ve ♭7) akorun arasını dolduran geçiş sesleridir. Kutunun içinde akoru görmeye başladığında solo, rastgele beş notada gezinmekten çıkar.</p>
+        ${riff('Akor sesinde başla, akor sesinde bitir', '3.7/0.5 3.5/0.5 4.7 3.5/0.5 3.7/0.5 2.5 | 1.5 2.8 2.5 3.5')}
+        <p>Aynı kutu ${chordName('C', 'maj')} için de geçerlidir, çünkü ${n('C')} majör pentatonik aynı beş notadır. O zaman içindeki biçim G biçimi olur.</p>`),
+      step('Nasıl çalışmalı?', `
+        <p>Beş biçimi, iki türü ve on iki kökü aynı anda ezberlemeye kalkma. Şu sırayla ilerle, her adıma birkaç gün ver:</p>
+        <ol>
+          <li><strong>Tek akor, iki biçim.</strong> ${chordName('C', 'maj')} akorunu A ve E biçimlerinde çal, köklerini söyle.</li>
+          <li><strong>Araya G biçimini koy.</strong> Tam basma, yalnızca 3, 2 ve 4. telleri çal. İki biçimin nasıl birleştiğini gör.</li>
+          <li><strong>D ve C biçimlerini ekle.</strong> Artık 12 perdelik tur tamam.</li>
+          <li><strong>Kökü değiştir.</strong> Aynı turu ${n('G')} ve ${n('A')} için yap.</li>
+          <li><strong>Üçlülere geç.</strong> Bildiğin bir şarkının akorlarını yalnızca ilk üç telde, elini en az oynatarak çal.</li>
+        </ol>
+        <p>Kökü saniyede bulamıyorsan sorun biçimde değil, nota bilgisindedir. O zaman <a href="#sap">Sap oyunu</a>'nda 6. ve 5. teli çalış, sonra dön.</p>`),
+      step('Kendini yokla', review(
+        ['CAGED sırasında E biçiminden sonra hangisi gelir?', 'D biçimi. Ortak kökleri 4. teldedir.'],
+        [`${chordName('D', 'maj')} akorunu A biçimiyle kaçıncı perdede basarsın?`, `5. perdede: 5. telin 5. perdesi ${n('D')}.`],
+        ['Bir majör biçimi minöre çevirmek için ne yaparsın?', '3. sesi bir perde kalına indirirsin. Kök ve 5. ses yerinde kalır.'],
+        [`Kalından inceye ${list('E', 'G', 'C')}: hangi akor, hangi duruş?`, `${chordName('C', 'maj')}, 1. çevrim. En kalında 3. ses var.`],
+        [`${n('A')} minör pentatoniğin 1. kutusunda hangi akor biçimi durur?`, `E biçimindeki ${chordName('A', 'min')}.`])),
+    ],
+    practice: () => [
+      `${chordName('C', 'maj')} akorunu sapta beş yerde sırayla çal. Her yerde önce kökü bul ve adını söyle.`,
+      'Metronomu yavaş aç, dört akorluk üçlü yürüyüşünü çal. Elin dört perdenin dışına çıkmasın.',
+      `${n('A')} minör pentatonik kutuda bir cümle çal ve yalnızca 1, ♭3 ya da 5 olan bir notada bitir.`,
+    ],
+    summary: () => ['Beş açık akor biçimi C, A, G, E, D sırasıyla bütün sapı kaplar.', 'Biçimler ortak kökleriyle birbirine bağlanır; akorun adını kök verir.', 'Üçlü, akorun üç telde yalın halidir; üç duruşu vardır.', 'En yakın duruşu seçersen el kaymaz, akorlar melodi gibi yürür.'],
   },
 };

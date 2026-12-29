@@ -5,6 +5,9 @@ const store = (() => {
   try { return JSON.parse(localStorage.getItem('teori')) || {}; } catch { return {}; }
 })();
 store.done ||= {};
+store.review ||= {}; // ders -> { box, due }
+store.neck ||= {}; // 'tel:perde' -> 0-5
+store.gaps ||= {}; // yarım ses -> 0-5
 const save = () => { try { localStorage.setItem('teori', JSON.stringify(store)); } catch { /* gizli pencere: kayıtsız devam */ } };
 const show = name => showNote(name, store.naming === 'solfege');
 const chordName = (root, type) => show(root) + pretty(CHORDS[type].suffix);
@@ -85,7 +88,8 @@ const FRETS = 15;
 
 // ---------- Gitar klavyesi ----------
 // notes: Map(pc -> {cls, text}); span: [ilk, son] perde dışındakiler soluk kalır.
-function fretboard(notes, { span = [0, FRETS], active } = {}) {
+// spots: Map('tel:perde' -> {cls, text}) verilirse yalnızca o yerler işaretlenir.
+function fretboard(notes, { span = [0, FRETS], active, spots } = {}) {
   const x = f => (f === 0 ? 34 : 60 + (f - 0.5) * 54);
   const y = s => 22 + s * 33;
   let svg = `<rect x="60" y="8" width="${FRETS * 54}" height="193" fill="var(--wood-2)"/>`;
@@ -97,7 +101,7 @@ function fretboard(notes, { span = [0, FRETS], active } = {}) {
   for (let f = 1; f <= FRETS; f++) svg += `<text class="small" x="${x(f)}" y="216">${f}</text>`;
   TUNING.forEach((open, s) => {
     for (let f = 0; f <= FRETS; f++) {
-      const note = notes.get(mod12(open + f));
+      const note = spots ? spots.get(`${s}:${f}`) : notes.get(mod12(open + f));
       const inside = f >= span[0] && f <= span[1];
       const label = t`${s + 1}. tel, ${f ? t`${f}. perde` : 'boş'}${note ? `, ${note.text}` : ''}`;
       svg += `<g role="button" tabindex="${s || f ? -1 : 0}" aria-label="${label}" data-midi="${open + f}" data-s="${s}" data-f="${f}">
@@ -130,7 +134,7 @@ function piano(notes, only) {
 }
 
 // ---------- 12 seslik saat ----------
-function clock(notes, { center = '', active } = {}) {
+function noteClock(notes, { center = '', active } = {}) {
   const point = (pc, r) => [150 + r * Math.sin(pc * Math.PI / 6), 150 - r * Math.cos(pc * Math.PI / 6)];
   const pcs = [...notes.keys()].filter(pc => notes.get(pc).cls !== 'off').sort((a, b) => a - b);
   let svg = '<circle cx="150" cy="150" r="112" fill="none" stroke="var(--wire)"/>';
@@ -322,4 +326,4 @@ function canvas(host, render) {
 }
 
 // Ana uygulama (app.js) Teori sekmesinden çıkılınca bu olayı gönderir.
-addEventListener('gizlendi', () => stopCurrent());
+addEventListener('gizlendi', () => { stopCurrent(); stopListening(); });

@@ -58,6 +58,9 @@ const BACKINGS = {
   blues: { name: '12 ölçü blues', scale: 'blues', chords: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5].map(d => [String(d), 'dom7']) },
 };
 
+const INVERSIONS = ['Kök durumu', '1. çevrim', '2. çevrim'];
+const rootStrings = (frets, pc) => frets.flatMap((f, i) => (f !== null && mod12(TUNING[5 - i] + f) === pc ? [t`${6 - i}. tel`] : [])).join(', ');
+
 const LESSONS = [
   {
     id: 'ses', title: 'Ses ve 12 nota',
@@ -73,7 +76,7 @@ const LESSONS = [
         const naturals = new Map([...marked].filter(([, n]) => n.cls !== 'off'));
         return figure(stringLength(state.fret),
           t`<strong>${show(SHARP_NAMES[pc])}</strong>, saniyede ${Math.round(frequency(45 + state.fret))} titreşim. Titreşen kısım kısaldıkça ses incelir. 12. perdede tel tam yarıya iner, titreşim iki katına çıkar: aynı nota, bir oktav yukarıda.`)
-          + `<div class="pair">${figure(clock(marked, { center: '12 nota' }))}${figure(piano(naturals), 'Beyaz tuşlar yalın harfler, siyah tuşlar diyez ve bemoller. Tuşlara ve notalara basıp dinle.')}</div>`;
+          + `<div class="pair">${figure(noteClock(marked, { center: '12 nota' }))}${figure(piano(naturals), 'Beyaz tuşlar yalın harfler, siyah tuşlar diyez ve bemoller. Tuşlara ve notalara basıp dinle.')}</div>`;
       });
     },
     quiz() {
@@ -185,7 +188,7 @@ const LESSONS = [
           : [3, 4, 8, 9].includes(state.semis) ? 'Dalga tekrar ediyor ama daha karmaşık: tatlı, renkli duyulur.'
             : 'Dalga kolay kolay tekrar etmiyor: gerilim duyarsın, kulak çözülmesini bekler.';
         return figure(fretboard(map, { span: [0, FRETS] }), t`Turuncu kök, mavi ${INTERVALS[state.semis].toLocaleLowerCase(LOCALE)}. İkisi arasındaki şekli gözünle yakala.`)
-          + `<div class="pair">${figure(clock(map, { center: t`${state.semis} adım` }))}${figure(twoWaves(state.semis), `<strong>${INTERVALS[state.semis]}</strong>. ${t(smooth)}`)}</div>`;
+          + `<div class="pair">${figure(noteClock(map, { center: t`${state.semis} adım` }))}${figure(twoWaves(state.semis), `<strong>${INTERVALS[state.semis]}</strong>. ${t(smooth)}`)}</div>`;
       });
     },
     quiz() {
@@ -294,7 +297,7 @@ const LESSONS = [
         const gaps = notes.slice(1).map((n, i) => n.semis - notes[i].semis);
         const base = 48 + state.root;
         return figure(strips(CHORDS, state.type), t`${CHORDS[state.type].name}: sesler arasında ${gaps.join(' + ')} yarım ses.`)
-          + `<div class="pair">${figure(clock(map, { center: chordName(notes[0].name, state.type) }))}${
+          + `<div class="pair">${figure(noteClock(map, { center: chordName(notes[0].name, state.type) }))}${
             figure(`<div class="boxes">${chordShapes(state.root, state.type).map(s => chordBox(s, map)).join('')}</div>${legend(notes)}`,
               'Sol kenar 6. tel, ✕ çalınmayan tel. Soldaki sayı kaçıncı perdeden başlandığını gösterir. Şemaya basıp dinle.')}</div>`
           + figure(piano(map, notes.map(n => base + n.semis)), `${chordName(notes[0].name, state.type)}: ${names(notes)}`);
@@ -516,36 +519,94 @@ const LESSONS = [
       return choice(t`Hangi mod "${mode.feel}" duyulur ve formülü ${pretty(mode.formula)} olur?`, mode.name, marked.map(m => m.name), t`Renk notası ${pretty(mode.mark)}.`);
     },
   },
+  {
+    id: 'caged', title: 'CAGED ve üçlüler',
+    lead: 'Beş açık akor biçimi bütün sapı kaplar. Üç telli küçük akorlarla da aynı akoru elinin olduğu her yerde bulursun.',
+    mount(host) {
+      const state = { root: 0, type: 'maj', view: 'caged', label: 'degree' };
+      let current = 0;
+      const bar = controls(host, state, [
+        { key: 'root', label: 'Kök', options: rootOptions('major') },
+        { key: 'type', label: 'Tür', options: [['maj', 'Majör'], ['min', 'Minör']] },
+        { key: 'view', label: 'Göster', options: [['caged', 'Beş biçim (CAGED)'], ['0', 'Üçlüler: 1-2-3. teller'], ['1', 'Üçlüler: 2-3-4. teller'], ['2', 'Üçlüler: 3-4-5. teller'], ['3', 'Üçlüler: 4-5-6. teller']] },
+        LABELS,
+      ], key => { stopCurrent(); if (key === 'view') current = 0; draw(); });
+      const shapes = () => (state.view === 'caged'
+        ? cagedShapes(state.root, state.type).map(s => ({ ...s, name: t`${s.key} biçimi` }))
+        : triadShapes(state.root, state.type, Number(state.view)).map(s => ({ ...s, name: t(INVERSIONS[s.inversion]) })).sort((a, b) => Math.max(...a.frets) - Math.max(...b.frets)));
+      bar.append(playButton('Sırayla çal', onEnd => {
+        const all = shapes();
+        play(all.map(s => ({ beats: 2, notes: shapeMidis(s.frets) })), { bpm: 100, onEnd, onStep: i => { current = i; draw(); } });
+      }));
+      const { box, draw } = canvas(host, () => {
+        const notes = chordOf(state.root, state.type);
+        const map = noteMap(notes, state.label);
+        const all = shapes();
+        const { frets, name } = all[current];
+        const spots = new Map();
+        TUNING.forEach((open, s) => range(0, FRETS).forEach(f => {
+          const note = map.get(mod12(open + f));
+          if (note) spots.set(`${s}:${f}`, { ...note, cls: frets[5 - s] === f ? note.cls : `${note.cls} dim` });
+        }));
+        return `<div class="chips">${all.map((s, i) => `<button data-k="b${i}" data-shape="${i}" aria-pressed="${i === current}"><strong>${s.key ?? i + 1}</strong><small>${s.name}</small></button>`).join('')}</div>`
+          + figure(fretboard(map, { spots }) + legend(notes), t`${chordName(notes[0].name, state.type)}, ${name}. Soluk noktalar akorun sapta kalan sesleridir.`);
+      });
+      box.addEventListener('click', event => {
+        const chip = event.target.closest('[data-shape]');
+        if (!chip) return;
+        stopCurrent();
+        current = Number(chip.dataset.shape);
+        draw();
+        strum(shapeMidis(shapes()[current].frets));
+      });
+    },
+    quiz() {
+      const root = pick(COMMON_KEYS), type = pick(['maj', 'min']);
+      const notes = chordOf(root, type);
+      const name = chordName(notes[0].name, type);
+      const kind = pick(['shape', 'fret', 'triad']);
+      if (kind === 'shape') {
+        const shape = pick(cagedShapes(root, type));
+        return { ...choice(t`Bu ${name} akoru CAGED'in hangi biçimi?`, shape.key, Object.keys(CAGED), t`Kökler: ${rootStrings(shape.frets, root)}. Bu ${shape.key} biçimidir.`, () => strum(shapeMidis(shape.frets))),
+          figure: figure(`<div class="boxes">${chordBox({ name: name, frets: shape.frets }, noteMap(notes, 'degree'))}</div>`) };
+      }
+      if (kind === 'fret') {
+        const shape = pick(cagedShapes(root, type).filter(s => 'EA'.includes(s.key)));
+        const string = shape.key === 'E' ? 6 : 5;
+        return choice(t`${name} akorunu ${shape.key} biçimiyle basacaksın. Kök ${string}. telde kaçıncı perdede?`, String(shape.by), [shape.by + 1, shape.by + 2, shape.by + 5, mod12(shape.by + 7)].map(String),
+          t`${string}. telin ${shape.by}. perdesi ${show(notes[0].name)}.`);
+      }
+      const inversion = pick([0, 1, 2]);
+      const order = [0, 1, 2].map(i => notes[(inversion + i) % 3]);
+      return choice(t`Kalından inceye ${names(order)}: bu ${name} akorunun hangi duruşu?`, INVERSIONS[inversion], INVERSIONS, t`En kalında ${show(order[0].name)} var, akorun ${pretty(order[0].degree)}. sesi.`,
+        () => strum(shapeMidis(triadShapes(root, type, 0)[inversion].frets)));
+    },
+  },
 ];
 
 // ---------- Alıştırma ----------
-function mountQuiz(host, lesson) {
+// source: { next: () => soru ya da undefined, score: () => yazı, settled: doğruMu => {}, finish: () => {} }
+function mountQuiz(host, source) {
   const box = document.createElement('section');
   box.className = 'quiz';
   box.setAttribute('aria-label', t('Alıştırma'));
   host.append(box);
 
   const ask = focus => {
-    const item = lesson.quiz();
+    const item = source.next();
+    if (!item) { box.remove(); source.finish(); return; }
     let settled = false;
-    box.innerHTML = `<h2>${t('Alıştırma')}</h2><p class="score"></p><p class="q" tabindex="-1">${item.q}</p>
+    box.innerHTML = `<h2>${t('Alıştırma')}</h2><p class="score"></p><p class="q" tabindex="-1">${item.q}</p>${item.figure ?? ''}
       ${item.sound ? `<p><button class="play" data-listen>${t('▶ Dinle')}</button></p>` : ''}
       ${item.check ? `<div data-board>${figure(fretboard(new Map()))}</div>` : `<div class="options">${item.options.map(o => `<button data-option>${o}</button>`).join('')}</div>`}
       <p class="answer" role="status"></p><button data-next>${t('Yeni soru')}</button>`;
-    const score = () => {
-      const n = store.done[lesson.id] || 0;
-      box.querySelector('.score').textContent = n >= GOAL ? t`Ders tamamlandı: ${n} doğru. Devam edebilirsin.` : t`Doğru: ${n}/${GOAL}`;
-    };
+    const score = () => { box.querySelector('.score').textContent = source.score(); };
     score();
     const settle = right => {
       const first = !settled;
       settled = true;
-      if (first && right) {
-        store.done[lesson.id] = (store.done[lesson.id] || 0) + 1;
-        save();
-        score();
-        renderNav(lesson.id);
-      }
+      if (first) source.settled(right);
+      score();
       const answer = box.querySelector('.answer');
       answer.className = `answer ${right ? 'good' : 'bad'}`;
       answer.textContent = `${t(right ? '✓ Doğru.' : '✗ Değil.')} ${item.why}`;
@@ -576,6 +637,21 @@ function mountQuiz(host, lesson) {
   ask(false);
 }
 
+const lessonQuiz = lesson => ({
+  next: () => lesson.quiz(),
+  score: () => {
+    const n = store.done[lesson.id] || 0;
+    return n >= GOAL ? t`Ders tamamlandı: ${n} doğru. Devam edebilirsin.` : t`Doğru: ${n}/${GOAL}`;
+  },
+  settled: right => {
+    if (!right) return;
+    store.done[lesson.id] = (store.done[lesson.id] || 0) + 1;
+    if (store.done[lesson.id] === GOAL) store.review[lesson.id] = reschedule(undefined, false, today());
+    save();
+    renderNav(lesson.id);
+  },
+});
+
 // Anlatımdaki "dinle" düğmeleri.
 document.addEventListener('click', event => {
   const button = event.target.closest?.('[data-play]');
@@ -584,6 +660,9 @@ document.addEventListener('click', event => {
 
 // ---------- Sayfa ----------
 function renderNav(current) {
+  const waiting = dueLessons(LESSONS.map(l => l.id), store, today()).length;
+  document.getElementById('practice').innerHTML = Object.entries(PRACTICE).map(([id, p]) => `<li><a href="#${id}" ${id === current ? 'aria-current="page"' : ''}><span></span><span>${t(p.title)}</span><span class="count">${
+    id === 'tekrar' && waiting ? `<span aria-label="${t`${waiting} ders bekliyor`}">${waiting}</span>` : ''}</span></a></li>`).join('');
   document.getElementById('nav').innerHTML = LESSONS.map((l, i) => {
     const n = store.done[l.id] || 0;
     return `<li><a href="#${l.id}" ${l.id === current ? 'aria-current="page"' : ''}><span>${i + 1}</span><span>${t(l.title)}</span><span class="count">${
@@ -593,6 +672,15 @@ function renderNav(current) {
 
 function render() {
   stopCurrent();
+  const page = PRACTICE[location.hash.slice(1)];
+  if (page) {
+    const main = document.getElementById('main');
+    document.title = t`${page.title} | Müzik teorisi`;
+    renderNav(location.hash.slice(1));
+    main.innerHTML = `<h1>${t(page.title)}</h1><p class="lead">${t(page.lead)}</p>`;
+    page.mount(main);
+    return;
+  }
   const index = Math.max(0, LESSONS.findIndex(l => l.id === location.hash.slice(1)));
   const lesson = LESSONS[index];
   const main = document.getElementById('main');
@@ -619,7 +707,7 @@ function render() {
     heading.scrollIntoView();
     heading.focus({ preventScroll: true });
   };
-  mountQuiz(main, lesson);
+  mountQuiz(main, lessonQuiz(lesson));
   const link = (l, text) => (l ? `<a href="#${l.id}">${text(t(l.title))}</a>` : '<span></span>');
   main.insertAdjacentHTML('beforeend', `<div class="next">${link(LESSONS[index - 1], title => `← ${title}`)}${link(LESSONS[index + 1], title => `${title} →`)}</div>`);
 }
