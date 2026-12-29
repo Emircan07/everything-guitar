@@ -61,7 +61,7 @@ guitar
 
 Skip the first two lines if you already have Node.js 20 or newer and Python 3.11. The first time you run `guitar` it installs the packages it needs, which takes a few minutes. The app then opens in your browser at `http://127.0.0.1:8321`. After that, typing `guitar` is enough.
 
-- **Update:** Run the `npm install -g` line again. Your recordings are kept.
+- **Update:** Close the app, then run `guitar update`. Your recordings are kept. If you installed it before this command existed, run the `npm install -g` line above once instead.
 - **Installed it as RiffCoach?** Run `npm uninstall -g riffcoach` once, then the `npm install -g` line above. Your recordings are kept.
 - **Uninstall:** `npm uninstall -g everything-guitar`. Your recordings stay in the `guitarApp-data` folder in your user folder.
 - **"running scripts is disabled" error:** Type `npm.cmd` and `guitar.cmd` instead.

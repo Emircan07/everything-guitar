@@ -63,7 +63,7 @@ guitar
 
 Node.js 20 ya da daha yenisi ve Python 3.11 zaten kuruluysa ilk iki satırı atla. `guitar` ilk açılışta gereken paketleri kurar, birkaç dakika sürer. Sonra uygulama tarayıcıda `http://127.0.0.1:8321` adresinde açılır. Sonraki açılışlarda yalnızca `guitar` yazman yeter.
 
-- **Güncelleme:** `npm install -g` satırını yeniden çalıştır. Kayıtların silinmez.
+- **Güncelleme:** Uygulamayı kapat, sonra `guitar update` yaz. Kayıtların silinmez. Bu komut eklenmeden önce kurduysan bir kez yukarıdaki `npm install -g` satırını çalıştır.
 - **RiffCoach adıyla mı kurmuştun?** Bir kez `npm uninstall -g riffcoach` yaz, sonra yukarıdaki `npm install -g` satırını çalıştır. Kayıtların durur.
 - **Kaldırma:** `npm uninstall -g everything-guitar`. Kayıtların kullanıcı klasöründeki `guitarApp-data` içinde kalır.
 - **"running scripts is disabled" hatası:** `npm.cmd` ve `guitar.cmd` yaz.

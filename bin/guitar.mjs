@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Uygulamayı açar. İlk açılışta ve gereken paketler değişince Python ortamını kurar.
+// Uygulamayı açar. İlk açılışta ve gereken paketler değişince Python ortamını kurar. "guitar update" son sürümü indirir.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { connect } from 'node:net';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const app = fileURLToPath(new URL('..', import.meta.url));
@@ -38,6 +39,27 @@ function install() {
   writeFileSync(marker, wanted);
 }
 
+async function update() {
+  const modules = dirname(join(app, '.'));
+  if (basename(modules) !== 'node_modules') stop(say('Bu kopya npm ile kurulmamış. Klasöründe "git pull" çalıştır.', 'This copy was not installed with npm. Run "git pull" in its folder.'));
+  // Açık uygulamanın dosyaları Windows'ta değiştirilemez.
+  const running = await new Promise(done => {
+    const socket = connect(8321, '127.0.0.1', () => { socket.destroy(); done(true); }).on('error', () => done(false));
+  });
+  if (running) stop(say('Uygulama açık. Çalıştığı pencerede Ctrl+C ile kapatıp yeniden dene.', 'The app is running. Close it with Ctrl+C in its window and try again.'));
+  console.log(say('Son sürüm indiriliyor.', 'Downloading the latest version.'));
+  // Komut hangi npm klasöründen çalışıyorsa orası güncellenir.
+  const prefix = windows ? dirname(modules) : dirname(dirname(modules));
+  const { status } = spawnSync('npm install -g --prefer-online --no-audit --no-fund https://github.com/Emircan07/everything-guitar/archive/refs/heads/main.tar.gz',
+    { cwd: homedir(), stdio: 'inherit', shell: true, env: { ...process.env, npm_config_prefix: prefix } });
+  if (status !== 0) stop(say('Güncellenemedi. İnternetini kontrol edip yeniden dene.', 'Could not update. Check your internet and try again.'));
+  console.log(say('Güncellendi, kayıtların duruyor. Açmak için: guitar', 'Updated, your recordings are kept. To open it: guitar'));
+}
+
+if (process.argv[2] === 'update') {
+  await update();
+  process.exit();
+}
 if (!existsSync(marker) || readFileSync(marker, 'utf8') !== wanted) install();
 console.log(say('Everything Guitar çalışıyor: http://127.0.0.1:8321\nKapatmak için Ctrl+C.', 'Everything Guitar is running: http://127.0.0.1:8321\nPress Ctrl+C to stop.'));
 process.on('SIGINT', () => {}); // Ctrl+C'de önce sunucu kapansın
