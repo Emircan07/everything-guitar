@@ -28,6 +28,7 @@ function route() {
     $('#plan-form').hidden = item !== 'yeni';
   }
   if (name === 'rank') openScores();
+  if (name === 'ton') openTone();
   if (name === 'araclar') openTools();
   if (name === 'temel') openBasics();
   const theory = $('#teori iframe');
@@ -474,22 +475,25 @@ function showPlan({ id, plan, progress, recordings, tested }) {
 
 /* ---------- Ton ---------- */
 
-function knob({ name, value, note }) {
-  const angle = -135 + Math.min(10, Math.max(0, value)) * 27;
+const knobTurn = value => `rotate(${-135 + Math.min(10, Math.max(0, value)) * 27} 40 40)`;
+function knobFace(value) {
   const ticks = Array.from({ length: 11 }, (_, i) => el('line', {
     x1: 40, y1: 3, x2: 40, y2: i % 5 ? 8 : 11, class: 'tick', transform: `rotate(${-135 + i * 27} 40 40)`,
   }));
-  return el('li', { title: note },
-    el('svg', { viewBox: '0 0 80 72', 'aria-hidden': 'true' }, ...ticks,
-      el('circle', { cx: 40, cy: 40, r: 25 }), el('line', { class: 'hand', x1: 40, y1: 32, x2: 40, y2: 17, transform: `rotate(${angle} 40 40)` })),
-    el('b', {}, decimal(value)), el('span', {}, name));
+  return el('svg', { viewBox: '0 0 80 72', 'aria-hidden': 'true' }, ...ticks,
+    el('circle', { cx: 40, cy: 40, r: 25 }), el('line', { class: 'hand', x1: 40, y1: 32, x2: 40, y2: 17, transform: knobTurn(value) }));
 }
+const knob = ({ name, value, note }) => el('li', { title: note }, knobFace(value), el('b', {}, decimal(value)), el('span', {}, name));
 
 function showTone({ request, tone }) {
   const panel = (name, setting, controls) => el('section', { class: 'panel' }, el('h2', {}, name), el('p', {}, setting), el('ul', { class: 'knobs' }, controls.map(knob)));
   const named = (name, text) => el('span', {}, el('b', {}, name + ': '), text);
   $('#tone').replaceChildren(
     el('p', { class: 'lead' }, tone.summary),
+    el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => {
+      $('#tone-tabs [role=tab]').click();
+      buildTone([request.artist, request.song, request.part].filter(Boolean).join(', '));
+    } }, 'Bu tonu yazılım amfisinde kur')),
     panel(request.amp, tone.channel, tone.amp_controls),
     panel(request.guitar, tone.pickup, tone.guitar_controls),
     el('div', { class: 'columns' }, ...[
@@ -568,5 +572,5 @@ async function openPlans() {
 
 addEventListener('hashchange', route);
 addEventListener('DOMContentLoaded', route);
-[[refreshAnalyses, analysisForm], [tones.refresh, $('#ton')]]
+[[refreshAnalyses, analysisForm], [tones.refresh, $('#song-tone')]]
   .forEach(([load, page]) => load().catch(error => say($('.status', page), error.message, true)));

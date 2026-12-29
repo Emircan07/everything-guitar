@@ -29,6 +29,20 @@ const midiOf = hertz => 69 + 12 * Math.log2(hertz / 440);
 let stopListening = () => {};
 addEventListener('hashchange', () => stopListening());
 
+// Seçilen, yoksa kayıt sayfasında son kullanılan girişi açar.
+async function openChosen(deviceId, more) {
+  let inputs = await listInputs();
+  if (!inputs.some(d => d.label)) {
+    // Tarayıcı cihaz adlarını ancak izin verildikten sonra gösterir.
+    (await openInput()).getTracks().forEach(track => track.stop());
+    inputs = await listInputs();
+  }
+  const wanted = JSON.parse(localStorage.getItem('kayit') ?? '{}').input;
+  const chosen = inputs.find(d => d.deviceId === deviceId) ?? inputs.find(d => d.label === wanted) ?? inputs[0];
+  if (!chosen) throw new Error(t('Bağlı ses girişi yok.'));
+  return { inputs, chosen, stream: await openInput(chosen.deviceId, more) };
+}
+
 // Giriş seçimi ve dinleme düğmesi. heard(midi): küsuratlı MIDI numarası; ses yoksa null.
 function listenBar(heard, started = () => {}) {
   const settings = () => JSON.parse(localStorage.getItem('kayit') ?? '{}'); // kayıt sayfasıyla aynı giriş
@@ -57,17 +71,8 @@ function listenBar(heard, started = () => {}) {
     button.textContent = t('■ Durdur');
     say(status, 'Ses girişi açılıyor');
     try {
-      let inputs = await listInputs();
-      if (!inputs.some(d => d.label)) {
-        // Tarayıcı cihaz adlarını ancak izin verildikten sonra gösterir.
-        (await openInput()).getTracks().forEach(track => track.stop());
-        inputs = await listInputs();
-      }
-      const wanted = settings().input;
-      const chosen = inputs.find(d => d.deviceId === deviceId) ?? inputs.find(d => d.label === wanted) ?? inputs[0];
-      if (!chosen) throw new Error(t('Bağlı ses girişi yok.'));
-      if (over) return;
-      stream = await openInput(chosen.deviceId);
+      const { inputs, chosen, stream: opened } = await openChosen(deviceId);
+      stream = opened;
       if (over) {
         stream.getTracks().forEach(track => track.stop());
         return;

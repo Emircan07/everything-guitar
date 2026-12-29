@@ -17,3 +17,6 @@ ai.json
 *.mov
 *.webm
 *.wav
+
+# Uygulamanın kendi gitar kayıtları
+!web/samples/*.wav

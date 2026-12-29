@@ -1,0 +1,12 @@
+{
+  "gate": { "name": "Gürültü kapısı", "knobs": { "level": ["Eşik", 3] } },
+  "comp": { "name": "Kompresör", "knobs": { "amount": ["Sıkıştırma", 4], "level": ["Seviye", 5] } },
+  "wah": { "name": "Wah", "models": { "touch": "Vuruşa duyarlı", "fixed": "Sabit" }, "knobs": { "position": ["Konum", 5], "depth": ["Duyarlılık", 6] } },
+  "drive": { "name": "Drive", "models": { "overdrive": "Overdrive", "distortion": "Distortion", "fuzz": "Fuzz" }, "knobs": { "gain": ["Gain", 4], "tone": ["Tone", 5], "level": ["Seviye", 5] } },
+  "amp": { "name": "Amfi", "fixed": true, "models": { "clean": "Temiz (Amerikan tarzı)", "edge": "Kırılma sınırı (tweed tarzı)", "crunch": "Crunch (İngiliz tarzı)", "lead": "Lead (sıcak, uzun)", "modern": "Modern metal (sıkı)" },
+    "knobs": { "gain": ["Gain", 5], "bass": ["Bass", 5], "mid": ["Middle", 5], "treble": ["Treble", 5], "presence": ["Presence", 5], "volume": ["Volume", 5] } },
+  "cab": { "name": "Kabin", "models": { "1x12": "1x12 açık arka", "2x12": "2x12", "4x12": "4x12 kapalı", "4x12v": "4x12 karanlık" }, "knobs": { "mic": ["Mikrofon: parlaklık", 5] } },
+  "mod": { "name": "Modülasyon", "models": { "chorus": "Chorus", "phaser": "Phaser", "tremolo": "Tremolo" }, "knobs": { "rate": ["Hız", 3], "depth": ["Derinlik", 5] } },
+  "delay": { "name": "Delay", "knobs": { "time": ["Süre", 4], "repeats": ["Tekrar", 3], "mix": ["Karışım", 3] } },
+  "reverb": { "name": "Reverb", "knobs": { "size": ["Oda", 4], "mix": ["Karışım", 3] } }
+}

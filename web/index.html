@@ -16,6 +16,7 @@
 <script src="/web/neck.js" defer></script>
 <script src="/web/theory.js" defer></script>
 <script src="/web/sound.js" defer></script>
+<script src="/web/ear.js" defer></script>
 <script src="/web/listen.js" defer></script>
 <script src="/web/pitch.js" defer></script>
 <script src="/web/temel.js" defer></script>
@@ -24,6 +25,7 @@
 <script src="/web/level.js" defer></script>
 <script src="/web/skills.js" defer></script>
 <script src="/web/tools.js" defer></script>
+<script src="/web/amp.js" defer></script>
 <script src="/web/settings.js" defer></script>
 </head>
 <body>
@@ -174,8 +176,11 @@
 </main>
 
 <main id="ton" hidden>
+  <h1>Ton</h1>
+  <div id="tone-tabs"></div>
+  <div id="song-tone">
   <header class="head">
-    <h1>Ton</h1>
+    <h2>Şarkıya göre ayar</h2>
     <select id="tone-list" aria-label="Kayıtlı ayarlar" hidden></select>
     <button type="button" data-open>Yeni ayar</button>
   </header>
@@ -195,6 +200,7 @@
       <div class="actions"><button class="primary">Hazırla</button><button type="button" data-close>Vazgeç</button></div>
     </form>
   </dialog>
+  </div>
 </main>
 
 <main id="araclar" hidden>

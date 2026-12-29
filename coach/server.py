@@ -22,6 +22,7 @@ from coach.level import PIECES, level_of
 from coach.plan import make_plan
 from coach.question import answer_question
 from coach.skills import proof_of, scores
+from coach.rig import build_rig
 from coach.tone import suggest_tone
 
 WEB = Path(__file__).parent.parent / "web"
@@ -211,6 +212,16 @@ def create_tone(request: ToneRequest):
 @app.get("/api/tones")
 def list_tones():
     return load_all("tones/*.json")
+
+
+class RigRequest(BaseModel):
+    text: Annotated[str, Field(min_length=1, max_length=400)]
+    rig: dict | None = None
+
+
+@app.post("/api/rigs")
+def create_rig(request: RigRequest):
+    return build_rig(request.text, request.rig)
 
 
 def skipped_pieces() -> dict:

@@ -11,7 +11,8 @@
 - **Çal:** Guitar Pro tabını seç, tab akarken ses kartından, USB'li amfiden ya da mikrofondan kaydet. **Backing track** açıkken seçtiğin gitar susar; tabdaki davul, bas ve öteki gitarlar sana eşlik eder. Zor yeri döngüye alınca her turda %5 hızlanabilir. Hazır video da yükleyebilirsin. Yanlış ve eksik notalar, tempo kaymaları ve palm mute hataları tab üzerinde, aynı yerdeki önceki denemelerinin yanında görünür.
 - **Program:** Hedefini seç, altı parçalık seviye testini çal. Sonucuna göre gün gün program hazırlanır; egzersizler YouTube derslerinden gelir ve uygulamanın içinde oynar.
 - **Rank:** Temiz çaldığın en yüksek hıza göre her beceriye puan ve Bronz'dan Usta'ya rank. Her beceri, rank'ından beklenene göre 10 üzerinden not alır; seni hangisinin aşağı çektiğini görürsün. Yeni öğrendiğin şarkıdaki hatalar puanını düşürmez. Sayfada bütün rank'lar ve her birinin istediği hız görünür.
-- **Araçlar:** Yedi düzenli akort aleti, davul ritimli ve kendiliğinden hızlanabilen metronom, çaldığın notayı sapta yakan akor ve gam sayfası, bir dakikalık nota bulma ve kulak çalışması. Yapay zekâ gerekmez. **Koça sor** ise sorunu, ölçülen becerilerini ve son kayıtlarını bilerek senin yapay zekânla yanıtlar.
+- **Araçlar:** Yedi düzenli akort aleti, davul ritimli ve kendiliğinden hızlanabilen metronom, çaldığın notayı sapta yakan akor ve gam sayfası, bir dakikalık nota bulma ve kulak dersleri. Kulak dersleri nota, aralık, akor, akor dizisi ve gamı gerçek gitar kayıtlarıyla çalıştırır, karıştırdıklarını daha sık sorar. Yapay zekâ gerekmez. **Koça sor** ise sorunu, ölçülen becerilerini ve son kayıtlarını bilerek senin yapay zekânla yanıtlar.
+- **Yazılım amfisi:** Gitarını tak, uygulamanın içindeki gürültü kapısı, kompresör, wah, drive, amfi, kabin, modülasyon, delay ve reverb'den canlı çal. Düğmeleri çevir, hazır ton seç ya da istediğin tonu yaz, yapay zekân ayarlasın. Eklenti kurman gerekmez.
 - **Ton:** Şarkıya, gitarına ve amfine göre başlangıç ayarı.
 - **Temeller:** Manyetikler, volume ve tone düğmeleri, çalışan bir metronom ve temel teknikler; basit anlatım ve çizimlerle. Yapay zekâ gerekmez.
 - **Teori:** Etkileşimli dersler. Yapay zekâ gerekmez.
@@ -32,6 +33,10 @@ Görüntüler İngilizce arayüzden; uygulama Türkçe de çalışır.
 **Araçlar:** seçtiğin gamın ya da akorun saptaki sesleri; dinlemeyi başlatınca çaldığın nota yanar.
 
 ![Araçlar sayfası: sapta La minör pentatonik, üstte akort, ritim, nota bulma, kulak ve koç sekmeleri](docs/images/tools.png)
+
+**Yazılım amfisi:** bütün pedallar ve düğmeler canlıdır.
+
+![Yazılım amfisi sayfası: drive, amfi, kabin ve efektler düğmeleriyle](docs/images/amp.png)
 
 | Hedef ve seviye testi | Gitar temelleri |
 |---|---|
@@ -104,6 +109,7 @@ Yapay zekâ bağlamadan kayıt, ölçüm, seviye testi, öteki araçlar ve teori
 
 - Bend'in tam sese ulaşması, vibrato ve tını ölçülmez.
 - Akort aleti ve dinleyen sap aynı anda tek nota duyar, akoru tanımaz; hangi telde çaldığını da ayırt edemez.
+- Yazılım amfisinin gecikmesi ses kartına ve sürücüsüne bağlıdır, uygulama yaklaşık değerini gösterir. Kablolu kulaklık kullan.
 - Kayıtta yalnızca gitar duyulmalı; arkada şarkı çalarsa ölçüm yanılır.
 - Puan basamakları ve rank'lar uygulamanın kendi ölçeğidir, başka gitaristlerle karşılaştırma değildir. Penanın yönü sesten anlaşılmaz.
 - Seviye testinin geçme sınırları yapay gitar sesiyle ayarlandı. Yanlış işaretlenen notaya "hata değil" diyebilirsin.

@@ -11,7 +11,8 @@ A local guitar app that listens to you play, compares it with the tab, shows you
 - **Play:** Choose a Guitar Pro tab and record through an audio interface, a USB amp or a microphone while the tab scrolls. With **Backing track** on, the guitar you picked is muted and the tab's drums, bass and other guitars play along with you. You can also upload a video you already have. Loop a hard part and it can get 5% faster each time around. Wrong and missed notes, timing drift and palm mute mistakes are shown on the tab, next to your earlier tries of the same part.
 - **Plan:** Pick a goal and play the six-part level test. The app builds a day-by-day plan from your result; the exercises come from YouTube lessons and play inside the app.
 - **Rank:** Points for each skill and a rank from Bronze to Master, based on the fastest speed you have played cleanly. Each skill gets a mark out of 10 against what your rank expects, so you see which one holds you back. Mistakes in a song you are still learning do not lower it. The page shows the whole ladder and the speed each rank asks for.
-- **Tools:** A tuner with seven tunings, a metronome with drum grooves that can speed up by itself, chords and scales on a neck that lights up the note you play, a one-minute find-the-note drill and ear training. No AI needed. **Ask the coach** answers your questions through your AI, knowing your measured skills and latest recordings.
+- **Tools:** A tuner with seven tunings, a metronome with drum grooves that can speed up by itself, chords and scales on a neck that lights up the note you play, a one-minute find-the-note drill and ear training. The ear lessons cover notes, intervals, chords, progressions and scales, use real guitar recordings and ask what you mix up more often. No AI needed. **Ask the coach** answers your questions through your AI, knowing your measured skills and latest recordings.
+- **Software amp:** Plug in and play through a noise gate, compressor, wah, drive, amp, cabinet, modulation, delay and reverb, live in the app. Turn the knobs, pick a preset or describe a tone in words and let your AI set it. No plugins to install.
 - **Tone:** Starting settings for your song, your guitar and your amp.
 - **Basics:** Pickups, volume and tone knobs, a working metronome and basic techniques, with simple explanations and drawings. No AI needed.
 - **Theory:** Interactive lessons. No AI needed.
@@ -30,6 +31,10 @@ A local guitar app that listens to you play, compares it with the tab, shows you
 **Tools:** the notes of a scale or chord on the neck; start listening and the note you play lights up.
 
 ![Tools page: A minor pentatonic on the fretboard, with tabs for the tuner, rhythm, find the note, ear training and the coach](docs/images/tools.png)
+
+**Software amp:** every pedal and knob is live.
+
+![Software amp page: drive, amp, cabinet and effect units with knobs](docs/images/amp.png)
 
 | Goal and level test | Guitar basics |
 |---|---|
@@ -102,6 +107,7 @@ Recording, measurement, the level test, the other tools and theory work without 
 
 - It does not measure whether a bend reaches full pitch, vibrato or tone quality.
 - The tuner and the listening neck hear one note at a time, not chords, and cannot tell which string you played.
+- The software amp adds a delay that depends on your audio interface and driver; the app shows an estimate. Use wired headphones.
 - Only the guitar should be heard in the recording. A song playing in the background throws off the measurement.
 - The score steps and ranks are the app's own scale, not a comparison with other guitarists. Pick direction cannot be heard.
 - The pass marks of the level test were set with synthetic guitar sound. You can mark a wrongly flagged note as **Not a mistake**.

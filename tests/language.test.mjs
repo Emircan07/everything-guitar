@@ -133,3 +133,12 @@ test('öğe özellikleri çevrilir, sayı da verilebilir', () => {
   });
   assert.deepEqual(seen, { placeholder: '80', title: 'Recordings' });
 });
+
+// Klasik betikler tek bir kapsamı paylaşır; aynı ad iki dosyada olursa ikinci dosya hiç çalışmaz.
+test('aynı sayfadaki dosyalarda ad çakışması yok', () => {
+  for (const page of ['index.html', 'teori.html']) {
+    const files = [...read(page).matchAll(/<script src="(?:\/web\/)?([\w.-]+\.js)"/g)].map(m => m[1]);
+    assert.ok(files.length > 5, page);
+    new vm.Script(files.map(read).map(code => code.replace(/^'use strict';/, '')).join('\n;'), { filename: page });
+  }
+});
