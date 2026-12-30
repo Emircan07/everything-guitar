@@ -2,20 +2,22 @@
 
 const CHAIN = ['gate', 'comp', 'wah', 'boost', 'drive', 'amp', 'cab', 'eq', 'mod', 'delay', 'reverb']; // alışılmış sıra
 const NOMINAL = 0.35; // düğmelerin göre ayarlandığı giriş tepesi
+// Windows USB'li amfiye de "Mikrofon" der; yalnızca kesin mikrofon ya da sanal kablo olanlar.
+const ROOM_MIC = /array|dizi|webcam|voice\.?ai|headset|kulaklık|hands-free/i;
 
 // Yazılmayan her şey rig.json'daki başlangıç değerinde ve takılı değildir. order yoksa sıra CHAIN'deki gibidir.
 const PRESETS = [
   ['Temiz, ferah', { comp: { on: true }, amp: { model: 'clean', gain: 4, treble: 6 }, cab: { model: '2x12' }, mod: { on: true, model: 'chorus', depth: 3 }, reverb: { on: true, size: 5, mix: 4 } }],
   ['Funk ritim', { comp: { on: true, amount: 6 }, amp: { model: 'clean', gain: 4, bass: 4, mid: 6, treble: 6 }, cab: { model: '1x12', mic: 6 }, reverb: { on: true, size: 2, mix: 2 } }],
   ['Blues, vurunca kırılan', { drive: { on: true, model: 'overdrive', gain: 2, level: 6 }, amp: { model: 'edge', gain: 5, mid: 6 }, cab: { model: '1x12' }, reverb: { on: true, size: 4, mix: 3 } }],
-  ['Klasik rock crunch', { amp: { model: 'crunch', gain: 5, mid: 6, treble: 6 }, cab: { model: '4x12' }, reverb: { on: true, size: 3, mix: 2 } }],
+  ['Klasik rock crunch', { gate: { on: true }, amp: { model: 'crunch', gain: 5, mid: 6, treble: 6 }, cab: { model: '4x12' }, reverb: { on: true, size: 3, mix: 2 } }],
   ['Uzun solo', { gate: { on: true }, drive: { on: true, model: 'overdrive', gain: 3, level: 6 }, amp: { model: 'lead', gain: 6, mid: 7 }, cab: { model: '4x12' }, delay: { on: true, time: 4, repeats: 3, mix: 3 }, reverb: { on: true, size: 5, mix: 3 } }],
   ['Thrash ritim', { gate: { on: true, level: 5 }, drive: { on: true, model: 'overdrive', gain: 1, tone: 6, level: 7 }, amp: { model: 'modern', gain: 5, bass: 6, mid: 3, treble: 6, presence: 6 }, cab: { model: '4x12', mic: 6 } }],
   ['Modern metal, sıkı', { gate: { on: true, level: 6 }, drive: { on: true, model: 'overdrive', gain: 1, tone: 6, level: 8 }, amp: { model: 'modern', gain: 6, bass: 5, mid: 5, treble: 6 }, cab: { model: '4x12' } }],
   ['Grunge duvarı', { gate: { on: true }, drive: { on: true, model: 'distortion', gain: 6, tone: 5 }, amp: { model: 'edge', gain: 4, mid: 4 }, cab: { model: '4x12' }, mod: { on: true, model: 'chorus', rate: 2, depth: 2 } }],
   ['Fuzz, stoner', { gate: { on: true }, drive: { on: true, model: 'fuzz', gain: 6, tone: 4 }, amp: { model: 'crunch', gain: 3, bass: 7 }, cab: { model: '4x12v' } }],
-  ['Van Halen tarzı, phaser önde', { mod: { on: true, model: 'phaser', rate: 2, depth: 6 }, amp: { model: 'crunch', gain: 8, mid: 6, treble: 6 }, cab: { model: '4x12v' }, delay: { on: true, model: 'tape', time: 3, repeats: 2, mix: 2 }, reverb: { on: true, model: 'plate', size: 4, mix: 3 }, order: ['mod', 'amp', 'cab', 'delay', 'reverb'] }],
-  ['Pink Floyd tarzı solo', { comp: { on: true }, drive: { on: true, model: 'muff', gain: 5, tone: 5 }, amp: { model: 'hiwatt', gain: 4, mid: 6 }, cab: { model: '4x12v' }, delay: { on: true, model: 'digital', time: 4, repeats: 4, mix: 4 }, reverb: { on: true, model: 'hall', size: 6, mix: 3 } }],
+  ['Van Halen tarzı, phaser önde', { gate: { on: true }, mod: { on: true, model: 'phaser', rate: 2, depth: 6 }, amp: { model: 'crunch', gain: 8, mid: 6, treble: 6 }, cab: { model: '4x12v' }, delay: { on: true, model: 'tape', time: 3, repeats: 2, mix: 2 }, reverb: { on: true, model: 'plate', size: 4, mix: 3 }, order: ['gate', 'mod', 'amp', 'cab', 'delay', 'reverb'] }],
+  ['Pink Floyd tarzı solo', { gate: { on: true }, comp: { on: true }, drive: { on: true, model: 'muff', gain: 5, tone: 5 }, amp: { model: 'hiwatt', gain: 4, mid: 6 }, cab: { model: '4x12v' }, delay: { on: true, model: 'digital', time: 4, repeats: 4, mix: 4 }, reverb: { on: true, model: 'hall', size: 6, mix: 3 } }],
   ['İsveç death metali', { gate: { on: true, level: 6 }, drive: { on: true, model: 'hm2', gain: 9, tone: 7, level: 6 }, amp: { model: 'jcm', gain: 4, mid: 6 }, cab: { model: '4x12' } }],
   ['Parlak İngiliz çınlaması', { comp: { on: true, amount: 3 }, amp: { model: 'chime', gain: 5, treble: 6 }, cab: { model: '2x12' }, delay: { on: true, time: 3, repeats: 4, mix: 4 }, reverb: { on: true, model: 'plate', size: 4, mix: 3 } }],
   ['Surf', { amp: { model: 'clean', gain: 4, treble: 7 }, cab: { model: '1x12' }, mod: { on: true, model: 'tremolo', rate: 6, depth: 4 }, reverb: { on: true, model: 'spring', size: 6, mix: 7 } }],
@@ -107,6 +109,7 @@ async function ampView() {
   const inputField = field('Ses girişi', input);
   const output = el('select', {}, el('option', { value: '' }, 'Varsayılan çıkış'));
   const outputField = field('Ses çıkışı', output);
+  inputField.classList.add('input-field');
   inputField.hidden = outputField.hidden = true;
   const level = el('meter', { min: -60, max: 0, low: -30, high: -4, optimum: -12, value: -60, 'aria-label': 'Giriş seviyesi' });
   const calibrate = el('button', { type: 'button' }, 'Giriş seviyesini ölç');
@@ -184,7 +187,18 @@ async function ampView() {
     say(status, 'Ses girişi açılıyor');
     try {
       await open();
-      const { stream: opened, inputs, chosen } = await openChosen(deviceId, { latency: { ideal: 0 }, channelCount: { ideal: 8 } });
+      const { stream: opened, inputs, chosen } = await openChosen(deviceId, { latency: { ideal: 0 }, channelCount: { ideal: 8 } }, true);
+      input.replaceChildren(el('option', { value: '' }, 'Giriş seç'), ...inputs.map(d => el('option', { value: d.deviceId }, d.label || 'Adsız giriş')));
+      input.value = chosen?.deviceId ?? '';
+      inputField.hidden = false;
+      inputField.classList.toggle('waiting', !chosen);
+      if (!chosen) {
+        live.disabled = false;
+        rest();
+        const last = read('kayit', {}).input;
+        say(status, last ? t`Son kullandığın giriş bağlı değil: ${last}. Onu bağla ya da listeden başka bir giriş seç.` : 'Gitarının takılı olduğu girişi listeden seç: ses kartı ya da USB ile bağlı amfi.', true);
+        return;
+      }
       stream = opened;
       const track = stream.getAudioTracks()[0];
       track.addEventListener('ended', () => {
@@ -192,9 +206,6 @@ async function ampView() {
         disconnect();
         say(status, 'Ses girişinin bağlantısı koptu. Yeniden bağlayıp tekrar dene.', true);
       });
-      input.replaceChildren(...inputs.map(d => el('option', { value: d.deviceId }, d.label || 'Adsız giriş')));
-      input.value = chosen.deviceId;
-      inputField.hidden = false;
       inputName = chosen.label;
       const count = track.getSettings().channelCount ?? 1;
       channel.replaceChildren(el('option', { value: '' }, 'Hepsi karışık'), ...Array.from({ length: count }, (_, i) => el('option', { value: i }, t`Yalnızca ${i + 1}. kanal`)));
@@ -206,7 +217,13 @@ async function ampView() {
       mark();
       const wait = 1000 * ((track.getSettings().latency ?? 0) + context.baseLatency + (context.outputLatency || 0));
       delayText.textContent = t`Gecikme yaklaşık ${Math.round(wait)} ms`;
-      say(status, trims[inputName] ? '' : 'Bağlandı. Şimdi "Giriş seviyesini ölç"e bas, ton gitarına göre otursun.');
+      if (ROOM_MIC.test(inputName)) say(status, t`Bu bir mikrofon: ${inputName}. Gitarın değil odanın sesi gelir, amfiden geçince uğultu ve cızırtı olur. Amfini ya da ses kartını bağlayıp listeden onu seç.`, true);
+      else say(status, trims[inputName] ? t`Dinlenen giriş: ${inputName}` : t`Dinlenen giriş: ${inputName}. Şimdi "Giriş seviyesini ölç"e bas, ton gitarına göre otursun.`);
+      let loudest = 0;
+      const watch = heard = peak => { loudest = Math.max(loudest, peak / (trims[inputName] ?? 1)); };
+      setTimeout(() => {
+        if (stream === opened && heard === watch && !ROOM_MIC.test(inputName) && loudest < 0.01) say(status, t`${inputName} girişinden gitar sesi gelmiyor. Gitarın sesini aç, kablosuna ve doğru girişi seçtiğine bak.`, true);
+      }, 8000);
     } catch (error) {
       disconnect();
       say(status, error.name === 'NotAllowedError' ? 'Ses girişi izni verilmedi. Adres çubuğundan izin ver ve yeniden dene.'
@@ -218,6 +235,7 @@ async function ampView() {
     if (stream) { disconnect(); say(status); } else connect();
   });
   input.addEventListener('change', () => {
+    if (!input.value) { disconnect(); return; }
     localStorage.setItem('kayit', JSON.stringify({ ...read('kayit', {}), input: input.selectedOptions[0].textContent }));
     connect(input.value);
   });
@@ -233,7 +251,7 @@ async function ampView() {
       calibrate.disabled = false;
       if (stream !== mine) return;
       heard = () => {};
-      if (loudest < 0.004) { say(status, 'Ses gelmedi. Gitarın sesini aç ve doğru girişi seçtiğine bak.', true); return; }
+      if (loudest < 0.01) { say(status, 'Ses gelmedi. Gitarın sesini aç ve doğru girişi seçtiğine bak.', true); return; } // yalnızca dip gürültüsü
       trims = { ...trims, [inputName]: Math.min(30, Math.max(0.1, NOMINAL / loudest)) };
       node.port.postMessage({ trim: trims[inputName] });
       remember();

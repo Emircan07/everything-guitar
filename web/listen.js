@@ -40,8 +40,8 @@ const midiOf = hertz => 69 + 12 * Math.log2(hertz / 440);
 let stopListening = () => {};
 addEventListener('hashchange', () => stopListening());
 
-// Seçilen, yoksa kayıt sayfasında son kullanılan girişi açar.
-async function openChosen(deviceId, more) {
+// Seçilen, yoksa kayıt sayfasında son kullanılan girişi açar. sure: ikisi de yoksa tahmin etmez, chosen boş döner.
+async function openChosen(deviceId, more, sure = false) {
   let inputs = await listInputs();
   if (!inputs.some(d => d.label)) {
     // Tarayıcı cihaz adlarını ancak izin verildikten sonra gösterir.
@@ -49,7 +49,8 @@ async function openChosen(deviceId, more) {
     inputs = await listInputs();
   }
   const wanted = JSON.parse(localStorage.getItem('kayit') ?? '{}').input;
-  const chosen = inputs.find(d => d.deviceId === deviceId) ?? inputs.find(d => d.label === wanted) ?? inputs[0];
+  const chosen = inputs.find(d => d.deviceId === deviceId) ?? inputs.find(d => d.label && d.label === wanted) ?? (sure ? undefined : inputs[0]);
+  if (sure && !chosen) return { inputs };
   if (!chosen) throw new Error(t('Bağlı ses girişi yok.'));
   return { inputs, chosen, stream: await openInput(chosen.deviceId, more) };
 }
