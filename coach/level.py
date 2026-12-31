@@ -7,6 +7,7 @@ from scipy.stats import theilslopes
 
 # Ölçek bizim; sınav ya da araştırma karşılığı yok. Kayıtlar biriktikçe ayarlanır.
 MIN_RIGHT = 0.85  # basamağı geçmek için doğru vuruş payı
+MIN_MADE = 0.7  # bend, vibrato ve armoniklerin bu payı tutmalı; çevredeki notalar onların yerine geçmesin
 MAX_PACE = 0.08  # basamağın hızından sapma payı
 MAX_UNEVEN = 0.035  # saniye; vuruşların düzgün aralıktan ortanca sapması
 MIN_PIECES = 3  # genel seviye için
@@ -57,30 +58,33 @@ def beats_of(inside: list[tuple[int, dict]], votes: dict) -> list[tuple]:
     return beats
 
 
-def step_result(piece: str, index: int, record: dict) -> dict:
-    """Bir basamak: geçti ya da neden geçmedi."""
-    bars = range(3 * index + 1, 3 * index + 3)
-    inside = [(i, r) for i, r in enumerate(record["results"]) if r["expected"]["bar"] in bars]
+def judge(record: dict, bars: range, bpm: int, palm: bool = False) -> dict:
+    """Bir hızda çalınan ölçüler: geçti ya da neden geçmedi."""
+    # Bend, vibrato ve armonikte notanın kendisi değil, istenen sesin duyulup duyulmadığı sayılır.
+    made = record.get("techniques") or {}
+    inside = [(i, r if (good := made.get(str(i))) is None else r | {"status": "correct" if good else "wrong"})
+              for i, r in enumerate(record["results"]) if r["expected"]["bar"] in bars]
     beats = beats_of(inside, record["votes"])
     right = [(start, time) for start, time, good in beats if good]
-    result = {"bpm": PIECES[piece]["bpms"][index], "percent": round(100 * len(right) / len(beats)) if beats else 0}
+    result = {"bpm": bpm, "percent": round(100 * len(right) / len(beats)) if beats else 0}
     if len(right) < 4:
         return result | {"state": "çalınmadı" if not right else "notalar"}
     starts, times = np.array(right).T
     pace = float(theilslopes(times, starts)[0])  # tek tük sapan vuruştan etkilenmez
     late = times - pace * starts
     uneven = float(np.median(np.abs(late - np.median(late))))
-    palm = set(record.get("not_muted") or []) & {i for i, _ in inside}
+    ringing = palm and set(record.get("not_muted") or []) & {i for i, _ in inside}
     state = ("notalar" if len(right) < MIN_RIGHT * len(beats) else
+             "teknik" if made and sum(made.values()) < MIN_MADE * len(made) else
              "yavaşladı" if pace > 1 + MAX_PACE else "hızlandı" if pace < 1 - MAX_PACE else
-             "düzensiz" if uneven > MAX_UNEVEN else "susturma" if piece == "palm" and palm else "geçti")
+             "düzensiz" if uneven > MAX_UNEVEN else "susturma" if ringing else "geçti")
     return result | {"state": state}
 
 
 def grade(record: dict) -> dict:
     """Test kaydının notu. Sayılan, baştan art arda geçilen basamaklardır."""
     piece = record["test"]
-    steps = [step_result(piece, i, record) for i in range(len(PIECES[piece]["bpms"]))]
+    steps = [judge(record, range(3 * i + 1, 3 * i + 3), bpm, piece == "palm") for i, bpm in enumerate(PIECES[piece]["bpms"])]
     passed = next((i for i, s in enumerate(steps) if s["state"] != "geçti"), len(steps))
     return {"record": record["id"], "created": record["created"], "steps": steps, "passed": passed,
             "bpm": steps[passed - 1]["bpm"] if passed else None, "level": LEVELS[passed],

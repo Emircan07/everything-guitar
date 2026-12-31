@@ -19,6 +19,7 @@ from coach.analysis import DATA, analyze, read_tab, save
 from coach.comment import comment_on
 from coach.compare import AlignmentError
 from coach.level import PIECES, level_of
+from coach.pool import PIECE_POOL
 from coach.plan import make_plan
 from coach.question import answer_question
 from coach.skills import proof_of, scores
@@ -32,6 +33,7 @@ HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 app = FastAPI()
 RecordId = Annotated[str, UrlPath(pattern=r"^\d{8}-\d{6}-\d{6}$")]
 Piece = Literal[tuple(PIECES)]
+Test = Literal[(*PIECES, *PIECE_POOL)]
 Name = Annotated[str, Field(min_length=1, max_length=120)]
 
 
@@ -88,7 +90,7 @@ def create_analysis(video: Annotated[UploadFile, File()], tab: Annotated[UploadF
                     track: Annotated[int | None, Form()] = None, first: Annotated[int | None, Form()] = None,
                     last: Annotated[int | None, Form()] = None,
                     speed: Annotated[int | None, Form(ge=10, le=200)] = None,
-                    test: Annotated[Piece | None, Form()] = None):
+                    test: Annotated[Test | None, Form()] = None):
     if track is not None and (first is None or last is None):
         raise ValueError("İlk ve son ölçüyü yaz.")
     with tempfile.TemporaryDirectory() as folder:
@@ -108,7 +110,7 @@ def list_analyses():
 
 @app.delete("/api/analyses")
 def clear_analyses(keep: Annotated[int, Query(ge=0)]):
-    """En yeni keep kayıt kalır. Seviye testi kayıtları silinmez, seviye onlardan bulunur."""
+    """En yeni keep kayıt kalır. Seviye testi ve rank parçası kayıtları silinmez, seviye ve rank onlardan bulunur."""
     proofs()  # puan kayıtlar silinince de kalsın
     songs = [r for r in load_all("trials/*/results.json") if not r.get("test")]
     for record in songs[keep:]:

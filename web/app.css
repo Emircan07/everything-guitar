@@ -273,6 +273,18 @@ audio { display: block; width: 100% }
 .dot.heard circle { fill: #ff8f85 }
 .dot.missing circle { stroke: #ff8f85; stroke-width: 3; stroke-dasharray: 4 3 }
 .dot.unsure circle { stroke: var(--stage-line) }
+.deep { position: relative; height: 19rem; overflow: hidden; perspective: 1000px; perspective-origin: 50% 0; mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent) }
+.deep .neck { position: absolute; left: 50%; top: 50%; width: 2000px; min-width: 0; margin-top: -130px; overflow: visible; transform-origin: 0 50%; transform: rotateX(42deg) rotateZ(-7deg) translateX(calc(var(--hand, .2) * -100%)) }
+.deep .side { fill: #7a5a40 }
+.deep .wire { stroke: #c4beb1; stroke-width: 3 }
+.deep .inlay { opacity: .85; r: 6px }
+.deep .string.lit { stroke: var(--now); stroke-width: 3; filter: drop-shadow(0 0 4px var(--now)) }
+.deep .dot.now circle { r: 13px; filter: drop-shadow(0 0 7px var(--string)) drop-shadow(0 0 16px var(--string)) }
+@media (prefers-reduced-motion: no-preference) {
+  .deep .neck { transition: transform .45s cubic-bezier(.22, 1, .36, 1) }
+  .deep .dot.now circle { animation: struck .25s ease-out }
+  @keyframes struck { from { r: 19px } }
+}
 .neck-caption { min-height: 1.5rem; margin-top: .5rem; font-size: .875rem }
 .neck-key { display: flex; flex-wrap: wrap; gap: .25rem 1rem; list-style: none; margin-top: .25rem; padding: 0; font-size: .8125rem }
 .neck-key svg { width: 16px; height: 16px; vertical-align: middle; margin-right: .375rem }
@@ -469,6 +481,10 @@ div:has(> .tries) { margin-top: 1.5rem }
 .shelf .case { display: block; min-height: 2.75rem; padding: .5rem .875rem }
 .shelf .case :is(.minis, small) { display: none }
 .hint { margin: 0 }
+.order-tips:not(:empty) { display: grid; gap: .75rem; padding: 1rem; border-left: 4px solid var(--now); border-radius: var(--round); background: var(--stage) }
+.order-tips ul { display: grid; gap: .5rem; margin: 0; padding-left: 1.25rem }
+.order-rules { color: var(--text); color-scheme: normal }
+.order-rules li { margin-block: .625rem }
 .unit { --edge: #8b93a1; display: grid; align-content: start; gap: .75rem; padding: 1rem; border-radius: var(--round); border-top: 6px solid var(--edge); background: var(--stage) }
 .unit header { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); align-items: center; gap: .5rem }
 .unit select { background: #1b1e23 }
@@ -565,6 +581,19 @@ div:has(> .tries) { margin-top: 1.5rem }
 .skills button { grid-column: 1 / -1; justify-self: start }
 .skills .unmeasured button { grid-area: 1 / 3 }
 .mark { color: var(--muted); white-space: nowrap }
+.news { padding: 1rem 1.25rem; border-left: 4px solid var(--wrong); border-radius: var(--round); background: var(--surface); font-weight: 600 }
+.news.up { border-color: var(--good) }
+.pool { display: grid; gap: 1rem }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .5rem }
+.picks button { display: grid; justify-items: start; gap: .125rem; padding: .5rem .75rem; border-left: 4px solid var(--tier, var(--line)); text-align: left }
+.picks small { color: inherit; font-weight: 400; opacity: .75 }
+.floors { display: grid; gap: .5rem; padding: 0; list-style: none }
+.floors > li { display: grid; grid-template-columns: 4rem minmax(11rem, 1fr) minmax(0, 1.6fr); align-items: center; gap: .75rem 1rem; padding: .875rem 1rem; border: 1px solid var(--line); border-radius: var(--round); background: var(--surface) }
+.floors > .next { border-color: var(--now); box-shadow: inset 4px 0 var(--now) }
+.step-tag { display: inline-block; margin-left: .5rem; padding: .125rem .5rem; border-radius: 4px; background: var(--tier); color: var(--on-now); font-size: .8125rem; font-weight: 600; white-space: nowrap }
+.pieces-of { display: grid; gap: .5rem; padding: 0; list-style: none }
+.pieces-of li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .125rem .75rem }
+.pieces-of .found { grid-column: 1 / -1 }
 .mark b { font: 600 2rem/1 var(--display); color: var(--text); font-variant-numeric: tabular-nums }
 .scoring { margin-top: 2rem }
 .scoring ul { display: grid; gap: .5rem; margin-top: .75rem; padding-left: 1.25rem }
@@ -594,6 +623,8 @@ iframe { display: block; border: 0; width: 100%; height: 100% }
   .score { padding: 1rem; gap: .5rem 1rem }
   .rank { grid-template-columns: minmax(0, 1fr); padding: 1.25rem; background: radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--tier, #343942) 34%, transparent), transparent 60%) var(--stage) }
   .rank > .emblem { max-width: 11rem; margin: 0 auto }
+  .floors > li { grid-template-columns: 3.5rem minmax(0, 1fr) }
+  .pieces-of { grid-column: 1 / -1 }
   .ladder { padding: 1rem .5rem 0 }
   .ladder ol { gap: .125rem }
   .ladder .here { padding: 0 .125rem; font-size: .625rem }

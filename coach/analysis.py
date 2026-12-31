@@ -11,6 +11,8 @@ from coach.compare import AlignmentError, Expected, Played, Result, compare, rec
 from coach.detect import detect_notes, extract_audio, has_video, run_ffmpeg
 from coach.locate import MIN_SCORE, locate
 from coach.palm import not_muted
+from coach.pitch import techniques
+from coach.pool import PIECE_POOL
 from coach.timing import drift, find_onsets, measure
 
 DATA = Path.home() / "guitarApp-data"
@@ -95,6 +97,8 @@ def analyze(video: Path, tab: Path, track: int | None, first: int | None, last: 
         }
         if test:
             record["test"] = test
+        if test in PIECE_POOL:
+            record["techniques"] = techniques(results, out / "audio.wav", onsets)
         save(out / "results.json", record)
     except BaseException:
         shutil.rmtree(out)

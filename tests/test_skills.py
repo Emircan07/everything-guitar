@@ -42,7 +42,9 @@ def test_technique_and_speed_are_read_from_the_tab(key, tmp_path):
 
 
 def test_each_rank_lists_the_speed_it_asks_for():
-    for skill in scores([], [], {})["skills"][:-1]:
+    for skill in scores([], [], {})["skills"]:
+        if skill["id"] not in PIECES:
+            continue
         assert [points_of(need, PIECES[skill["id"]]["bpms"]) for need in skill["needs"]] == [250, 500, 750, 1000, 1250]
 
 

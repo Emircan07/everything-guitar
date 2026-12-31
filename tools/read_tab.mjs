@@ -94,6 +94,8 @@ function readNotes(score, trackIndex, from, to) {
           bar: index + 1, start, duration: end - start, midi: note.realValue,
           string: staff.tuning.length - note.string + 1, fret: note.fret, bend: note.hasBend,
           palm_mute: note.isPalmMute, legato: note.isHammerPullDestination,
+          bend_to: note.hasBend ? note.maxBendPoint.value / 2 : 0, vibrato: note.vibrato !== alphaTab.model.VibratoType.None,
+          harmonic: note.harmonicType === alphaTab.model.HarmonicType.Natural,
         };
         notes.push(item);
         lastOnString.set(note.string, item);

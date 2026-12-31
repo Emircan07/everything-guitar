@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from coach import server, tabs
 from coach import plan as plan_module
 from coach.level import PIECES
+from coach.pool import POOL
 from coach.plan import evidence, is_song
 
 PROFILE = {"level": "orta", "minutes": 30, "days": 4, "genres": "rock", "goals": "bend",
@@ -194,7 +195,7 @@ def test_song_parts_keep_their_order_and_lose_dead_videos(client, prompts, monke
     made = client.post("/api/plans", json=PROFILE).json()["plan"]["songs"]
     assert [song["title"] for song in made] == ["kolay", "zor"]
     assert [part["video"] for part in made[0]["parts"]] == [VIDEO, None]
-    assert {s["id"] for s in data_in(prompts[0])["skills"]} == {*PIECES, "zaman"}
+    assert {s["id"] for s in data_in(prompts[0])["skills"]} == {*POOL, "zaman"}
 
 
 def test_exercise_without_a_working_video_is_dropped(client, monkeypatch):

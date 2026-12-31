@@ -1,4 +1,4 @@
-"""Beceri puanları ve rank. Puanı hata sayısı değil, temiz çalındığı görülen en yüksek hız belirler.
+"""Beceri puanları ve rank. Puanı geçilen rank parçaları ve temiz çalındığı görülen en yüksek hız belirler, hata sayısı değil.
 
 Yeni şarkı öğrenirken yapılan hata beceri eksikliği değildir: bir yer ancak daha yavaşta temiz çalındıysa sınır sayılır."""
 from itertools import groupby
@@ -7,7 +7,8 @@ from statistics import mean
 import numpy as np
 from scipy.stats import theilslopes
 
-from coach.level import MAX_UNEVEN, MIN_RIGHT, PIECES, beats_of, grade
+from coach.level import MAX_UNEVEN, MIN_RIGHT, PIECES, beats_of, grade, judge
+from coach.pool import PIECE_POOL, POOL
 
 # Ölçek bizim; başka gitaristlerle karşılaştırma değildir. Seviye testinin her basamağı 250 puan.
 STEP = 250
@@ -124,8 +125,27 @@ def _second(values: list[float]) -> float | None:
     return sorted(values, reverse=True)[1] if len(values) > 1 else None
 
 
+def ladder(tests: list[dict]) -> dict[str, list[dict]]:
+    """Beceri beceri, rank rank parçalar ve her birinin en iyi ve son denemesi."""
+    tries = {}
+    for record in sorted(tests, key=lambda r: r["created"]):
+        if piece := PIECE_POOL.get(record["test"]):
+            result = judge(record, range(1, piece["bars"] + 1), piece["bpm"], piece["skill"] == "palm")
+            tries.setdefault(record["test"], []).append({"record": record["id"], "percent": result["percent"], "state": result["state"],
+                                                           "made": [sum(made.values()), len(made)] if (made := record.get("techniques")) else None})
+    ranks = {skill: [{"goal": goal, "passed": False, "pieces": []} for goal, *_ in steps] for skill, (*_, steps) in POOL.items()}
+    for key, piece in PIECE_POOL.items():
+        mine = tries.get(key, [])
+        passed = any(t["state"] == "geçti" for t in mine)
+        rank = ranks[piece["skill"]][piece["rank"]]
+        rank["pieces"].append({"id": key, "bpm": piece["bpm"], "bars": piece["bars"], "how": piece["how"], "tab": piece["tab"],
+                               "passed": passed, "best": max((t["percent"] for t in mine), default=None), "last": mine[-1] if mine else None})
+        rank["passed"] |= passed
+    return ranks
+
+
 def scores(tests: list[dict], proofs: list[dict], skipped: dict[str, str]) -> dict:
-    """tests: seviye testi kayıtları. proofs: en yeni başta. skipped: çalamadığını söylediği parçalar."""
+    """tests: seviye testi ve rank parçası kayıtları. proofs: en yeni başta. skipped: çalamadığını söylediği parçalar."""
     slowest = {}  # her yerin temiz çalındığı en düşük hız
     where = lambda part: (part["skill"], str(part["passage"]))
     parts = [part for proof in proofs for part in proof["parts"]]
@@ -134,8 +154,16 @@ def scores(tests: list[dict], proofs: list[dict], skipped: dict[str, str]) -> di
             slowest[where(part)] = min(part["bpm"], slowest.get(where(part), part["bpm"]))
     known = lambda part: where(part) in slowest and slowest[where(part)] <= SLOWER * part["bpm"]
 
+    pool = ladder(tests)
     skills = []
-    for key, piece in PIECES.items():
+    for key, (title, tests_for, *_) in POOL.items():
+        # Bir rank'ın parçasını geçmek üst rank'a çıkarır. Yalnızca üst rank'larda takıldıysa yeri bilinmez.
+        promoted = max((STEP * (i + 1) for i, rank in enumerate(pool[key]) if rank["passed"]), default=0 if any(p["last"] for p in pool[key][0]["pieces"]) else None)
+        if key not in PIECES:
+            skills.append({"id": key, "title": title, "tests": tests_for, "unit": "rank", "value": None, "points": promoted, "needs": None,
+                           "limit": None, "sure": promoted is not None})
+            continue
+        piece = PIECES[key]
         graded = [grade(r) for r in tests if r["test"] == key]
         mine = [part for part in parts if part["skill"] == key]
         tested = max((g["bpm"] or 0 for g in graded), default=None)
@@ -143,14 +171,15 @@ def scores(tests: list[dict], proofs: list[dict], skipped: dict[str, str]) -> di
         value = max(found) if found else 0 if key in skipped else None
         broke = [p["bpm"] for p in mine if not p["clean"] and known(p)]
         broke += [s["bpm"] for g in graded for s in g["steps"][g["passed"]:g["passed"] + 1]]
+        points = [p for p in (promoted, None if value is None else points_of(value, piece["bpms"])) if p is not None]
         skills.append({
-            "id": key, "title": piece["title"], "tests": piece["tests"], "unit": "bpm",
-            "value": None if value is None else round(value), "points": None if value is None else points_of(value, piece["bpms"]),
+            "id": key, "title": title, "tests": tests_for, "unit": "bpm",
+            "value": None if value is None else round(value), "points": max(points, default=None),
             # Gümüş'ten Usta'ya her rank'ın istediği hız.
             "needs": [*piece["bpms"], 2 * piece["bpms"][-1] - piece["bpms"][-2]],
             "limit": round(min(above)) if value is not None and (above := [b for b in broke if b > value]) else None,
             # Yalnızca kolay şeyler çaldıysa sınırı bilinmez; düşük puan sayılıp ortalamayı bozmasın.
-            "sure": value is not None and bool(graded or broke or key in skipped),
+            "sure": promoted is not None or value is not None and bool(graded or broke or key in skipped),
         })
     timed = _second([p["on_time"] for p in proofs if p["on_time"] is not None])
     skills.append({"id": "zaman", "title": "Zamanlama", "tests": "Notaları vuruşun üstüne koymak", "unit": "percent", "value": timed, "needs": [*ON_TIME, None],
@@ -164,7 +193,7 @@ def scores(tests: list[dict], proofs: list[dict], skipped: dict[str, str]) -> di
         s["score"] = None if rank is None or s["points"] is None else min(10, round(10 * s["points"] / (STEP * (rank + 1))))
     weakest = min(counted, key=lambda s: s["points"]) if rank is not None else None
     return {
-        "skills": skills, "points": total, "rank": rank, "ranks": RANKS, "step": STEP,
+        "skills": skills, "pool": pool, "least": round(100 * MIN_RIGHT), "points": total, "rank": rank, "ranks": RANKS, "step": STEP,
         "measured": len(counted), "needed": MIN_SKILLS,
         "weakest": weakest["id"] if weakest and weakest["score"] < 10 else None,
         "learning": sum(not p["clean"] and where(p) not in slowest for p in proofs[0]["parts"]) if proofs else 0,

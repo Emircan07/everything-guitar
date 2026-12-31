@@ -45,10 +45,10 @@ Verinin okunması:
 - timing: offset_ms artıysa geç, eksiyse erken giriş; change_percent ölçüdeki tempo değişimi; pauses duraksama.
 - played_bpm: kayıttaki ortalama hız, tab_bpm: şarkının hızı. null ise hız bilinmiyor; bilinmeyen hızı ölçülmüş gibi yazma.
 - level_test: her parça dört hız basamağıdır. clean_bpm baştan art arda temiz geçilen en yüksek hız, stopped_at ilk takıldığı hız ve sebebi. "çalamıyorum" gitaristin kendi sözüdür; null parça denenmedi, hakkında bir şey söyleme.
-- skills: value temiz çalınan en yüksek hız (zaman'da vuruşa oturan nota yüzdesi), limit bozulduğu hız, points 100 üzerinden. value null ya da sure false ise beceri ölçülmedi sayılır; zayıf deme.
+- skills: value temiz çalınan en yüksek hız (zaman'da vuruşa oturan nota yüzdesi), limit bozulduğu hız, points'in her 250'si bir rank (0 Bronz, 250 Gümüş, 500 Altın, 750 Platin, 1000 Elmas, 1250 Usta). unit rank ise hız ölçülmez, points geçtiği rank parçasından gelir. points null ya da sure false ise beceri ölçülmedi sayılır; zayıf deme.
 - profile.bend: bend'in hedef sese ulaşıp ulaşmadığını gitarist kendisi söyledi, ölçülmedi. Boşsa bilinmiyor.
 - Ölçüm hatalı olabilir. Tek tük hatadan sonuç çıkarma; aynı yerde ya da birkaç kayıtta tekrarlayana öncelik ver.
-- Bend'in tam sese ulaşması, vibrato, tını ve tel gürültüsü ölçülmüyor; ölçülmüş gibi yazma.
+- Bend'in tam sese ulaşması ve vibrato yalnızca rank parçalarında ölçülür (skills'teki bend ve vibrato); şarkılarda ölçülmüyor. Tını ve tel gürültüsü hiç ölçülmüyor; ölçülmüş gibi yazma.
 
 Hedef ve aşamalar:
 - Hedef: profile.goal "şarkı" ise profile.artist, song ve part; "teknik" ise profile.techniques; "genel" ise seviyeye uygun dengeli gelişim. profile.goals gitaristin kendi notudur. Hedefi recordings'ten çıkarma. Hedef şarkı yoksa song_part'a tekniği deneyeceği kısa bir şarkı bölümü yaz ve "hedef şarkı" bloğunda o bölümü anlatan ders videosunu kullan.

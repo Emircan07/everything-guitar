@@ -10,7 +10,7 @@ let closeRecorder = () => {};
 let pressRecord; // boşluk tuşunun yapacağı iş; yoksa tuş sayfayı kaydırır
 
 // again: çalınacak kanal ve ölçüler; start varsa ekran hazır olunca kayıt hemen başlar.
-// test: seviye testi parçası { id, how }; hız ve ölçüler sabittir, bitince teste dönülür.
+// test: seviye testi ya da rank parçası { id, how, back, done }; hız ve ölçüler sabittir, bitince geldiği yere dönülür.
 function openRecorder(tabFile, again, test) {
   closeRecorder();
   pressRecord = () => { if (!go.disabled) go.click(); };
@@ -35,6 +35,8 @@ function openRecorder(tabFile, again, test) {
   const faster = el('input', { type: 'checkbox' });
   faster.checked = settings.faster ?? false;
   const fasterChoice = el('label', { class: 'check', hidden: !loop.checked && '' }, faster, 'Her turda %5 hızlan');
+  const deep = el('input', { type: 'checkbox' });
+  deep.checked = settings.deep ?? true;
   const volume = el('input', { type: 'range', min: 0, max: 100, step: 5, value: settings.tabSound ?? 40 });
   const output = el('select', {});
   const film = el('input', { type: 'checkbox' });
@@ -71,12 +73,13 @@ function openRecorder(tabFile, again, test) {
       el('label', { class: 'check', hidden: test && '' }, loop, 'Döngü'),
       fasterChoice,
       el('label', { class: 'check' }, metronome, 'Metronom'),
+      el('label', { class: 'check' }, deep, '3B sap'),
       el('label', { class: 'check' }, film, 'Ellerimi de çek'),
       backingChoice),
     inputField, soundSettings);
 
   $('#analysis').replaceChildren(...[
-    test ? el('a', { class: 'back', href: '#program/yeni' }, '← Teste dön') : back('Vazgeç'),
+    test ? el('a', { class: 'back', href: test.back ?? '#program/yeni' }, test.back ? '← Rank\'a dön' : '← Teste dön') : back('Vazgeç'),
     el('div', { class: 'head' }, el('h1', {}, tabFile.name.replace(/\.[^.]+$/, '')), el('div', { class: 'level' }, level, levelText)),
     test ? el('p', { class: 'lead test-how' }, test.how) : undefined, choices, viewBox, stage,
     test ? undefined : el('p', { class: 'muted tab-hint' }, 'Sarı ölçüden başlar. Başka yerden başlamak için tabı kaydır ya da bir ölçüye tıkla.'),
@@ -474,9 +477,15 @@ function openRecorder(tabFile, again, test) {
   };
   const newNeck = () => {
     const used = staffOf().bars.flatMap(b => b.voices).flatMap(v => v.beats).flatMap(b => b.notes).map(n => n.fret);
-    neck = createNeck(staffOf().tuning.length, Math.min(24, used.reduce((most, f) => Math.max(most, f), 12)));
+    neck = (deep.checked ? deepNeck : createNeck)(staffOf().tuning.length, Math.min(24, used.reduce((most, f) => Math.max(most, f), 12)));
     neckBox.replaceChildren(neck.board);
   };
+  deep.addEventListener('change', () => {
+    remember({ deep: deep.checked });
+    if (!score) return;
+    newNeck();
+    showStart();
+  });
   const showStart = () => {
     const bar = staffOf().bars[first.value - 1];
     neck.show(ahead(bar.voices[0].beats[0], 4));
@@ -715,8 +724,8 @@ function openRecorder(tabFile, again, test) {
       if (closed) return;
       closeRecorder();
       if (test) {
-        await refreshLevel(test.id);
-        window.location.hash = '#program/yeni';
+        await (test.done ?? refreshLevel)(test.id);
+        window.location.hash = test.back ?? '#program/yeni';
         return;
       }
       showAnalysis(record);

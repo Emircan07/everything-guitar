@@ -44,6 +44,9 @@ class Expected:
     fret: int | None = None
     palm_mute: bool = False
     legato: bool = False  # hammer-on ya da pull-off ile gelen nota
+    bend_to: float = 0  # bend'in çıktığı en yüksek ses, yarım ses olarak
+    vibrato: bool = False
+    harmonic: bool = False  # doğal armonik; midi duyulan ses
 
 
 @dataclass

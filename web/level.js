@@ -3,7 +3,7 @@
 const planForm = $('#plan-form');
 const REASONS = {
   notalar: 'yanlış ya da eksik nota çoğaldı', yavaşladı: 'tempoya yetişemedin', hızlandı: 'temponun önüne geçtin',
-  düzensiz: 'vuruşların arası eşit değildi', susturma: 'PM notaları açık çınladı', çalınmadı: 'çalmadın',
+  düzensiz: 'vuruşların arası eşit değildi', susturma: 'PM notaları açık çınladı', çalınmadı: 'çalmadın', teknik: 'istenen ses yeterince tutmadı',
 };
 
 function showGoal() {
