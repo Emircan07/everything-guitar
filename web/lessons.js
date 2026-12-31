@@ -61,6 +61,20 @@ const BACKINGS = {
 const INVERSIONS = ['Kök durumu', '1. çevrim', '2. çevrim'];
 const rootStrings = (frets, pc) => frets.flatMap((f, i) => (f !== null && mod12(TUNING[5 - i] + f) === pc ? [t`${6 - i}. tel`] : [])).join(', ');
 
+const ARPEGGIOS = ['maj', 'min', 'maj7', 'dom7', 'm7', 'm7b5'];
+const SWAP_KEYS = [0, 2, 4, 5, 7, 9]; // ödünç akorlarda çift bemol çıkmayan tonlar
+// Aynı yürüyüşün sade ve değişmiş hali: [derece, akor türü, yazılışı].
+const SWAPS = {
+  iv: { name: 'IV yerine iv', rows: [[['1', 'maj', 'I'], ['4', 'maj', 'IV'], ['4', 'maj', 'IV'], ['1', 'maj', 'I']], [['1', 'maj', 'I'], ['4', 'maj', 'IV'], ['4', 'min', 'iv'], ['1', 'maj', 'I']]],
+    why: 'Paralel minörden ödünç. IV akorunun 3. sesi yarım ses iner, sonra bir yarım ses daha inip eve varır.' },
+  b7: { name: 'V yerine ♭VII', rows: [[['1', 'maj', 'I'], ['4', 'maj', 'IV'], ['5', 'maj', 'V'], ['1', 'maj', 'I']], [['1', 'maj', 'I'], ['4', 'maj', 'IV'], ['b7', 'maj', '♭VII'], ['1', 'maj', 'I']]],
+    why: 'Paralel minörden ödünç. V kadar itmez, eve yandan ve rahat gelir. Rockta çok duyulur.' },
+  b6: { name: '♭VI – ♭VII – I', rows: [[['1', 'maj', 'I'], ['4', 'maj', 'IV'], ['5', 'maj', 'V'], ['1', 'maj', 'I']], [['1', 'maj', 'I'], ['b6', 'maj', '♭VI'], ['b7', 'maj', '♭VII'], ['1', 'maj', 'I']]],
+    why: 'İki ödünç akor art arda. Kökler birer tam ses çıkarak eve varır.' },
+  triton: { name: 'Triton değişimi', rows: [[['2', 'm7', 'ii7'], ['5', 'dom7', 'V7'], ['1', 'maj7', 'Imaj7'], ['1', 'maj7', 'Imaj7']], [['2', 'm7', 'ii7'], ['b2', 'dom7', '♭II7'], ['1', 'maj7', 'Imaj7'], ['1', 'maj7', 'Imaj7']]],
+    why: 'V7 ile ♭II7 aynı tritonu taşır. Bas ii akorundan eve yarım yarım iner.' },
+};
+
 const LESSONS = [
   {
     id: 'ses', title: 'Ses ve 12 nota',
@@ -296,7 +310,7 @@ const LESSONS = [
         const map = noteMap(notes, state.label);
         const gaps = notes.slice(1).map((n, i) => n.semis - notes[i].semis);
         const base = 48 + state.root;
-        return figure(strips(CHORDS, state.type), t`${CHORDS[state.type].name}: sesler arasında ${gaps.join(' + ')} yarım ses.`)
+        return figure(strips(Object.fromEntries(Object.entries(CHORDS).filter(([, c]) => !c.formula.includes('9'))), state.type), t`${CHORDS[state.type].name}: sesler arasında ${gaps.join(' + ')} yarım ses.`)
           + `<div class="pair">${figure(noteClock(map, { center: chordName(notes[0].name, state.type) }))}${
             figure(`<div class="boxes">${chordShapes(state.root, state.type).map(s => chordBox(s, map)).join('')}</div>${legend(notes)}`,
               'Sol kenar 6. tel, ✕ çalınmayan tel. Soldaki sayı kaçıncı perdeden başlandığını gösterir. Şemaya basıp dinle.')}</div>`
@@ -580,6 +594,155 @@ const LESSONS = [
       const order = [0, 1, 2].map(i => notes[(inversion + i) % 3]);
       return choice(t`Kalından inceye ${names(order)}: bu ${name} akorunun hangi duruşu?`, INVERSIONS[inversion], INVERSIONS, t`En kalında ${show(order[0].name)} var, akorun ${pretty(order[0].degree)}. sesi.`,
         () => strum(shapeMidis(triadShapes(root, type, 0)[inversion].frets)));
+    },
+  },
+  {
+    id: 'arpej', title: 'Arpejler',
+    lead: 'Bir akorun notalarını tek tek çalmak. Solonun altındaki akoru duyuran en kısa yol.',
+    mount(host) {
+      const state = { root: 9, type: 'min', label: 'degree' };
+      let now;
+      // Kök 6. telde; el dört beş perdelik bir bölgede kalır.
+      const area = () => { const root = mod12(state.root - 4) || 12; return [root - 1, root + 3]; };
+      const run = () => {
+        const [low, high] = area(), tones = chordOf(state.root, state.type).map(n => n.pc);
+        const up = [...new Set(TUNING.flatMap(open => range(low, high).map(f => open + f)).filter(m => tones.includes(mod12(m))))].sort((a, b) => a - b);
+        const line = up.slice(up.findIndex(m => mod12(m) === state.root));
+        return [...line, ...line.slice(0, -1).reverse()];
+      };
+      const bar = controls(host, state, [
+        { key: 'root', label: 'Kök', options: rootOptions('major') },
+        { key: 'type', label: 'Tür', options: ARPEGGIOS.map(key => [key, CHORDS[key].name]) }, LABELS,
+      ], () => { stopCurrent(); draw(); });
+      bar.append(playButton('Arpeji çal', onEnd => {
+        const line = run();
+        play(line.map(m => ({ beats: 0.5, notes: [m] })), { bpm: 90, onStep: i => { now = line[i]; draw(); }, onEnd: () => { now = undefined; draw(); onEnd(); } });
+      }));
+      const { draw } = canvas(host, () => {
+        const notes = chordOf(state.root, state.type);
+        return figure(fretboard(noteMap(notes, state.label), { span: area(), active: now }) + legend(notes),
+          t`<strong>${chordName(notes[0].name, state.type)}</strong> arpeji: ${names(notes)}. Parlak noktalar tek el pozisyonunda, soluklar sapın geri kalanında.`);
+      });
+    },
+    quiz() {
+      const root = pick(COMMON_KEYS), type = pick(ARPEGGIOS);
+      const notes = chordOf(root, type);
+      const name = chordName(notes[0].name, type);
+      if (Math.random() < 0.4) return choice('Dinle: hangi akorun arpeji çalıyor?', CHORDS[type].name, ARPEGGIOS.map(key => CHORDS[key].name), t`Formül: ${pretty(CHORDS[type].formula)}`,
+        () => play(climb(notes).map(m => ({ beats: 0.7, notes: [m] })), { bpm: 90 }));
+      if (Math.random() < 0.5) return choice(t`${name} arpeji hangi notalardan oluşur?`, names(notes), ARPEGGIOS.map(key => names(chordOf(root, key))), t`Formül: ${pretty(CHORDS[type].formula)}`);
+      const target = pick(notes.slice(1));
+      return {
+        q: t`${name} arpejinin ${pretty(target.degree)}. sesini sapta herhangi bir yerde bul ve bas.`,
+        check: (s, f) => mod12(TUNING[s] + f) === target.pc,
+        why: `${name}: ${names(notes)}.`, solution: noteMap([target]),
+      };
+    },
+  },
+  {
+    id: 'uzanti', title: 'Akoru zenginleştirmek: 7 ve 9',
+    lead: 'Aynı yürüyüş, daha dolu akorlar. Gamdan bir iki nota daha ekleyince akorun rengi değişir, görevi değişmez.',
+    mount(host) {
+      const state = { root: 0, size: 4, label: 'note' };
+      let current = 0;
+      const family = () => stackedChords(scaleOf(state.root, 'major'), state.size);
+      const bar = controls(host, state, [
+        { key: 'root', label: 'Ton', options: rootOptions('major') },
+        { key: 'size', label: 'Akordaki nota', options: [[3, 'Üç: sade'], [4, 'Dört: yedili'], [5, 'Beş: dokuzlu']] }, LABELS,
+      ], () => { stopCurrent(); draw(); });
+      bar.append(playButton('ii – V – I çal', onEnd => {
+        const line = [1, 4, 0, 0];
+        play(line.map(i => { const c = family()[i]; return { beats: 2, notes: shapeMidis(chordShapes(c.pc, c.type)[0].frets) }; }), { bpm: 90, onEnd, onStep: i => { current = line[i]; draw(); } });
+      }));
+      const { box, draw } = canvas(host, () => {
+        const all = family();
+        const chord = all[current];
+        const notes = chord.notes;
+        const map = noteMap(notes, state.label);
+        const name = chordName(chord.root, chord.type);
+        return `<div class="chips">${all.map((c, i) => `<button class="${ROLES[i][1]}" data-k="c${i}" data-chip="${i}" aria-pressed="${i === current}"><small>${c.numeral}</small><strong>${chordName(c.root, c.type)}</strong><small>${t(ROLES[i][0])}</small></button>`).join('')}</div>`
+          + figure(`<div class="boxes">${chordShapes(chord.pc, chord.type).map(s => chordBox(s, map)).join('')}</div>${legend(notes)}`,
+            `<strong>${name}</strong>: ${names(notes)}. ${notes.length < state.size ? t('Bu derecede gamın 9. sesi köke yarım ses uzakta ve sert duyulur, bu yüzden yedili bırakıldı.') : t`Formül: ${pretty(CHORDS[chord.type].formula)}`}`);
+      });
+      box.addEventListener('click', event => {
+        const chip = event.target.closest('[data-chip]');
+        if (!chip) return;
+        stopCurrent();
+        current = Number(chip.dataset.chip);
+        draw();
+        const chord = family()[current];
+        strum(shapeMidis(chordShapes(chord.pc, chord.type)[0].frets));
+      });
+    },
+    quiz() {
+      const pc = pick(COMMON_KEYS);
+      const key = show(scaleOf(pc, 'major')[0].name);
+      const kind = pick(['seventh', 'notes', 'ear']);
+      if (kind === 'seventh') {
+        const chord = pick(stackedChords(scaleOf(pc, 'major'), 4).slice(0, 6));
+        return choice(t`${key} majörde ${chord.numeral} akorunun yedilisi hangisi?`, chordName(chord.root, chord.type), ['maj7', 'm7', 'dom7', 'm7b5'].map(type => chordName(chord.root, type)), `${chordName(chord.root, chord.type)}: ${names(chord.notes)}`);
+      }
+      const pool = ['add9', 'dom9', 'maj9', 'm9'];
+      const type = pick(pool);
+      const notes = chordOf(pc, type);
+      if (kind === 'notes') return choice(t`${chordName(notes[0].name, type)} akoru hangi notalardan oluşur?`, names(notes), pool.map(other => names(chordOf(pc, other))), t`Formül: ${pretty(CHORDS[type].formula)}`);
+      const sound = pick(['maj', 'maj7', 'dom7', 'm7']);
+      return choice('Dinle: akor türü hangisi?', CHORDS[sound].name, ['maj', 'maj7', 'dom7', 'm7'].map(other => CHORDS[other].name), t`Formül: ${pretty(CHORDS[sound].formula)}`, () => strum(voicing(pc, sound)));
+    },
+  },
+  {
+    id: 'odunc', title: 'Ödünç akorlar ve triton değişimi',
+    lead: 'Aile dışından gelen ama yerine oturan akorlar. Bildiğin bir yürüyüşte tek akoru değiştir, hava değişsin.',
+    mount(host) {
+      const state = { root: 0, swap: 'iv' };
+      let current = '1:2';
+      // Çift bemol çıkmayan tonlar.
+      const rows = () => SWAPS[state.swap].rows.map(row => row.map(([degree, type, numeral]) => {
+        const { name, pc } = spellFrom(scaleOf(state.root, 'major')[0].name, degree)[0];
+        return { name, pc, type, numeral, notes: spellFrom(name, CHORDS[type].formula) };
+      }));
+      const sound = c => shapeMidis(chordShapes(c.pc, c.type)[0].frets);
+      const listenTo = r => onEnd => play(rows()[r].map(c => ({ beats: 2, notes: sound(c) })), { bpm: 84, onEnd, onStep: i => { current = `${r}:${i}`; draw(); } });
+      const bar = controls(host, state, [
+        { key: 'root', label: 'Ton', options: rootOptions('major').filter(([pc]) => SWAP_KEYS.includes(pc)) },
+        { key: 'swap', label: 'Değişim', options: Object.entries(SWAPS).map(([key, s]) => [key, s.name]) },
+      ], () => { stopCurrent(); current = `1:${changedAt()}`; draw(); });
+      const changedAt = () => { const [a, b] = SWAPS[state.swap].rows; return b.findIndex((c, i) => String(c) !== String(a[i])); };
+      bar.append(playButton('Sade halini çal', listenTo(0)), playButton('Değişmiş halini çal', listenTo(1)));
+      const { box, draw } = canvas(host, () => {
+        const both = rows();
+        const [r, i] = current.split(':').map(Number);
+        const chord = both[r][i];
+        const scale = scaleOf(state.root, 'major').map(n => n.pc);
+        const map = noteMap(chord.notes);
+        for (const n of chord.notes) if (!scale.includes(n.pc)) map.set(n.pc, { ...map.get(n.pc), cls: `${degreeClass(n.number)} out` });
+        const foreign = chord.notes.filter(n => !scale.includes(n.pc));
+        return both.map((row, at) => `<p>${t(at ? 'Değişmiş' : 'Sade')}</p><div class="chips">${row.map((c, k) => `<button class="${String(SWAPS[state.swap].rows[at][k]) === String(SWAPS[state.swap].rows[0][k]) ? 'd1' : 'd7'}" data-k="s${at}${k}" data-spot="${at}:${k}" aria-pressed="${current === `${at}:${k}`}"><small>${c.numeral}</small><strong>${chordName(c.name, c.type)}</strong></button>`).join('')}</div>`).join('')
+          + figure(fretboard(map) + legend(chord.notes), `<strong>${chordName(chord.name, chord.type)}</strong>: ${names(chord.notes)}. ${foreign.length ? t`Gamın dışından gelen: <strong>${names(foreign)}</strong>.` : t('Bütün notaları gamın içinde.')}`)
+          + `<p>${t(SWAPS[state.swap].why)}</p>`;
+      });
+      box.addEventListener('click', event => {
+        const chip = event.target.closest('[data-spot]');
+        if (!chip) return;
+        stopCurrent();
+        current = chip.dataset.spot;
+        draw();
+        const [r, i] = current.split(':');
+        strum(sound(rows()[r][i]));
+      });
+    },
+    quiz() {
+      const root = scaleOf(pick(SWAP_KEYS), 'major')[0].name;
+      const chordAt = (degree, type) => chordName(spellFrom(root, degree)[0].name, type);
+      const family = diatonicChords(spellFrom(root, SCALES.major.formula));
+      const kind = pick(['name', 'tritone', 'outside']);
+      if (kind === 'tritone') {
+        const five = chordAt('5', 'dom7');
+        return choice(t`${five} yerine triton değişimiyle hangi akor gelir?`, chordAt('b2', 'dom7'), ['b7', 'b6', 'b3', '4'].map(d => chordAt(d, 'dom7')), t`Kökler üç tam ses uzakta, 3. ve ♭7. sesleri ortak.`);
+      }
+      const [degree, type, numeral] = pick([['4', 'min', 'iv'], ['b3', 'maj', '♭III'], ['b6', 'maj', '♭VI'], ['b7', 'maj', '♭VII']]);
+      if (kind === 'name') return choice(t`${show(root)} majörde ${numeral} hangi akordur?`, chordAt(degree, type), [chordAt('4', 'maj'), chordAt('6', 'min'), chordAt('b7', 'maj'), chordAt('b6', 'maj'), chordAt('b3', 'maj')], t`${show(root)} minörden ödünç alınır.`);
+      return choice(t`Hangisi ${show(root)} majöre dışarıdan gelir?`, chordAt(degree, type), family.slice(0, 6).map(c => chordName(c.root, c.type)), t`Aile: ${family.map(c => chordName(c.root, c.type)).join(', ')}`);
     },
   },
 ];

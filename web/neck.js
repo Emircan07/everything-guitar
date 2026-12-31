@@ -24,12 +24,38 @@ function createNeck(strings, frets, width = 800) {
   for (let string = 1; string <= strings; string++) {
     board.append(el('line', { class: 'string', x1: NUT - 5, x2: width - 8, y1: y(string), y2: y(string), 'stroke-width': 0.8 + string * 0.35 }));
   }
+  const lines = [...board.querySelectorAll('.string')];
   const layer = el('g');
   board.append(layer);
-  const show = notes => layer.replaceChildren(...notes
+  const show = notes => {
+    const playing = new Set(notes.filter(n => n.kind === 'now').map(n => n.string));
+    lines.forEach((line, i) => line.classList.toggle('lit', playing.has(i + 1)));
+    layer.replaceChildren(...notes
     .filter(n => n.fret >= 0 && n.fret <= frets && n.string >= 1 && n.string <= strings)
     .map(n => el('g', { class: `dot ${n.kind} s${n.string}`, style: n.fade && `opacity:${n.fade}` },
       el('circle', { cx: middle(n.fret), cy: y(n.string), r: 11 }),
       el('text', { x: middle(n.fret), y: y(n.string) + 4 }, n.label ?? NOTES[((n.midi % 12) + 12) % 12]))));
-  return { board, show };
+  };
+  return { board, show, middle, height };
+}
+
+const DEEP = 1500; // sapın kendi ölçüsündeki boyu; app.css'teki .deep .neck genişliği bundan büyüktür
+const REACH = 90; // el bu kadar kaymadan görüntü yerinden oynamaz
+
+// Aynı sap, eğik ve yakından: çalınan nota parlar, görüntü eli izler.
+function deepNeck(strings, frets) {
+  const { board, show, middle, height } = createNeck(strings, frets, DEEP);
+  board.prepend(el('rect', { class: 'side', x: NUT - 5, y: height - 6, width: DEEP - NUT - 3, height: 16 }));
+  const box = el('div', { class: 'deep' }, board);
+  let hand;
+  return { board: box, show: notes => {
+    show(notes);
+    const pressed = kind => notes.filter(n => n.kind === kind && n.fret > 0).map(n => middle(n.fret));
+    const spots = pressed('now').length ? pressed('now') : pressed('next');
+    if (!spots.length) return; // boş tel: el olduğu yerde
+    const to = spots.reduce((sum, x) => sum + x, 0) / spots.length;
+    if (hand !== undefined && Math.abs(to - hand) < REACH) return;
+    hand = to;
+    board.style.setProperty('--hand', hand / DEEP);
+  } };
 }

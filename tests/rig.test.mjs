@@ -8,7 +8,7 @@ const read = name => readFileSync(new URL(`../web/${name}`, import.meta.url), 'u
 const run = (code, globals = {}) => vm.runInNewContext(code, globals);
 const spec = JSON.parse(read('rig.json'));
 const { Rig, AMPS, CABS, DRIVES, ECHOES, ROOMS } = run(`${read('rig-dsp.js')}\n({ Rig, AMPS, CABS, DRIVES, ECHOES, ROOMS })`);
-const { fitRig, presetRig, PRESETS, withSource, wired, placed, PAINT } = run(`${read('theory.js')}\n${read('board.js')}\n${read('amp.js')}\n({ fitRig, presetRig, PRESETS, withSource, wired, placed, PAINT })`);
+const { fitRig, presetRig, PRESETS, withSource, wired, placed, PAINT, tangled, untangled, ORDER_RULES } = run(`${read('theory.js')}\n${read('board.js')}\n${read('amp.js')}\n({ fitRig, presetRig, PRESETS, withSource, wired, placed, PAINT, tangled, untangled, ORDER_RULES })`);
 const plain = value => JSON.parse(JSON.stringify(value));
 const RATE = 48000;
 
@@ -141,6 +141,33 @@ test('kablo çekmek sırayı değiştirir', () => {
   assert.equal(wired(order, 'gate', 'gate'), order);
   assert.equal(wired(order, 'in', 'out'), order);
   assert.deepEqual(plain(placed(order, 'mod')), ['gate', 'drive', 'amp', 'mod', 'delay']);
+});
+
+test('ters duran pedal söylenir, düzeltme yalnızca onu taşır', () => {
+  const on = (order, more = {}) => fitRig(spec, { ...Object.fromEntries(order.map(id => [id, { on: true }])), ...more, order });
+  const wrong = rig => plain(tangled(rig).map(rule => rule.id));
+  for (const [name, preset] of PRESETS) assert.deepEqual(wrong(presetRig(spec, preset)), [], name);
+  assert.deepEqual(wrong(on(['drive', 'wah', 'amp', 'cab'])), ['wah']);
+  assert.deepEqual(wrong(on(['delay', 'amp', 'cab'])), []); // temiz amfinin önünde yankı bozulmaz
+  assert.deepEqual(wrong(on(['delay', 'amp', 'cab'], { amp: { model: 'lead' } })), ['delay']);
+  assert.deepEqual(wrong(on(['mod', 'drive', 'amp'], { mod: { on: true, model: 'phaser' } })), []);
+  assert.deepEqual(wrong({ ...on(['delay', 'drive', 'amp']), drive: { on: false } }), []);
+  assert.deepEqual(wrong({ ...on(['delay', 'drive']), wet: true }), []);
+  const messy = on(['reverb', 'delay', 'mod', 'cab', 'amp', 'drive', 'comp', 'wah', 'gate'], { mod: { on: true, model: 'phaser' } });
+  const order = plain(untangled(messy));
+  assert.deepEqual(wrong({ ...messy, order }), []);
+  assert.deepEqual([...order].sort(), [...messy.order].sort());
+  assert.ok(order.indexOf('mod') < order.indexOf('amp'), 'phaser önde kalır');
+  // Dinletilen örneklerde yanlış sıra gerçekten başka duyulur.
+  for (const rule of ORDER_RULES.filter(one => one.try)) {
+    const right = fitRig(spec, { gate: { on: true }, amp: { model: 'clean' }, cab: { on: true }, [rule.id]: { on: true }, ...rule.try });
+    const rest = right.order.filter(id => id !== rule.id);
+    const bad = { ...right, order: rule.late ? [...rest, rule.id] : [rule.id, ...rest] };
+    assert.ok(wrong(bad).includes(rule.id) && !wrong(right).length, rule.id);
+    const sound = rule.id === 'gate' ? guitar.map((v, i) => (i < RATE / 4 ? v : 0)) : guitar; // kapı susunca kapanır
+    const [a, b] = [play(right, sound), play(bad, sound)];
+    assert.ok(db(a.map((v, i) => v - b[i])) > db(a) - 14, rule.id);
+  }
 });
 
 test('eski kayıtlı tonda sıra yoksa açık pedallar takılı sayılır', () => {

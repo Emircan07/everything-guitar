@@ -15,7 +15,7 @@ const pitchClass = name => mod12(MAJOR_SEMIS[LETTERS.indexOf(name[0])] + acciden
 // "1 b3 5" -> derece, derece numarası ve köke uzaklık (yarım ses). Dereceler majör gama göredir.
 const parseFormula = formula => formula.split(' ').map(degree => {
   const number = Number(degree.replace(/[#b]/g, ''));
-  return { degree, number, semis: MAJOR_SEMIS[number - 1] + accidental(degree) };
+  return { degree, number, semis: MAJOR_SEMIS[(number - 1) % 7] + 12 * Math.floor((number - 1) / 7) + accidental(degree) };
 });
 
 // Her derece kendi harfini alır: Fa majörün 4. sesi La diyez değil Si bemoldür.
@@ -67,6 +67,11 @@ const CHORDS = {
   dom7: { name: 'Dominant 7', suffix: '7', formula: '1 3 5 b7' },
   maj7: { name: 'Majör 7', suffix: 'maj7', formula: '1 3 5 7' },
   m7: { name: 'Minör 7', suffix: 'm7', formula: '1 b3 5 b7' },
+  m7b5: { name: 'Yarı eksik (m7♭5)', suffix: 'm7b5', formula: '1 b3 b5 b7' },
+  add9: { name: 'Add9', suffix: 'add9', formula: '1 3 5 9' },
+  dom9: { name: 'Dominant 9', suffix: '9', formula: '1 3 5 b7 9' },
+  maj9: { name: 'Majör 9', suffix: 'maj9', formula: '1 3 5 7 9' },
+  m9: { name: 'Minör 9', suffix: 'm9', formula: '1 b3 5 b7 9' },
 };
 
 // Kalın telden inceye perdeler, null = çalınmaz. E ve A biçimleri köke göre kaydırılır.
@@ -74,18 +79,23 @@ const X = null;
 const E_SHAPES = {
   maj: [0, 2, 2, 1, 0, 0], min: [0, 2, 2, 0, 0, 0], dim: [0, 1, 2, 0, X, X], aug: [0, 3, 2, 1, X, X],
   sus4: [0, 2, 2, 2, 0, 0], dom7: [0, 2, 0, 1, 0, 0], maj7: [0, 2, 1, 1, 0, 0], m7: [0, 2, 0, 0, 0, 0],
+  add9: [0, 2, 2, 1, 0, 2], dom9: [0, 2, 0, 1, 0, 2], maj9: [0, 2, 1, 1, 0, 2], m9: [0, 2, 0, 0, 0, 2],
 };
 const A_SHAPES = {
   maj: [X, 0, 2, 2, 2, 0], min: [X, 0, 2, 2, 1, 0], dim: [X, 0, 1, 2, 1, X], aug: [X, 0, 3, 2, 2, X],
   sus2: [X, 0, 2, 2, 0, 0], sus4: [X, 0, 2, 2, 3, 0], dom7: [X, 0, 2, 0, 2, 0], maj7: [X, 0, 2, 1, 2, 0], m7: [X, 0, 2, 0, 1, 0],
+  m7b5: [X, 0, 1, 0, 1, X], add9: [X, 0, 2, 4, 2, 0], dom9: [X, 0, -1, 0, 0, 0], maj9: [X, 0, -1, 1, 0, X], m9: [X, 0, -2, 0, 0, X],
 };
 const OPEN_SHAPES = {
   'C:maj': [X, 3, 2, 0, 1, 0], 'G:maj': [3, 2, 0, 0, 0, 3], 'D:maj': [X, X, 0, 2, 3, 2],
-  'D:min': [X, X, 0, 2, 3, 1], 'C:dom7': [X, 3, 2, 3, 1, 0], 'G:dom7': [3, 2, 0, 0, 0, 1], 'D:dom7': [X, X, 0, 2, 1, 2],
+  'D:min': [X, X, 0, 2, 3, 1], 'C:dom7': [X, 3, 2, 3, 1, 0], 'G:dom7': [3, 2, 0, 0, 0, 1], 'D:dom7': [X, X, 0, 2, 1, 2], 'C:add9': [X, 3, 2, 0, 3, 0],
 };
 
 function chordShapes(pc, type) {
-  const move = (shape, by) => shape.map(f => (f === null ? null : f + by));
+  const move = (shape, by) => {
+    if (Math.min(...shape) + by < 0) by += 12; // kökün altına inen biçim açık telde basılamaz
+    return shape.map(f => (f === null ? null : f + by));
+  };
   const shapes = [];
   const open = OPEN_SHAPES[`${SHARP_NAMES[pc]}:${type}`];
   if (open) shapes.push({ name: 'Açık akor', frets: open });
@@ -133,6 +143,17 @@ function diatonicChords(scaleNotes) {
     const type = third === 4 ? (fifth === 8 ? 'aug' : 'maj') : fifth === 6 ? 'dim' : 'min';
     const numeral = third === 4 ? numerals[i] : numerals[i].toLowerCase();
     return { index: i, root: root.name, pc: root.pc, type, notes, numeral: numeral + (type === 'dim' ? '°' : '') };
+  });
+}
+
+// Aynı aile, size notayla: 4 yedili, 5 dokuzlu. Alışılmış türü olmayan dokuzlu (iii ve vii) yedili kalır.
+function stackedChords(scaleNotes, size) {
+  return diatonicChords(scaleNotes).map(chord => {
+    for (let count = size; ; count--) {
+      const tones = Array.from({ length: count }, (_, k) => mod12(scaleNotes[(chord.index + 2 * k) % 7].pc - chord.pc));
+      const found = Object.entries(CHORDS).find(([, { formula }]) => String(parseFormula(formula).map(s => mod12(s.semis))) === String(tones));
+      if (found) return { ...chord, type: found[0], notes: spellFrom(chord.root, found[1].formula) };
+    }
   });
 }
 

@@ -23,7 +23,7 @@ SCHEMA = {"type": "object", "required": ["title", "why", "rig"],
 
 PROMPT = """Bir gitar teknisyenisin. Gitaristin yazdığı tonu aşağıdaki yazılım amfisinde kur.
 
-Ses order'daki sırayla geçer; order yalnızca takılı bölümleri içerir. Alışılmış sıra: gate, comp, wah, boost, drive, amp, cab, eq, mod, delay, reverb. Gerekiyorsa değiştir (örneğin phaser amfinin önünde). Her bölümün adı, modelleri ve [düğme adı, başlangıç değeri]:
+Ses order'daki sırayla geçer; order yalnızca takılı bölümleri içerir. Alışılmış sıra: gate, wah, comp, boost, drive, amp, cab, eq, mod, delay, reverb. Gerekiyorsa değiştir (örneğin phaser amfinin önünde). Her bölümün adı, modelleri ve [düğme adı, başlangıç değeri]:
 {spec}
 
 Düğmeler 0-10 arasıdır, 5 ortadır. Bilmen gerekenler:

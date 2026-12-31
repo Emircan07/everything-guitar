@@ -17,6 +17,37 @@ function placed(order, id) {
   const at = order.findIndex(other => CHAIN.indexOf(other) > CHAIN.indexOf(id));
   return at < 0 ? [...order, id] : order.toSpliced(at, 0, id);
 }
+// Sıra kuralları. late: bunlardan sonra gelmemeli, early: bunlardan önce gelmemeli. Amfi yalnızca kirli çalıyorsa sayılır.
+const ORDER_RULES = [
+  { id: 'gate', late: ['delay', 'reverb'], where: 'En başta', kind: 'kesik', try: { delay: { on: true, mix: 5, repeats: 5 }, reverb: { on: true, mix: 5 } },
+    why: 'Gürültü kapısı yankıdan sonra gelirse, sen durunca sönen yankıyı da keser.' },
+  { id: 'wah', late: ['boost', 'drive'], where: 'Drive\'dan önce', kind: 'solo', try: { drive: { on: true, model: 'distortion' } },
+    why: 'Wah drive\'dan önce konuşur gibi duyulur. Sonra gelirse bozulmuş sesin tamamını süzer, daha sert ve ince olur.' },
+  { id: 'comp', late: ['boost', 'drive', 'amp'], where: 'Drive\'dan önce', kind: 'akor', try: { drive: { on: true, model: 'distortion' } },
+    why: 'Kompresör kısık sesleri yükseltir. Drive\'dan sonra gelirse dip gürültüsünü de yükseltir.' },
+  { id: 'cab', early: ['boost', 'drive', 'amp'], where: 'Amfiden sonra',
+    why: 'Kabin tiz cızırtıyı süzer. Bozulma kabinden sonra olursa cızırtı süzülmeden kalır.' },
+  { id: 'mod', early: ['boost', 'drive'], models: ['chorus', 'flanger', 'tremolo', 'vibrato'], where: 'Drive\'dan sonra', kind: 'akor', try: { drive: { on: true, model: 'distortion' }, mod: { on: true, model: 'chorus', depth: 7 } },
+    why: 'Chorus, flanger ve tremolo drive\'dan önce gelirse dalgalanma bozulmanın içinde kaybolur. Phaser ve Uni-Vibe ise önde de sevilir.' },
+  { id: 'delay', early: ['boost', 'drive', 'amp'], where: 'Drive\'dan ve kirli amfiden sonra', kind: 'solo', try: { drive: { on: true, model: 'distortion' }, delay: { on: true, mix: 5, repeats: 4 } },
+    why: 'Delay önde olursa yankılar da bozulur ve yeni notaların üstüne biner. Sonda her yankı temiz duyulur.' },
+  { id: 'reverb', early: ['boost', 'drive', 'amp', 'delay'], where: 'En sonda', kind: 'riff', try: { drive: { on: true, model: 'distortion' }, reverb: { on: true, size: 6, mix: 6 } },
+    why: 'Reverb odadır, oda en sonda gelir. Drive\'dan önce olursa bütün oda bozulur ve ses çamurlaşır.' },
+];
+// Yanlış yerde duran takılı ve açık pedalların kuralları.
+function tangled(rig) {
+  if (rig.wet) return [];
+  const at = id => rig.order.indexOf(id);
+  const counts = (id, rule) => at(id) >= 0 && (id === 'amp' ? rule.id === 'cab' || !['clean', 'jazz'].includes(rig.amp.model) : rig[id].on);
+  return ORDER_RULES.filter(rule => at(rule.id) >= 0 && rig[rule.id].on && (!rule.models || rule.models.includes(rig[rule.id].model))
+    && ((rule.late ?? []).some(id => counts(id, rule) && at(id) < at(rule.id)) || (rule.early ?? []).some(id => counts(id, rule) && at(id) > at(rule.id))));
+}
+// Yalnızca yanlış yerdekileri alışılmış yerine taşır; gitaristin öteki tercihleri kalır.
+const untangled = rig => tangled(rig).reduce((order, { id, late }) => {
+  const rest = order.filter(other => other !== id);
+  const at = late ? rest.findIndex(other => late.includes(other)) : rest.findLastIndex(other => CHAIN.indexOf(other) < CHAIN.indexOf(id)) + 1;
+  return rest.toSpliced(at, 0, id);
+}, rig.order);
 // from'un çıkışından to'nun girişine kablo: to, from'un hemen arkasına geçer. 'in' gitar, 'out' çıkıştır.
 function wired(order, from, to) {
   if (from === to || from === 'out' || to === 'in' || (from === 'in' && to === 'out')) return order;
@@ -25,8 +56,8 @@ function wired(order, from, to) {
   return rest.toSpliced(rest.indexOf(from) + 1, 0, to);
 }
 
-// get: şu anki ayar. change: düğme değişti. reorder: sıra değişti, yeni sıra verilir.
-function pedalBoard({ spec, get, change, reorder }) {
+// get: şu anki ayar. change: düğme değişti. reorder: sıra değişti, yeni sıra verilir. listen: tonları sırayla çalar.
+function pedalBoard({ spec, get, change, reorder, listen }) {
   let chosen = get().order.includes('amp') ? 'amp' : get().order[0] ?? 'out';
   let cable; // çekilen kablo: { from, x, y } ya da tıklanıp ucu bekleyen { from }
   const wires = el('svg', { class: 'wires', 'aria-hidden': 'true' });
@@ -35,7 +66,25 @@ function pedalBoard({ spec, get, change, reorder }) {
   const panel = el('div', { class: 'panel-unit' });
   const hint = el('p', { class: 'muted hint', role: 'status' });
   const stage = el('div', { class: 'stage-floor' }, wires, row);
-  const box = el('div', { class: 'cards pedalboard' }, stage, hint, shelf, panel);
+  const tips = el('div', { class: 'order-tips', role: 'status' });
+  const rules = el('details', { class: 'order-rules' }, el('summary', {}, 'Pedallar hangi sırayla dizilir?'),
+    el('p', {}, 'Bu alışılmış başlangıç sırasıdır, yasa değil. Kulağına güzel gelen sıra doğrudur.'),
+    el('ol', {}, ORDER_RULES.map(rule => el('li', {}, el('strong', {}, `${t(spec[rule.id].name)}: ${t(rule.where)}. `), rule.why, ' ',
+      rule.try && el('button', { type: 'button', 'aria-label': `${t(spec[rule.id].name)}: ${t('Farkı dinle')}`, onclick: () => {
+        const right = fitRig(spec, { gate: { on: true }, amp: { model: 'clean' }, cab: { on: true }, [rule.id]: { on: true }, ...rule.try });
+        const rest = right.order.filter(id => id !== rule.id);
+        listen([['yanlış sıra', { ...right, order: rule.late ? [...rest, rule.id] : [rule.id, ...rest] }], ['doğru sıra', right]], rule.kind);
+      } }, '▶ Farkı dinle')))));
+  const box = el('div', { class: 'cards pedalboard' }, stage, hint, tips, shelf, panel, rules);
+  const advise = () => {
+    const found = tangled(get());
+    tips.replaceChildren(...(found.length ? [
+      el('ul', {}, found.map(({ id, where, why }) => el('li', {}, el('strong', {}, `${t(spec[id].name)}: ${t(where)}. `), why))),
+      el('div', { class: 'actions' },
+        el('button', { type: 'button', class: 'primary', onclick: () => reorder(untangled(get())) }, 'Sırayı düzelt'),
+        el('button', { type: 'button', onclick: () => listen([['senin sıran', structuredClone(get())], ['alışılmış sıra', { ...structuredClone(get()), order: untangled(get()) }]]) }, '▶ İki sırayı karşılaştır')),
+    ] : []));
+  };
 
   const label = id => t(id === 'in' ? (get().order.includes('amp') ? 'Gitar' : 'Amfin (USB)') : id === 'out' ? (get().wet ? 'Çıkış: yalnızca efekt' : 'Kulaklık / hoparlör') : spec[id].name);
   const model = id => spec[id]?.models?.[get()[id].model];
@@ -181,6 +230,7 @@ function pedalBoard({ spec, get, change, reorder }) {
     const loose = CHAIN.filter(id => !order.includes(id) && !['amp', 'cab'].includes(id));
     shelf.replaceChildren(...(loose.length ? [el('span', { class: 'muted' }, 'Takılı olmayanlar, eklemek için bas:'), ...loose.map(id => pedal(id, false))] : []));
     panel.replaceChildren(detail());
+    advise();
     stage.classList.remove('waiting');
     if (!cable) say(hint, 'Pedala bas, düğmeleri aşağıda açılsın. Sırayı değiştirmek için sağdaki jaktan başka bir pedala kablo çek ya da pedalı sürükle.');
     wire();

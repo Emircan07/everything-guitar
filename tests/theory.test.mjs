@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('../web/theory.js', import.meta.url), 'utf8');
 const t = vm.runInNewContext(`${source}
-({ spellSet, spellFrom, SCALES, MODES, CHORDS, chordShapes, shapeMidis, diatonicChords, pitchClass, showNote, mod12, cagedShapes, triadShapes, TUNING })`);
+({ spellSet, spellFrom, SCALES, MODES, CHORDS, chordShapes, shapeMidis, diatonicChords, stackedChords, pitchClass, showNote, mod12, cagedShapes, triadShapes, TUNING })`);
 const names = notes => [...notes].map(n => n.name).join(' ');
 const scale = (root, key) => names(t.spellSet(t.pitchClass(root), t.SCALES[key].formula));
 
@@ -57,6 +57,14 @@ test('her akor şeması yalnızca akorun seslerini içerir, kök en kalın sesti
       }
     }
   }
+});
+
+test('tondaki akorların yedilisi ve dokuzlusu', () => {
+  const family = size => [...t.stackedChords(t.spellSet(0, t.SCALES.major.formula), size)].map(c => c.root + t.CHORDS[c.type].suffix).join(' ');
+  assert.equal(family(3), 'C Dm Em F G Am B°');
+  assert.equal(family(4), 'Cmaj7 Dm7 Em7 Fmaj7 G7 Am7 Bm7b5');
+  assert.equal(family(5), 'Cmaj9 Dm9 Em7 Fmaj9 G9 Am9 Bm7b5');
+  assert.equal([...t.stackedChords(t.spellSet(7, t.SCALES.major.formula), 5)][4].notes.map(n => n.name).join(' '), 'D F# A C E');
 });
 
 test('nota adları iki yazımla gösterilir', () => {

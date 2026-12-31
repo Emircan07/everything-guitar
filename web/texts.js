@@ -1099,4 +1099,145 @@ E|--5--8--</pre>
     ],
     summary: () => ['Beş açık akor biçimi C, A, G, E, D sırasıyla bütün sapı kaplar.', 'Biçimler ortak kökleriyle birbirine bağlanır; akorun adını kök verir.', 'Üçlü, akorun üç telde yalın halidir; üç duruşu vardır.', 'En yakın duruşu seçersen el kaymaz, akorlar melodi gibi yürür.'],
   },
+  arpej: {
+    goals: ['Arpejin ne olduğunu ve gamdan farkını söylemek', 'Bildiğin akor şeklinin içinde arpejini bulmak', 'Akor değişince arpeji de değiştirmek'],
+    before: () => [
+      step('Akoru sırayla çalmak', `
+        <p>Bir akorun notalarını aynı anda değil <strong>tek tek</strong> çalarsan <dfn>arpej</dfn> olur. Yeni nota yok, yeni formül yok: ${chordName('A', 'min')} akoru ${list('A', 'C', 'E')} ise ${chordName('A', 'min')} arpeji de ${list('A', 'C', 'E')} notalarıdır.</p>
+        ${listens(listen('Akor', chordStep('A', 'min', 3)), listen('Arpej', [[45], 0.6], [[48], 0.6], [[52], 0.6], [[57], 0.6], [[60], 0.6], [[64], 1.5]))}
+        <p>Kulağın ikisinde de aynı akoru duyar. Arpejin gücü budur: tek gitarla, tek notalarla çalarken bile altındaki akor belli olur.</p>`),
+      step('Gam mı, arpej mi?', `
+        <p>Gam yoldur, arpej duraklardır. Gamda gezerken her notaya basabilirsin ama hepsi aynı derecede oturmaz. Arpej, gamın içinden yalnızca <strong>o anki akora ait</strong> olanları seçer.</p>
+        ${table(['', 'Notalar', 'Ne söyler?'], [[`${n('A')} minör pentatonik`, list('A', 'C', 'D', 'E', 'G'), 'Hangi tondayız'], [`${chordName('A', 'min')} arpeji`, list('A', 'C', 'E'), 'Şu anda hangi akor çalıyor']])}
+        ${warn('<p>Bütün soloyu arpejle çalmak. Yalnızca duraklarda gezersen müzik parmak alıştırması gibi duyulur. Yolu gamla yürü, akor değişirken bir durağa bas.</p>')}`),
+      step('Arpej, akor şeklinin içindedir', `
+        <p>Yeni bir harita ezberlemene gerek yok. Barre akoru bas, sonra elini aynı bölgede tutup akorun notalarını tel tel ara. 5. perdedeki ${chordName('A', 'min')} için:</p>
+        ${riff(`${chordName('A', 'min')} arpeji, 5. perde`, '6.5/0.5 6.8/0.5 5.7/0.5 4.7/0.5 3.5/0.5 2.5/0.5 1.5/0.5 1.8/0.5')}
+        <p>Çoğu telde tek nota düştüğüne dikkat et. Gamda bir telde iki üç nota çalarsın, arpejde her notada tel değişir. Zorluğu da buradan gelir: iki el aynı anda tel değiştirmelidir.</p>
+        <p>Aşağıda kökü ve türü seç. Parlak noktalar tek el pozisyonunda çalabileceklerindir.</p>`),
+    ],
+    after: () => [
+      step('Akorla birlikte değiş', `
+        <p>Arpej en çok akor değişirken işe yarar. ${chordName('A', 'min')} – ${chordName('F', 'maj')} – ${chordName('C', 'maj')} – ${chordName('G', 'maj')} yürüyüşünde elini yerinden oynatmadan dört arpej çalabilirsin:</p>
+        ${riff('Dört akor, dört arpej', '4.7 3.5 2.5 1.5 | 4.7 3.5 2.6 1.5 | 4.5 3.5 2.5 1.3 | 4.5 3.4 2.3 1.3', [['A', 'min'], ['F'], ['C'], ['G']])}
+        <p>İlk iki ölçüyü karşılaştır: yalnızca 2. teldeki nota bir perde yükseldi, ${n('E')} yerine ${n('F')} geldi. İki akorun bütün farkı buydu ve sen onu tek notayla duyurdun.</p>
+        ${think('Akor değişirken hangi notaya basarsan değişim en açık duyulur?', 'Yeni akorda olup eskisinde olmayan notaya. Çoğu zaman bu, yeni akorun 3. sesidir.')}`),
+      step('Yedili arpejler', `
+        <p>Üç notaya bir de 7. sesi eklersen arpej yumuşar ve cümle gibi akar. ${chordName('A', 'm7')} arpeji ${list('A', 'C', 'E', 'G')} notalarıdır. Pentatonikten yalnızca ${n('D')} eksik, bu yüzden elin onu zaten tanır:</p>
+        ${riff(`${chordName('A', 'm7')} arpeji`, '6.5/0.5 6.8/0.5 5.7/0.5 4.5/0.5 4.7/0.5 3.5/0.5 2.5/0.5 2.8/0.5')}
+        ${table(['Akor', 'Arpejin notaları', 'Nerede duyarsın?'], [[chordName('A', 'm7'), list('A', 'C', 'E', 'G'), 'Funk, soul, blues'], [chordName('A', 'dom7'), list('A', 'C#', 'E', 'G'), 'Blues ve rock and roll'], [chordName('A', 'maj7'), list('A', 'C#', 'E', 'G#'), 'Yumuşak şarkılar, caz']])}`),
+      step('Sağ el: kırık akor ve sweep', `
+        <p>Aynı notalar iki ayrı teknikle çalınır. <strong>Kırık akorda</strong> şekli basılı tutarsın, notalar üst üste çınlar. Balad girişlerinin çoğu böyledir:</p>
+        ${riff('Kırık akor, notalar çınlasın', '5.3/0.5 4.2/0.5 3.0/0.5 2.1/0.5 3.0/0.5 4.2/0.5')}
+        <p><strong>Sweep</strong>'te pena tellerin üstünden tek hareketle geçer, sol el ise her notayı çaldıktan hemen sonra parmağını gevşetir. Notalar üst üste binmemelidir:</p>
+        ${riff('Üç telli sweep şekli', '3.5/0.5 2.5/0.5 1.5/0.5 1.8/0.5 1.5/0.5 2.5/0.5')}
+        <p>Sweep yavaşken de temiz olmalıdır. Hızlandırmadan önce her notanın ayrı duyulduğundan emin ol.</p>`),
+      step('Kendini yokla', review(
+        ['Arpej ile akor arasındaki fark nedir?', 'Notaları aynıdır. Akorda birlikte, arpejde sırayla çalınır.'],
+        [`${chordName('D', 'min')} arpeji hangi notalardan oluşur?`, `${list('D', 'F', 'A')}.`],
+        [`${chordName('C', 'maj')} akorundan ${chordName('A', 'min')} akoruna geçerken hangi nota değişimi duyurur?`, `${n('A')}. ${n('C')} ve ${n('E')} iki akorda da vardır.`],
+        ['Kırık akor ile sweep arasında sol el ne yapar?', 'Kırık akorda parmaklar basılı kalır, notalar çınlar. Sweepte her parmak notadan sonra gevşer.'])),
+    ],
+    practice: () => [
+      `${chordName('A', 'min')} arpejini 5. perdede metronomla çık ve in. Her vuruşa bir nota.`,
+      'Bildiğin iki akor seç. İkisinin arpejini aynı bölgede bul, dört vuruşta bir değiştir.',
+      'Pentatonik bir cümle çal, akor değiştiği anda yeni akorun 3. sesine bas.',
+    ],
+    summary: () => ['Arpej, akorun notalarını sırayla çalmaktır.', 'Gam yolu, arpej durakları gösterir.', 'Her arpej bildiğin akor şeklinin içinde durur.', 'Akor değişince yalnızca değişen notayı bulman yeter.'],
+  },
+  uzanti: {
+    goals: ['Bir akora 7 ve 9 eklemenin ne demek olduğunu söylemek', 'add9, 9 ve maj9 yazılarını ayırmak', 'Tondaki sade akorları zengin halleriyle değiştirmek'],
+    before: () => [
+      step('1, 3, 5... sonra?', `
+        <p>7. derste akoru gamdan birer atlayarak kurdun: 1, 3, 5. Atlamaya devam edersen sıradaki nota 7, ondan sonraki 9 olur. Bunlara akorun <dfn>uzantıları</dfn> denir.</p>
+        ${table(['Kaç nota?', `${n('C')} üstünde`, 'Yazılışı'], [['3', list('C', 'E', 'G'), chordName('C', 'maj')], ['4', list('C', 'E', 'G', 'B'), chordName('C', 'maj7')], ['5', list('C', 'E', 'G', 'B', 'D'), chordName('C', 'maj9')]])}
+        <p>Gamda yedi nota var, 9 nereden çıktı? 8. ses kökün bir oktav üstüdür, 9 da 2. sesin bir oktav üstü. Yani <strong>9 ile 2 aynı notadır</strong>. 9 denmesinin sebebi akorun üst katında durmasıdır.</p>
+        ${listens(listen(chordName('C', 'maj'), chordStep('C', 'maj', 3)), listen(chordName('C', 'maj7'), chordStep('C', 'maj7', 3)), listen(chordName('C', 'maj9'), chordStep('C', 'maj9', 3)))}`),
+      step('Tondaki yedi akorun yedilisi', `
+        <p>${n('C')} majördeki her akora gamdan bir ses daha ekle. Eklediğin nota hep gamın içindendir, ama köke uzaklığı değiştiği için türleri de değişir:</p>
+        ${table(['Derece', 'Sade', 'Yedili', 'Eklenen nota'], [['I', chordName('C', 'maj'), chordName('C', 'maj7'), n('B')], ['ii', chordName('D', 'min'), chordName('D', 'm7'), n('C')], ['iii', chordName('E', 'min'), chordName('E', 'm7'), n('D')], ['IV', chordName('F', 'maj'), chordName('F', 'maj7'), n('E')], ['V', chordName('G', 'maj'), chordName('G', 'dom7'), n('F')], ['vi', chordName('A', 'min'), chordName('A', 'm7'), n('G')], ['vii°', chordName('B', 'dim'), chordName('B', 'm7b5'), n('A')]])}
+        <p>Tek bir akor ötekilere benzemiyor: <strong>V</strong>. Majör akora ♭7 alan yalnızca odur. Bu yüzden bir şarkıda ${chordName('G', 'dom7')} görürsen evin büyük olasılıkla ${n('C')} olduğunu tahmin edebilirsin.</p>`),
+      step('add9, 9 ve maj9 aynı şey değil', `
+        <p>Üçünde de 9 var. Fark, 7. sesin olup olmadığı ve hangisi olduğudur:</p>
+        ${table(['Yazı', 'Formül', 'Notalar', 'Duygu'], [[chordName('C', 'add9'), '1 3 5 9', list('C', 'E', 'G', 'D'), 'Açık, parlak; pop ve rock'], [chordName('C', 'dom9'), '1 3 5 ♭7 9', list('C', 'E', 'G', 'Bb', 'D'), 'Funk ve blues'], [chordName('C', 'maj9'), '1 3 5 7 9', list('C', 'E', 'G', 'B', 'D'), 'Yumuşak, geniş']])}
+        <p>Kuralı şöyle aklında tut: yalnızca <strong>9</strong> yazıyorsa altında ♭7 de vardır. <strong>add</strong> "yalnızca bunu ekle" demektir, 7 yoktur.</p>
+        ${listens(listen(chordName('C', 'add9'), chordStep('C', 'add9', 3)), listen(chordName('C', 'dom9'), chordStep('C', 'dom9', 3)), listen(chordName('C', 'maj9'), chordStep('C', 'maj9', 3)))}
+        <p>Aşağıda bir ton seç ve aynı yedi akoru üç, dört ve beş notayla dinle.</p>`),
+    ],
+    after: () => [
+      step('Renk değişir, görev değişmez', `
+        <p>8. derste akorların üç görevini gördün: ev, yolculuk, gerilim. Uzantı eklemek görevi değiştirmez. ${chordName('D', 'min')} yerine ${chordName('D', 'm9')} çalarsan yine yolculuktasın, yalnızca manzara güzelleşir.</p>
+        ${listens(listen('Sade', chordStep('D', 'min'), chordStep('G'), chordStep('C', 'maj', 3)), listen('Yedili', chordStep('D', 'm7'), chordStep('G', 'dom7'), chordStep('C', 'maj7', 3)), listen('Dokuzlu', chordStep('D', 'm9'), chordStep('G', 'dom9'), chordStep('C', 'maj9', 3)))}
+        <p>Demek ki bildiğin bir şarkıyı hiç bozmadan zenginleştirebilirsin: yürüyüş aynı kalır, tek tek akorların yerine aynı kökün yedilisini ya da dokuzlusunu koyarsın.</p>
+        ${warn('<p>Eklenen notayı gamdan bağımsız seçmek. I ve IV akoruna ♭7 eklersen aile dışına çıkarsın. Blues bunu bilerek yapar, ama yumuşak bir baladda ses birden sertleşir.</p>')}`),
+      step('Hepsini basmak zorunda değilsin', `
+        <p>Beş notalı akoru dört parmakla nasıl basacaksın? Bazılarını atlarsın. Atılacak ilk nota <strong>5</strong>tir, çünkü akorun türünü söylemez. Grupta bas varsa <strong>kök</strong> de atılabilir, onu bas çalar.</p>
+        <p>Mutlaka kalması gerekenler 3 ve 7'dir: 3 majör mü minör mü olduğunu, 7 akorun nereye gitmek istediğini söyler.</p>
+        ${riff('Yalnızca 3 ve 7: ii – V – I', '4.3+3.5/2 4.3+3.5/2 | 4.3+3.4/2 4.3+3.4/2 | 4.2+3.4/4', [['D', 'm7'], ['G', 'dom7'], ['C', 'maj7']])}
+        <p>İki tel, neredeyse hiç kımıldamayan bir el, ama üç akor da belli.</p>`),
+      step('Merdivenin devamı: 11, 13 ve sus', `
+        <p>Atlamaya devam edersen 11 (4. ses) ve 13 (6. ses) gelir; sonra gam biter ve başa dönersin. Gitarda bunlar çoğunlukla tek bir renk notası olarak eklenir.</p>
+        <p>11. sesi 3 ile birlikte çalmak majör akorda sert duyulur, aralarında yarım ses vardır. Çözüm 3. sesi çıkarmaktır: bildiğin ${chordName('C', 'sus4')} budur.</p>
+        ${listens(listen('Askıda ve çözülme', chordStep('G', 'sus4', 2), chordStep('G', 'dom7', 2), chordStep('C', 'maj', 3)))}`),
+      step('Kendini yokla', review(
+        ['9. ses aslında hangi sestir?', '2. sesin bir oktav üstü.'],
+        [`${chordName('G', 'dom9')} ile ${chordName('G', 'add9')} arasındaki fark nedir?`, `${n('F')}: 9 yazınca ♭7 de çalınır, add9 yazınca çalınmaz.`],
+        [`${n('G')} majörde V akorunun yedilisi hangisidir?`, `${chordName('D', 'dom7')}. Majör akora ♭7 alan tek derece V'tir.`],
+        ['Beş notalı bir akoru sadeleştirirken önce hangi notayı atarsın?', '5. sesi. 3 ve 7 kalmalıdır.'])),
+    ],
+    practice: () => [
+      `${chordName('C', 'maj')}, ${chordName('A', 'min')}, ${chordName('F', 'maj')}, ${chordName('G', 'maj')} yürüyüşünü çal. Sonra her akorun yedilisiyle yeniden çal.`,
+      `Açık ${chordName('C', 'maj')} akorunda serçe parmağınla 2. telin 3. perdesine bas: ${chordName('C', 'add9')}. İkisi arasında gidip gel.`,
+      'Bir akoru yalnızca 3 ve 7. sesiyle çal. Türü hâlâ anlaşılıyor mu, dinle.',
+    ],
+    summary: () => ['Akor birer atlayarak büyür: 1 3 5 7 9.', '9 ile 2 aynı notadır, bir oktav üstte durur.', 'Yalnızca 9 yazıyorsa ♭7 de vardır; add9 yazıyorsa yoktur.', 'Uzantı rengi değiştirir, akorun görevini değiştirmez.'],
+  },
+  odunc: {
+    goals: ['Aile dışından gelen bir akorun nereden ödünç alındığını bulmak', 'IV yerine iv koyunca ne olduğunu duymak', 'Triton değişiminin neden çalıştığını açıklamak'],
+    before: () => [
+      step('Komşudan alınan akor', `
+        <p>${n('C')} majörde bir şarkı çalıyorsun ve araya ${chordName('F', 'min')} giriyor. ${chordName('F', 'min')} o ailede yok, ama yanlış da duyulmuyor. Nereden geldi? Aynı evin karanlık ikizinden: <strong>${n('C')} minörden</strong>.</p>
+        <p>Kökü aynı, gamı farklı tondan akor almaya <dfn>ödünç akor</dfn> denir. En çok paralel minörden alınır:</p>
+        ${table([`${n('C')} majörün kendi akoru`, `${n('C')} minörden ödünç`, 'Yazılışı'], [[chordName('F', 'maj'), chordName('F', 'min'), 'IV yerine iv'], [chordName('E', 'min'), chordName('Eb', 'maj'), 'iii yerine ♭III'], [chordName('A', 'min'), chordName('Ab', 'maj'), 'vi yerine ♭VI'], [chordName('B', 'dim'), chordName('Bb', 'maj'), 'vii° yerine ♭VII']])}
+        <p>♭ işareti "kökü yarım ses aşağıda" demektir. ♭VII, 7. sesin yarım ses altına kurulan majör akordur.</p>`),
+      step('IV yerine iv: tek nota, büyük duygu', `
+        <p>En çok duyacağın ödünç akor budur. ${chordName('F', 'maj')} ile ${chordName('F', 'min')} arasında tek nota değişir: ${n('A')} yarım ses iner, ${n('Ab')} olur. O nota sonra bir yarım ses daha inip ${n('G')} üstüne, yani ${chordName('C', 'maj')} akorunun içine düşer.</p>
+        ${listens(listen('Sade: IV → I', chordStep('C'), chordStep('F'), chordStep('F'), chordStep('C', 'maj', 3)), listen('Ödünç: IV → iv → I', chordStep('C'), chordStep('F'), chordStep('F', 'min'), chordStep('C', 'maj', 3)))}
+        <p>İkincisindeki iç çekiş, inen o tek sesten gelir: ${n('A')} → ${n('Ab')} → ${n('G')}.</p>
+        ${riff('İçerideki inen ses', '3.2/4 | 3.1/4 | 3.0/4', [['F'], ['F', 'min'], ['C']])}`),
+      step('♭VI ve ♭VII: rock kapısı', `
+        <p>Majör bir şarkının sonunda ♭VI – ♭VII – I duyarsan kahramanca bir yükseliş hissedersin. Kökler birer tam ses çıkar: ${n('Ab')}, ${n('Bb')}, ${n('C')}. Power chord ile çalındığı için rock ve metalde çok sevilir.</p>
+        ${listens(listen('♭VI → ♭VII → I', chordStep('Ab'), chordStep('Bb'), chordStep('C', 'maj', 3)), listen('IV → V → I', chordStep('F'), chordStep('G'), chordStep('C', 'maj', 3)))}
+        <p>♭VII, V yerine de geçebilir. V eve sertçe iter, ♭VII ise yandan ve rahat gelir.</p>
+        <p>Aşağıda bir ton ve bir değişim seç, iki yürüyüşü yan yana dinle.</p>`),
+    ],
+    after: () => [
+      step('Solo çalarken yalnızca bir nota değişir', `
+        <p>Ödünç akor geldiğinde bütün gamı değiştirmene gerek yok. Akorun içindeki yabancı notayı bul, o ölçüde gamdaki komşusunun yerine onu çal. ${chordName('F', 'min')} için bu, ${n('A')} yerine ${n('Ab')} demektir.</p>
+        ${riff('Yabancı notaya in', '2.5 2.6 1.5 2.6 | 2.5 2.6 1.4 2.6 | 1.3/4', [['F'], ['F', 'min'], ['C']])}
+        ${think(`${n('C')} majörde ${chordName('Bb', 'maj')} geldi. Hangi notaya dikkat edersin?`, `${n('B')} yerine ${n('Bb')}. Akorun öteki iki notası, ${n('D')} ve ${n('F')}, zaten gamın içinde.`)}`),
+      step('Triton değişimi: gerilimi başka kapıdan getir', `
+        <p>${chordName('G', 'dom7')} neden eve dönmek ister? İçindeki ${n('B')} ile ${n('F')} arasında üç tam ses, yani bir <dfn>triton</dfn> vardır. ${n('B')} yarım ses çıkıp ${n('C')}, ${n('F')} yarım ses inip ${n('E')} olmak ister.</p>
+        <p>Tritonun ilginç bir özelliği var: oktavı tam ortadan böler, ters çevirince yine triton çıkar. Bu yüzden aynı iki nota başka bir yedili akorda daha bulunur:</p>
+        ${table(['Akor', '3. ses', '♭7. ses'], [[chordName('G', 'dom7'), n('B'), n('F')], [chordName('Db', 'dom7'), n('F'), `${n('Cb')} (${n('B')} ile aynı perde)`]])}
+        <p>Gerilimi yapan iki nota ortak olduğuna göre biri ötekinin yerine geçebilir. <strong>Kural: V7 yerine, kökü üç tam ses uzaktaki 7'li akoru çal.</strong> Çemberde bu, tam karşıdaki dilimdir.</p>`),
+      step('Kazancı: bas yarım yarım iner', `
+        <p>${chordName('D', 'm7')} – ${chordName('G', 'dom7')} – ${chordName('C', 'maj7')} yürüyüşünde bas ${list('D', 'G', 'C')} diye sıçrar. ${chordName('G', 'dom7')} yerine ${chordName('Db', 'dom7')} koyarsan ${list('D', 'Db', 'C')} olur, eve kayarak iner.</p>
+        ${listens(listen('ii – V – I', chordStep('D', 'm7'), chordStep('G', 'dom7'), chordStep('C', 'maj7', 3)), listen('ii – ♭II7 – I', chordStep('D', 'm7'), chordStep('Db', 'dom7'), chordStep('C', 'maj7', 3)))}
+        ${riff('Yalnızca bas', '5.5/2 5.4/2 | 5.3/4')}
+        <p>Cazda çok sık, rock ve popta seyrek duyarsın. Blues sonlarında da iş görür: son V7 yerine eve yarım ses üstten in.</p>
+        ${warn('<p>Bu değişimi melodiye bakmadan yapmak. Melodi o anda yeni akorla çarpışan bir notada uzun duruyorsa kötü duyulur. Önce melodiyle birlikte dinle.</p>')}`),
+      step('Kendini yokla', review(
+        [`${n('G')} majörde iv akoru hangisidir?`, `${chordName('C', 'min')}. ${n('G')} minörden ödünç alınır.`],
+        [`${n('D')} majörde ♭VII hangi akordur?`, `${chordName('C', 'maj')}. 7. ses ${n('C#')} yarım ses iner.`],
+        [`${chordName('D', 'dom7')} yerine triton değişimiyle hangi akor gelir?`, `${chordName('Ab', 'dom7')}.`],
+        ['Bu iki akorun ortak iki notası hangi dereceleridir?', '3. ve ♭7. sesleri. Birinin 3. sesi ötekinin ♭7. sesidir.'])),
+    ],
+    practice: () => [
+      `${chordName('C', 'maj')} – ${chordName('F', 'maj')} – ${chordName('F', 'min')} – ${chordName('C', 'maj')} yürüyüşünü çal ve içeride inen sesi söyleyerek izle.`,
+      `${n('A')} majörde ♭VI – ♭VII – I yürüyüşünü power chord ile çal: ${list('F', 'G', 'A')}.`,
+      `${chordName('D', 'm7')} – ${chordName('G', 'dom7')} – ${chordName('C', 'maj7')} yürüyüşünü çal, sonra ortadaki akoru ${chordName('Db', 'dom7')} ile değiştir.`,
+    ],
+    summary: () => ['Ödünç akor, kökü aynı öteki gamdan alınır.', 'IV yerine iv tek notayı yarım ses indirir.', '♭VI – ♭VII – I rock ve metalin yükselişidir.', 'Triton değişimi: V7 yerine üç tam ses uzaktaki 7; bas eve yarım ses üstten iner.'],
+  },
 };

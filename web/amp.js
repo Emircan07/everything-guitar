@@ -1,6 +1,6 @@
 /* Yazılım amfisi: gitarın sesi rig-dsp.js'ten geçip çalınır. Ses kaydedilmez, bilgisayardan çıkmaz. */
 
-const CHAIN = ['gate', 'comp', 'wah', 'boost', 'drive', 'amp', 'cab', 'eq', 'mod', 'delay', 'reverb']; // alışılmış sıra
+const CHAIN = ['gate', 'wah', 'comp', 'boost', 'drive', 'amp', 'cab', 'eq', 'mod', 'delay', 'reverb']; // alışılmış sıra
 const NOMINAL = 0.35; // düğmelerin göre ayarlandığı giriş tepesi
 // Windows USB'li amfiye de "Mikrofon" der; yalnızca kesin mikrofon ya da sanal kablo olanlar.
 const ROOM_MIC = /array|dizi|webcam|voice\.?ai|headset|kulaklık|hands-free/i;
@@ -29,6 +29,7 @@ const chordOf = (pc, type) => shapeMidis(chordShapes(pc, type)[0].frets);
 const DEMOS = {
   riff: { name: 'Riff', bpm: 112, beats: 8, notes: () => [[0, [40], 0.4], [0.5, [40], 0.4], [1, [43, 50], 0.45], [1.5, [40], 0.4], [2, [45, 52], 0.9], [3, [40], 0.4], [3.5, [46, 53], 0.45],
     [4, [40], 0.4], [4.5, [40], 0.4], [5, [45, 52], 0.45], [5.5, [40], 0.4], [6, [43, 50], 1.9]] },
+  kesik: { name: 'Kısa vuruşlar', bpm: 100, beats: 8, notes: () => [0, 4].flatMap(at => [[at, [40, 47, 52], 0.3], [at + 0.5, [40, 47, 52], 0.3], [at + 1, [43, 50, 55], 0.5]]) },
   akor: { name: 'Akorlar', bpm: 92, beats: 8, notes: () => [[0, chordOf(9, 'min'), 1.9], [2, chordOf(5, 'maj'), 1.9], [4, chordOf(0, 'maj'), 1.9], [6, chordOf(7, 'maj'), 1.9]] },
   solo: { name: 'Solo', bpm: 88, beats: 8, notes: () => [[0, [64], 0.5], [0.5, [67], 0.5], [1, [69], 1], [2, [72], 0.5], [2.5, [74], 0.5], [3, [76], 1.4], [4.5, [74], 0.5], [5, [72], 0.5], [5.5, [69], 0.5], [6, [67], 0.5], [6.5, [69], 1.5]] },
 };
@@ -96,7 +97,11 @@ async function ampView() {
   let context, node, stream, inputName, demo, plug;
 
   const remember = () => localStorage.setItem('amfi', JSON.stringify({ rig, trims, output: output.value, channels }));
-  const send = () => { node?.port.postMessage({ rig }); remember(); };
+  const send = () => {
+    if (demo?.turns) stopDemo(); // karşılaştırılan sıra artık eski
+    node?.port.postMessage({ rig });
+    remember();
+  };
 
   /* Ses */
 
@@ -261,15 +266,21 @@ async function ampView() {
 
   const stopDemo = () => {
     clearTimeout(demo?.timer);
+    if (demo?.turns) {
+      clearTimeout(demo.flip);
+      node?.port.postMessage({ rig });
+      say(status);
+    }
     demo?.sources.forEach(s => s.stop());
     demo = undefined;
     demoButton.textContent = t('▶ Örnek çal');
     mark();
     rest();
   };
-  const playDemo = async () => {
+  // turns: [[ad, ton], ...] verilirse örnek her turda sıradaki tonla çalınır.
+  const playDemo = async (turns, kind = demoKind.value) => {
     stopDemo();
-    const mine = demo = { sources: [] };
+    const mine = demo = { sources: [], turns };
     demoButton.textContent = t('■ Örneği durdur');
     mark();
     try {
@@ -281,11 +292,16 @@ async function ampView() {
       say(status, error.message, true);
       return;
     }
-    const { bpm, beats, notes } = DEMOS[demoKind.value];
+    const { bpm, beats, notes } = DEMOS[kind];
     const beat = 60 / bpm;
+    let count = 0;
     let at = context.currentTime + 0.1;
     const round = () => {
       if (demo !== mine) return;
+      if (turns) {
+        const [name, sounding] = turns[count++ % turns.length];
+        mine.flip = setTimeout(() => { node.port.postMessage({ rig: sounding }); say(status, t`Şimdi çalan: ${t(name)}`); }, (at - context.currentTime - 0.08) * 1000);
+      }
       mine.sources = notes().flatMap(([time, midis, length]) => midis.map((midi, i) =>
         recordedNote(context, 'elektro', midi, at + time * beat + i * 0.012, midis.length > 2 ? 0.28 : 0.42, node, length * beat)));
       at += beats * beat;
@@ -305,7 +321,7 @@ async function ampView() {
     usb: 'Tonu amfinde ya da onun programında kur, USB\'den bağla. Pedallar amfiden sonra gelir: delay, reverb, chorus ve ekolayzer iyi gider. Drive pedalları amfinin önüne geçemez, temiz tonda dene. Kulaklığı bilgisayara tak ve amfinin hoparlörünü kıs.',
     wet: 'Amfinin hoparlörü asıl sesi gecikmeden verir, bilgisayar yalnızca chorus, delay ve reverb\'ü ekler. Bilgisayarın sesini ayrı bir hoparlöre ver. Ses büyüyüp dönmeye başlarsa çıkışı kıs ve amfini çıkış olarak seçme.',
   };
-  const pedals = pedalBoard({ spec, get: () => rig, change: send, reorder: order => { rig = { ...rig, order }; for (const id of order) if (!plugged.includes(id)) rig[id].on = true; draw(); send(); } });
+  const pedals = pedalBoard({ spec, get: () => rig, change: send, listen: playDemo, reorder: order => { rig = { ...rig, order }; for (const id of order) if (!plugged.includes(id)) rig[id].on = true; draw(); send(); } });
   let plugged;
   const draw = () => {
     plugged = rig.order;

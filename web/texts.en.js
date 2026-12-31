@@ -1051,6 +1051,147 @@ E|--5--8--</pre>
     ],
     summary: () => ['The five open chord shapes cover the whole neck in the order C, A, G, E, D.', 'The shapes are joined by shared roots; the root names the chord.', 'A triad is the bare chord on three strings; it has three positions.', 'Choose the closest position and your hand stays put while the chords move like melodies.'],
   },
+  arpej: {
+    goals: ['Say what an arpeggio is and how it differs from a scale', 'Find the arpeggio inside a chord shape you know', 'Change the arpeggio when the chord changes'],
+    before: () => [
+      step('Playing a chord one note at a time', `
+        <p>If you play the notes of a chord <strong>one by one</strong> instead of together, you get an <dfn>arpeggio</dfn>. No new notes, no new formula: if ${chordName('A', 'min')} is ${list('A', 'C', 'E')}, then the ${chordName('A', 'min')} arpeggio is also ${list('A', 'C', 'E')}.</p>
+        ${listens(listen('Chord', chordStep('A', 'min', 3)), listen('Arpeggio', [[45], 0.6], [[48], 0.6], [[52], 0.6], [[57], 0.6], [[60], 0.6], [[64], 1.5]))}
+        <p>Your ear hears the same chord in both. That is the power of an arpeggio: with one guitar and single notes, the chord underneath is still clear.</p>`),
+      step('Scale or arpeggio?', `
+        <p>The scale is the road, the arpeggio is the stops. You can play every note of the scale on the way, but they do not all settle equally well. The arpeggio picks only the notes that <strong>belong to the chord of the moment</strong>.</p>
+        ${table(['', 'Notes', 'What does it say?'], [[`${n('A')} minor pentatonic`, list('A', 'C', 'D', 'E', 'G'), 'Which key we are in'], [`${chordName('A', 'min')} arpeggio`, list('A', 'C', 'E'), 'Which chord is playing right now']])}
+        ${warn('<p>Playing a whole solo in arpeggios. If you only visit the stops, the music sounds like a finger exercise. Walk the road with the scale and land on a stop when the chord changes.</p>')}`),
+      step('The arpeggio is inside the chord shape', `
+        <p>You do not need a new map. Press the barre chord, keep your hand in that area and look for the notes of the chord string by string. For ${chordName('A', 'min')} at fret 5:</p>
+        ${riff(`${chordName('A', 'min')} arpeggio, fret 5`, '6.5/0.5 6.8/0.5 5.7/0.5 4.7/0.5 3.5/0.5 2.5/0.5 1.5/0.5 1.8/0.5')}
+        <p>Notice that most strings hold a single note. In a scale you play two or three notes per string; in an arpeggio almost every note changes string. That is what makes it hard: both hands must change string at the same moment.</p>
+        <p>Choose a root and a type below. The bright dots are the ones you can play in one hand position.</p>`),
+    ],
+    after: () => [
+      step('Change with the chord', `
+        <p>An arpeggio is most useful when the chord changes. Over ${chordName('A', 'min')} – ${chordName('F', 'maj')} – ${chordName('C', 'maj')} – ${chordName('G', 'maj')} you can play four arpeggios without moving your hand:</p>
+        ${riff('Four chords, four arpeggios', '4.7 3.5 2.5 1.5 | 4.7 3.5 2.6 1.5 | 4.5 3.5 2.5 1.3 | 4.5 3.4 2.3 1.3', [['A', 'min'], ['F'], ['C'], ['G']])}
+        <p>Compare the first two bars: only the note on string 2 went up one fret, from ${n('E')} to ${n('F')}. That was the whole difference between the two chords, and you showed it with one note.</p>
+        ${think('Which note makes a chord change clearest?', 'The one that is in the new chord but not in the old one. Most of the time it is the 3rd of the new chord.')}`),
+      step('Seventh arpeggios', `
+        <p>Add the 7th to the three notes and the arpeggio gets softer and flows like a phrase. The ${chordName('A', 'm7')} arpeggio is ${list('A', 'C', 'E', 'G')}. It is the pentatonic without ${n('D')}, so your hand already knows it:</p>
+        ${riff(`${chordName('A', 'm7')} arpeggio`, '6.5/0.5 6.8/0.5 5.7/0.5 4.5/0.5 4.7/0.5 3.5/0.5 2.5/0.5 2.8/0.5')}
+        ${table(['Chord', 'Notes of the arpeggio', 'Where do you hear it?'], [[chordName('A', 'm7'), list('A', 'C', 'E', 'G'), 'Funk, soul, blues'], [chordName('A', 'dom7'), list('A', 'C#', 'E', 'G'), 'Blues and rock and roll'], [chordName('A', 'maj7'), list('A', 'C#', 'E', 'G#'), 'Gentle songs, jazz']])}`),
+      step('Picking hand: broken chords and sweeping', `
+        <p>The same notes are played with two different techniques. In a <strong>broken chord</strong> you hold the shape and the notes ring over each other. Most ballad intros work like this:</p>
+        ${riff('Broken chord, let the notes ring', '5.3/0.5 4.2/0.5 3.0/0.5 2.1/0.5 3.0/0.5 4.2/0.5')}
+        <p>In a <strong>sweep</strong> the pick crosses the strings in one motion, and the fretting hand relaxes each finger right after its note. The notes must not overlap:</p>
+        ${riff('Three-string sweep shape', '3.5/0.5 2.5/0.5 1.5/0.5 1.8/0.5 1.5/0.5 2.5/0.5')}
+        <p>A sweep has to be clean when it is slow too. Before you speed up, make sure you hear every note on its own.</p>`),
+      step('Check yourself', review(
+        ['What is the difference between an arpeggio and a chord?', 'The notes are the same. In a chord they sound together, in an arpeggio one after another.'],
+        [`Which notes make up the ${chordName('D', 'min')} arpeggio?`, `${list('D', 'F', 'A')}.`],
+        [`Which note shows the change from ${chordName('C', 'maj')} to ${chordName('A', 'min')}?`, `${n('A')}. ${n('C')} and ${n('E')} are in both chords.`],
+        ['What does the fretting hand do in a broken chord and in a sweep?', 'In a broken chord the fingers stay down and the notes ring. In a sweep each finger relaxes after its note.'])),
+    ],
+    practice: () => [
+      `Play the ${chordName('A', 'min')} arpeggio at fret 5 up and down with the metronome. One note per beat.`,
+      'Pick two chords you know. Find both arpeggios in the same area and switch every four beats.',
+      'Play a pentatonic phrase and land on the 3rd of the new chord at the moment it changes.',
+    ],
+    summary: () => ['An arpeggio is the notes of a chord played in turn.', 'The scale shows the road, the arpeggio shows the stops.', 'Every arpeggio sits inside a chord shape you know.', 'When the chord changes, finding the one note that changed is enough.'],
+  },
+  uzanti: {
+    goals: ['Say what adding a 7 or a 9 to a chord means', 'Tell add9, 9 and maj9 apart', 'Swap the plain chords of a key for their richer versions'],
+    before: () => [
+      step('1, 3, 5... and then?', `
+        <p>In lesson 7 you built a chord by skipping through the scale: 1, 3, 5. Keep skipping and the next note is 7, then 9. These are called the <dfn>extensions</dfn> of the chord.</p>
+        ${table(['How many notes?', `On ${n('C')}`, 'Written'], [['3', list('C', 'E', 'G'), chordName('C', 'maj')], ['4', list('C', 'E', 'G', 'B'), chordName('C', 'maj7')], ['5', list('C', 'E', 'G', 'B', 'D'), chordName('C', 'maj9')]])}
+        <p>The scale has seven notes, so where does 9 come from? The 8th is the root one octave up, and the 9th is the 2nd one octave up. So <strong>9 and 2 are the same note</strong>. It is called 9 because it sits on the upper floor of the chord.</p>
+        ${listens(listen(chordName('C', 'maj'), chordStep('C', 'maj', 3)), listen(chordName('C', 'maj7'), chordStep('C', 'maj7', 3)), listen(chordName('C', 'maj9'), chordStep('C', 'maj9', 3)))}`),
+      step('The sevenths of the seven chords', `
+        <p>Add one more scale note to every chord in ${n('C')} major. The added note is always from the scale, but its distance from the root changes, so the types change too:</p>
+        ${table(['Degree', 'Plain', 'Seventh', 'Added note'], [['I', chordName('C', 'maj'), chordName('C', 'maj7'), n('B')], ['ii', chordName('D', 'min'), chordName('D', 'm7'), n('C')], ['iii', chordName('E', 'min'), chordName('E', 'm7'), n('D')], ['IV', chordName('F', 'maj'), chordName('F', 'maj7'), n('E')], ['V', chordName('G', 'maj'), chordName('G', 'dom7'), n('F')], ['vi', chordName('A', 'min'), chordName('A', 'm7'), n('G')], ['vii°', chordName('B', 'dim'), chordName('B', 'm7b5'), n('A')]])}
+        <p>One chord is unlike the others: <strong>V</strong>. It is the only major chord that gets a ♭7. So if you see ${chordName('G', 'dom7')} in a song, home is very likely ${n('C')}.</p>`),
+      step('add9, 9 and maj9 are not the same', `
+        <p>All three contain the 9th. The difference is whether there is a 7th, and which one:</p>
+        ${table(['Written', 'Formula', 'Notes', 'Feel'], [[chordName('C', 'add9'), '1 3 5 9', list('C', 'E', 'G', 'D'), 'Open, bright; pop and rock'], [chordName('C', 'dom9'), '1 3 5 ♭7 9', list('C', 'E', 'G', 'Bb', 'D'), 'Funk and blues'], [chordName('C', 'maj9'), '1 3 5 7 9', list('C', 'E', 'G', 'B', 'D'), 'Soft, wide']])}
+        <p>Remember it like this: if it only says <strong>9</strong>, there is a ♭7 underneath. <strong>add</strong> means "add just this", so there is no 7th.</p>
+        ${listens(listen(chordName('C', 'add9'), chordStep('C', 'add9', 3)), listen(chordName('C', 'dom9'), chordStep('C', 'dom9', 3)), listen(chordName('C', 'maj9'), chordStep('C', 'maj9', 3)))}
+        <p>Choose a key below and hear the same seven chords with three, four and five notes.</p>`),
+    ],
+    after: () => [
+      step('The colour changes, the job does not', `
+        <p>In lesson 8 you saw the three jobs of chords: home, journey, tension. An extension does not change the job. If you play ${chordName('D', 'm9')} instead of ${chordName('D', 'min')} you are still on the journey, only the view is nicer.</p>
+        ${listens(listen('Plain', chordStep('D', 'min'), chordStep('G'), chordStep('C', 'maj', 3)), listen('Sevenths', chordStep('D', 'm7'), chordStep('G', 'dom7'), chordStep('C', 'maj7', 3)), listen('Ninths', chordStep('D', 'm9'), chordStep('G', 'dom9'), chordStep('C', 'maj9', 3)))}
+        <p>So you can enrich a song you know without breaking it: the progression stays, and each chord is replaced by the seventh or ninth on the same root.</p>
+        ${warn('<p>Choosing the added note without looking at the scale. A ♭7 on the I or IV chord takes you outside the family. Blues does that on purpose, but in a gentle ballad the sound suddenly turns hard.</p>')}`),
+      step('You do not have to press them all', `
+        <p>How do you press a five-note chord with four fingers? You leave some out. The first to go is the <strong>5</strong>, because it does not tell you the type of the chord. If there is a bass in the band the <strong>root</strong> can go too, the bass plays it.</p>
+        <p>The ones that must stay are 3 and 7: the 3rd says major or minor, the 7th says where the chord wants to go.</p>
+        ${riff('Only 3 and 7: ii – V – I', '4.3+3.5/2 4.3+3.5/2 | 4.3+3.4/2 4.3+3.4/2 | 4.2+3.4/4', [['D', 'm7'], ['G', 'dom7'], ['C', 'maj7']])}
+        <p>Two strings, a hand that hardly moves, and all three chords are clear.</p>`),
+      step('Further up: 11, 13 and sus', `
+        <p>Keep skipping and you get 11 (the 4th) and 13 (the 6th); then the scale runs out and you are back at the start. On guitar these are mostly added as a single colour note.</p>
+        <p>Playing the 11th together with the 3rd sounds harsh in a major chord, because they are a half step apart. The fix is to drop the 3rd: that is the ${chordName('C', 'sus4')} you know.</p>
+        ${listens(listen('Hanging, then resolving', chordStep('G', 'sus4', 2), chordStep('G', 'dom7', 2), chordStep('C', 'maj', 3)))}`),
+      step('Check yourself', review(
+        ['Which note is the 9th really?', 'The 2nd, one octave up.'],
+        [`What is the difference between ${chordName('G', 'dom9')} and ${chordName('G', 'add9')}?`, `${n('F')}: a 9 chord also has the ♭7, an add9 chord does not.`],
+        [`What is the seventh chord on V in ${n('G')} major?`, `${chordName('D', 'dom7')}. V is the only degree where a major chord gets a ♭7.`],
+        ['Which note do you drop first from a five-note chord?', 'The 5th. 3 and 7 must stay.'])),
+    ],
+    practice: () => [
+      `Play ${chordName('C', 'maj')}, ${chordName('A', 'min')}, ${chordName('F', 'maj')}, ${chordName('G', 'maj')}. Then play it again with the seventh of every chord.`,
+      `On an open ${chordName('C', 'maj')} chord, press fret 3 of string 2 with your little finger: ${chordName('C', 'add9')}. Move back and forth between the two.`,
+      'Play a chord with only its 3rd and 7th. Listen: can you still tell its type?',
+    ],
+    summary: () => ['A chord grows by skipping notes: 1 3 5 7 9.', '9 and 2 are the same note, one octave apart.', 'If it only says 9 there is a ♭7 too; if it says add9 there is not.', 'An extension changes the colour, not the job of the chord.'],
+  },
+  odunc: {
+    goals: ['Find where a chord from outside the family was borrowed', 'Hear what happens when iv replaces IV', 'Explain why the tritone substitution works'],
+    before: () => [
+      step('A chord from next door', `
+        <p>You are playing a song in ${n('C')} major and a ${chordName('F', 'min')} appears. ${chordName('F', 'min')} is not in that family, yet it does not sound wrong. Where did it come from? From the dark twin of the same home: <strong>${n('C')} minor</strong>.</p>
+        <p>Taking a chord from a key with the same root but another scale is called a <dfn>borrowed chord</dfn>. Most of them come from the parallel minor:</p>
+        ${table([`Own chord of ${n('C')} major`, `Borrowed from ${n('C')} minor`, 'Written'], [[chordName('F', 'maj'), chordName('F', 'min'), 'iv instead of IV'], [chordName('E', 'min'), chordName('Eb', 'maj'), '♭III instead of iii'], [chordName('A', 'min'), chordName('Ab', 'maj'), '♭VI instead of vi'], [chordName('B', 'dim'), chordName('Bb', 'maj'), '♭VII instead of vii°']])}
+        <p>The ♭ sign means "the root is a half step lower". ♭VII is the major chord built a half step below the 7th.</p>`),
+      step('iv instead of IV: one note, a big feeling', `
+        <p>This is the borrowed chord you will hear most. Only one note changes between ${chordName('F', 'maj')} and ${chordName('F', 'min')}: ${n('A')} drops a half step to ${n('Ab')}. That note then drops another half step to ${n('G')}, right inside the ${chordName('C', 'maj')} chord.</p>
+        ${listens(listen('Plain: IV → I', chordStep('C'), chordStep('F'), chordStep('F'), chordStep('C', 'maj', 3)), listen('Borrowed: IV → iv → I', chordStep('C'), chordStep('F'), chordStep('F', 'min'), chordStep('C', 'maj', 3)))}
+        <p>The sigh in the second one comes from that single falling voice: ${n('A')} → ${n('Ab')} → ${n('G')}.</p>
+        ${riff('The falling voice inside', '3.2/4 | 3.1/4 | 3.0/4', [['F'], ['F', 'min'], ['C']])}`),
+      step('♭VI and ♭VII: the door to rock', `
+        <p>When a song in major ends with ♭VI – ♭VII – I you feel a heroic climb. The roots go up a whole step each time: ${n('Ab')}, ${n('Bb')}, ${n('C')}. It works well with power chords, so rock and metal love it.</p>
+        ${listens(listen('♭VI → ♭VII → I', chordStep('Ab'), chordStep('Bb'), chordStep('C', 'maj', 3)), listen('IV → V → I', chordStep('F'), chordStep('G'), chordStep('C', 'maj', 3)))}
+        <p>♭VII can also stand in for V. V pushes you home hard; ♭VII comes in from the side, relaxed.</p>
+        <p>Choose a key and a swap below, and hear the two progressions side by side.</p>`),
+    ],
+    after: () => [
+      step('In a solo only one note changes', `
+        <p>When a borrowed chord arrives you do not need to change the whole scale. Find the foreign note in the chord and, for that bar, play it instead of its neighbour in the scale. For ${chordName('F', 'min')} that means ${n('Ab')} instead of ${n('A')}.</p>
+        ${riff('Land on the foreign note', '2.5 2.6 1.5 2.6 | 2.5 2.6 1.4 2.6 | 1.3/4', [['F'], ['F', 'min'], ['C']])}
+        ${think(`A ${chordName('Bb', 'maj')} arrives in ${n('C')} major. Which note do you watch?`, `${n('Bb')} instead of ${n('B')}. The other two notes of the chord, ${n('D')} and ${n('F')}, are already in the scale.`)}`),
+      step('Tritone substitution: tension through another door', `
+        <p>Why does ${chordName('G', 'dom7')} want to go home? Between its ${n('B')} and ${n('F')} there are three whole steps, a <dfn>tritone</dfn>. ${n('B')} wants to rise a half step to ${n('C')}, and ${n('F')} wants to fall a half step to ${n('E')}.</p>
+        <p>The tritone has a curious property: it cuts the octave exactly in half, so turned upside down it is still a tritone. That is why the same two notes are found in one more seventh chord:</p>
+        ${table(['Chord', '3rd', '♭7th'], [[chordName('G', 'dom7'), n('B'), n('F')], [chordName('Db', 'dom7'), n('F'), `${n('Cb')} (same fret as ${n('B')})`]])}
+        <p>Since the two notes that make the tension are shared, one chord can replace the other. <strong>The rule: instead of V7, play the 7 chord whose root is three whole steps away.</strong> On the circle of fifths that is the slice straight across.</p>`),
+      step('What you gain: the bass slides down', `
+        <p>In ${chordName('D', 'm7')} – ${chordName('G', 'dom7')} – ${chordName('C', 'maj7')} the bass jumps ${list('D', 'G', 'C')}. Put ${chordName('Db', 'dom7')} in place of ${chordName('G', 'dom7')} and it becomes ${list('D', 'Db', 'C')}, sliding down to home.</p>
+        ${listens(listen('ii – V – I', chordStep('D', 'm7'), chordStep('G', 'dom7'), chordStep('C', 'maj7', 3)), listen('ii – ♭II7 – I', chordStep('D', 'm7'), chordStep('Db', 'dom7'), chordStep('C', 'maj7', 3)))}
+        ${riff('Bass only', '5.5/2 5.4/2 | 5.3/4')}
+        <p>You hear it often in jazz and rarely in rock and pop. It also works at the end of a blues: come home from a half step above instead of the last V7.</p>
+        ${warn('<p>Making this swap without checking the melody. If the melody holds a long note that clashes with the new chord, it sounds bad. Try it together with the melody first.</p>')}`),
+      step('Check yourself', review(
+        [`What is the iv chord in ${n('G')} major?`, `${chordName('C', 'min')}. It is borrowed from ${n('G')} minor.`],
+        [`Which chord is ♭VII in ${n('D')} major?`, `${chordName('C', 'maj')}. The 7th, ${n('C#')}, drops a half step.`],
+        [`Which chord replaces ${chordName('D', 'dom7')} in a tritone substitution?`, `${chordName('Ab', 'dom7')}.`],
+        ['Which degrees are the two notes these chords share?', 'The 3rd and the ♭7th. The 3rd of one is the ♭7th of the other.'])),
+    ],
+    practice: () => [
+      `Play ${chordName('C', 'maj')} – ${chordName('F', 'maj')} – ${chordName('F', 'min')} – ${chordName('C', 'maj')} and follow the falling voice by singing it.`,
+      `Play ♭VI – ♭VII – I in ${n('A')} major with power chords: ${list('F', 'G', 'A')}.`,
+      `Play ${chordName('D', 'm7')} – ${chordName('G', 'dom7')} – ${chordName('C', 'maj7')}, then replace the middle chord with ${chordName('Db', 'dom7')}.`,
+    ],
+    summary: () => ['A borrowed chord comes from the other scale on the same root.', 'iv instead of IV lowers a single note by a half step.', '♭VI – ♭VII – I is the climb of rock and metal.', 'Tritone substitution: instead of V7, the 7 chord three whole steps away; the bass comes home from a half step above.'],
+  },
 };
 
 if (LANG === 'en') Object.assign(TEXTS, TEXTS_EN);
