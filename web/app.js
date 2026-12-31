@@ -171,9 +171,9 @@ function timeline(results, video) {
 }
 
 // Yanlış notada doğru yer ve duyulan sesin en yakın yeri birlikte gösterilir.
-function resultNeck(record, media) {
+function neckOf(record, width) {
   const placed = record.results.filter(r => r.expected.string);
-  if (!placed.length) return undefined;
+  if (!placed.length) return { placed };
   const open = {};
   placed.forEach(({ expected: e }) => { open[e.string] = e.midi - e.fret; });
   const heardAt = ({ expected: e, played_midi: played }) => {
@@ -183,26 +183,38 @@ function resultNeck(record, media) {
     const far = s => Math.abs(s.fret - e.fret) + 2 * Math.abs(s.string - e.string);
     return spots.sort((a, b) => far(a) - far(b)).slice(0, 1);
   };
-  const dots = r => (r.status === 'wrong'
+  const dotsOf = r => (r.status === 'wrong'
     ? [{ ...r.expected, kind: 'target' }, ...heardAt(r)]
     : [{ ...r.expected, kind: r.status }]);
+  const around = now => {
+    const past = placed.filter(r => r.time <= now + 0.03);
+    const latest = Math.max(...past.map(r => r.time));
+    return {
+      current: past.filter(r => latest - r.time < 0.05 && now - r.time < 1.5),
+      soon: placed.filter(r => r.time > now + 0.03 && r.time < now + 1),
+    };
+  };
+  const highest = Math.max(...placed.flatMap(dotsOf).map(d => d.fret));
+  const neck = createNeck(Math.max(6, ...placed.map(r => r.expected.string)), Math.min(24, Math.max(7, highest + 1)), width);
+  return { placed, dotsOf, around, neck };
+}
+
+function resultNeck(record, media) {
+  const { placed, dotsOf, around, neck } = neckOf(record, 520);
+  if (!placed.length) return undefined;
+  const { board, show } = neck;
   const errors = placed.filter(isError);
-  const highest = Math.max(...placed.flatMap(dots).map(d => d.fret));
-  const { board, show } = createNeck(Math.max(6, ...placed.map(r => r.expected.string)), Math.min(24, Math.max(7, highest + 1)), 520);
   const caption = el('p', { class: 'neck-caption' });
 
   const draw = () => {
     const now = media.currentTime;
     if (!now || media.ended) {
-      show(errors.flatMap(dots));
+      show(errors.flatMap(dotsOf));
       caption.textContent = t(errors.length ? 'Bütün hataların yeri. Kaydı çalınca notalar sırayla görünür.' : 'Kaydı çalınca notalar sırayla görünür.');
       return;
     }
-    const past = placed.filter(r => r.time <= now + 0.03);
-    const latest = Math.max(...past.map(r => r.time));
-    const current = past.filter(r => latest - r.time < 0.05 && now - r.time < 1.5);
-    const soon = placed.filter(r => r.time > now + 0.03 && r.time < now + 1);
-    show([...soon.map(r => ({ ...r.expected, kind: 'next' })), ...current.flatMap(dots)]);
+    const { current, soon } = around(now);
+    show([...soon.map(r => ({ ...r.expected, kind: 'next' })), ...current.flatMap(dotsOf)]);
     const wrong = current.filter(isError);
     caption.textContent = wrong.length ? wrong.map(r => t`Ölçü ${r.expected.bar}, ${LABELS[r.status]}: ${describeError(r, record.shift)}`).join(' / ')
       : current.length ? t`Ölçü ${current[0].expected.bar}` : '';
@@ -308,7 +320,7 @@ function showAnalysis(record) {
     summary(record, places),
     earlier,
     el('div', { class: 'review' },
-      el('aside', { class: 'player' }, media, timeline(results, media), resultNeck(record, media)),
+      el('aside', { class: 'player' }, lessonOver(record, media), timeline(results, media), resultNeck(record, media)),
       tabs('Sonuç', [
         [t`Hatalar (${places.length})`, el('div', { class: 'cards' },
           places.length ? undefined : el('p', { class: 'muted' }, 'İşaretlenen hata yok.'),
